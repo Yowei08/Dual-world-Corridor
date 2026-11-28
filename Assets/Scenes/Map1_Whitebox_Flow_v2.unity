@@ -34904,6 +34904,7 @@ GameObject:
   - component: {fileID: 447827759}
   - component: {fileID: 447827758}
   - component: {fileID: 447827757}
+  - component: {fileID: 2100071010}
   m_Layer: 6
   m_Name: Split_Straight_Past
   m_TagString: Untagged
@@ -167842,6 +167843,7 @@ GameObject:
   - component: {fileID: 2100000002}
   - component: {fileID: 2100000003}
   - component: {fileID: 2100071005}
+  - component: {fileID: 2100071012}
   m_Layer: 6
   m_Name: Split_mid_cross_1_Past
   m_TagString: Untagged
@@ -168023,6 +168025,7 @@ GameObject:
   - component: {fileID: 2100000010}
   - component: {fileID: 2100000011}
   - component: {fileID: 2100071004}
+  - component: {fileID: 2100071011}
   m_Layer: 6
   m_Name: Split_mid_cross_3_Past
   m_TagString: Untagged
@@ -173239,3 +173242,46 @@ SceneRoots:
   - {fileID: 598998902}
   - {fileID: 1494386997}
   - {fileID: 1537813474}
+--- !u!114 &2100071010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 447827755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95e6e5d35eca76b4fb65f4341efb9071, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Import3D
+  object3D: {fileID: 1999477762}
+  additionalPlatforms: []
+--- !u!114 &2100071011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95e6e5d35eca76b4fb65f4341efb9071, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Import3D
+  object3D: {fileID: 1542535787}
+  additionalPlatforms: []
+--- !u!114 &2100071012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95e6e5d35eca76b4fb65f4341efb9071, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Import3D
+  object3D: {fileID: 1254323010}
+  additionalPlatforms:
+  - {fileID: 1166827695}
