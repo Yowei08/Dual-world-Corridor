@@ -36,7 +36,7 @@ public class PlayerHealth : MonoBehaviour, GetHit
 
     public void TakeDamage(int damage)
     {
-        if (health > 0)
+        if (health > 1)
         {
             health -= damage;
         }
