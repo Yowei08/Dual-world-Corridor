@@ -19,6 +19,8 @@ public class BossPatrol : I_State
 
     public void OnExit()
     {
+        // 构建bossworld
+        BossWorld.Instance.Build();
         // 设置CD为5秒
         blackboard.CD = 5;
     }

@@ -26,6 +26,15 @@ public class BossAttack : I_State
 
     public void OnUpdate()
     {
+        Attack1();
+    }
+
+    private void Attack1()
+    {
+        if (nowSkill != 1)
+        {
+            return;
+        }
 
     }
 }
