@@ -101,19 +101,23 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
 
     private void Update()
     {
-        if (!IsCut || HasLanded || weight == null || plateTop == null) return;
+        if (!IsCut || weight == null) return;
 
-        // 用碰撞体底边判断落地（配重体积很大，用中心点会永远够不到平台面）
-        if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
-
-        float bottom = weightCollider != null ? weightCollider.bounds.min.y : weight.position.y;
-        if (bottom <= plateTop.position.y + landTolerance)
+        // 1) 落地检测（用碰撞体底边，配重体积大，中心点够不到平台面）
+        if (!HasLanded && plateTop != null)
         {
-            HasLanded = true;
-            if (onLanded != null) onLanded.Invoke();
+            if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
+
+            float bottom = weightCollider != null ? weightCollider.bounds.min.y : weight.position.y;
+            if (bottom <= plateTop.position.y + landTolerance)
+            {
+                HasLanded = true;
+                if (onLanded != null) onLanded.Invoke();
+            }
         }
 
-        if (HasLanded && !IsSolved && plate != null && plate.IsPressed)
+        // 2) 解题判定：压板被压下即成立（不再要求先 HasLanded，否则会互相卡住）
+        if (!IsSolved && plate != null && plate.IsPressed)
         {
             IsSolved = true;
             if (onSolved != null) onSolved.Invoke();
