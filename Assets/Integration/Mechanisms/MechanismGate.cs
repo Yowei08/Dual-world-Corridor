@@ -21,6 +21,7 @@ public class MechanismGate : MonoBehaviour
 
     private Vector3 closedPosition;
     private Collider[] blockers;
+    private bool verified;
 
     private void Awake()
     {
@@ -62,5 +63,30 @@ public class MechanismGate : MonoBehaviour
         Vector3 target = closedPosition + openOffset;
         doorPanel.localPosition = Vector3.MoveTowards(doorPanel.localPosition, target,
             openSpeed * Time.deltaTime);
+
+        // 开门后自检一次：门口还剩下什么碰撞体（排查"显示已开但过不去"）
+        if (!verified && Vector3.Distance(doorPanel.localPosition, target) < 0.05f)
+        {
+            verified = true;
+            VerifyDoorway();
+        }
+    }
+
+    private void VerifyDoorway()
+    {
+        Collider[] hits = Physics.OverlapBox(transform.position + Vector3.up * 2f,
+            new Vector3(1.5f, 2.5f, 5f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        sb.Append("[Gate] " + name + " 已开，门口仍存在的碰撞体: ");
+        int n = 0;
+        foreach (Collider h in hits)
+        {
+            if (h == null || h.transform.IsChildOf(transform)) continue;
+            sb.Append(h.name + "(层" + LayerMask.LayerToName(h.gameObject.layer) + ") ");
+            n++;
+        }
+        sb.Append(n == 0 ? "无（可以通行）" : "");
+        Debug.Log(sb.ToString());
     }
 }
