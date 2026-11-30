@@ -940,17 +940,19 @@ public static class V2Act1Setup
         mm.slider = slider;
         mm.rail = rail;
         mm.receiver = crystal;
-        mm.wheelVisual = wheel;
         mm.player = player3D;
-        mm.stepY = 0.5f;
-        mm.alignTolerance = 0.3f;
+        mm.stepX = 2.5f;
+        mm.alignTolerance = 2f;
         mm.holdTime = 0.25f;
         mm.requirePastToSolve = true;        // 必须在 2D 里才算导通
         mm.interactRadius = 6f;
-        mm.beamLength = 20f;
+        mm.beamLength = 24f;
+
+        // 棱镜本体只沿 X 运动：先把它的 Y 对齐到水晶高度
+        slider.position = new Vector3(slider.position.x, crystal.position.y, slider.position.z);
 
         Report.AppendLine("  聚光镜(滑块) " + Pos(slider) + " / 水晶 " + Pos(crystal));
-        Report.AppendLine("  每次 E 下降 0.5 m，容差 ±0.3 m；导通必须切 2D");
+        Report.AppendLine("  每次 E 沿 X 前进 2.5 m，命中范围 ±2 m；激光沿 Z 发射；导通必须切 2D");
 
         // 碎片二：初始隐藏，棱镜导通后出现
         if (frag != null)

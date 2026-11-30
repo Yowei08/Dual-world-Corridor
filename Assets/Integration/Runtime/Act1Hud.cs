@@ -142,8 +142,8 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("--- 2.03 聚光棱镜 ---");
         if (prism != null)
         {
-            sb.AppendLine("  镜子y=" + (prism.slider != null ? prism.slider.position.y.ToString("F2") : "?")
-                + " / 水晶y=" + (prism.receiver != null ? prism.receiver.position.y.ToString("F2") : "?")
+            sb.AppendLine("  棱镜x=" + (prism.slider != null ? prism.slider.position.x.ToString("F1") : "?")
+                + " / 水晶x=" + (prism.receiver != null ? prism.receiver.position.x.ToString("F1") : "?")
                 + "   对准: " + (prism.IsAligned ? "✅" : "✗") + "   导通: " + (prism.IsSolved ? "✅" : "✗")
                 + (prism.requirePastToSolve && prism.IsAligned && !prism.IsSolved ? "  ← 切 2D 导通" : ""));
         }

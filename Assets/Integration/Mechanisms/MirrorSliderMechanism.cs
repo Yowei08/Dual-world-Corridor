@@ -1,9 +1,10 @@
 // MirrorSliderMechanism.cs
-// 跨墙聚光棱镜（按策划案 5.2-2 重做）：
-//   3D 摇手轮（按 E）→ 聚光镜沿竖轨逐档下降 → 调到与右墙水晶同高
-//   → 切 2D 侧视，阳光束直射水晶 → 导通
-// 关键判定：|镜子Y - 水晶Y| <= 容差，且必须处于 2D 才算导通。
-// 调到最低档后回卷到顶档，玩家永远能继续调。
+// 跨墙聚光棱镜（按设计规则重做）：
+//   棱镜本体沿 X 轴滑动（摇手轮，每次前进一格），激光沿 Z 轴（朝水晶一侧）发射；
+//   棱镜滑到与接收水晶同 X 时，激光直射水晶 → 导通。
+//   判定范围做得比较宽（|ΔX| <= alignTolerance），但不是无限大。
+//   导通只认 2D（策划案要求切 2D 让阳光束直射水晶）。
+//   导通后由外部事件在碎片占位符处生成碎片二。
 
 using UnityEngine;
 using UnityEngine.Events;
@@ -11,30 +12,28 @@ using UnityEngine.Events;
 public class MirrorSliderMechanism : MonoBehaviour
 {
     [Header("规则")]
-    [Tooltip("每次按 E，镜子下降多少（策划案：调至中档）")]
-    public float stepY = 0.5f;
-    [Tooltip("与水晶同高的容差")]
-    public float alignTolerance = 0.3f;
+    [Tooltip("每次摇手轮，棱镜沿 X 移动多少")]
+    public float stepX = 2.5f;
+    [Tooltip("激光命中水晶的判定范围（|ΔX|）")]
+    public float alignTolerance = 2f;
     [Tooltip("对准后需要保持多久才算导通")]
     public float holdTime = 0.25f;
-    [Tooltip("必须在 2D 才能导通（3D 里只做提示）")]
+    [Tooltip("必须在 2D 才能导通")]
     public bool requirePastToSolve = true;
 
     [Header("引用")]
-    [Tooltip("会上下滑动的聚光镜（沿 Y 动）")]
+    [Tooltip("棱镜本体（沿 X 滑动）")]
     public Transform slider;
-    [Tooltip("竖轨（用于算最高/最低档；留空则用 slider 的初始位置 ±2m）")]
+    [Tooltip("轨道（用于计算活动范围；留空则 ±8m）")]
     public Transform rail;
-    [Tooltip("接收水晶（右墙）")]
+    [Tooltip("接收水晶")]
     public Transform receiver;
-    [Tooltip("手轮视觉")]
-    public Transform wheelVisual;
     public Transform player;
     public LineRenderer beam;
 
     [Header("表现")]
-    public float interactRadius = 5f;
-    public float beamLength = 20f;
+    public float interactRadius = 6f;
+    public float beamLength = 24f;
     public Color alignedColor = new Color(0.98f, 0.83f, 0.35f);
     public Color idleColor = new Color(0.55f, 0.58f, 0.62f, 0.7f);
 
@@ -46,8 +45,7 @@ public class MirrorSliderMechanism : MonoBehaviour
     public bool IsAligned { get; private set; }
     public bool IsSolved { get; private set; }
 
-    private float maxY;
-    private float minY;
+    private float minX, maxX;
     private float holdClock;
     private float lastHintTime;
 
@@ -65,20 +63,16 @@ public class MirrorSliderMechanism : MonoBehaviour
             Collider c = rail.GetComponent<Collider>();
             if (c != null)
             {
-                maxY = c.bounds.max.y - 0.3f;
-                minY = c.bounds.min.y + 0.3f;
+                minX = c.bounds.min.x + 0.5f;
+                maxX = c.bounds.max.x - 0.5f;
             }
-            else
-            {
-                maxY = rail.position.y + 2f;
-                minY = rail.position.y - 2f;
-            }
+            else { minX = rail.position.x - 8f; maxX = rail.position.x + 8f; }
         }
         else
         {
-            float home = slider != null ? slider.position.y : 0f;
-            maxY = home + 2f;
-            minY = home - 2f;
+            float home = slider != null ? slider.position.x : 0f;
+            minX = home - 8f;
+            maxX = home + 8f;
         }
 
         if (beam != null)
@@ -91,7 +85,7 @@ public class MirrorSliderMechanism : MonoBehaviour
 
     private void EnsureBeam()
     {
-        GameObject go = new GameObject("Mirror_Beam");
+        GameObject go = new GameObject("Prism_Beam");
         go.transform.SetParent(transform, false);
         beam = go.AddComponent<LineRenderer>();
         beam.useWorldSpace = true;
@@ -120,7 +114,7 @@ public class MirrorSliderMechanism : MonoBehaviour
 
         if (MechanismInput.InteractDown)
         {
-            if (in3D && CanOperate()) StepDown();
+            if (in3D && CanOperate()) StepAlongX();
             else if (in3D) Hint("离手轮有点远，走近一点再按 E");
             else Hint("手轮只能在 3D 摇（按 Q 切回去）");
         }
@@ -128,38 +122,39 @@ public class MirrorSliderMechanism : MonoBehaviour
         UpdateAlignment();
     }
 
-    /// <summary>摇一格手轮：镜子沿竖轨降一档，掉到底就回卷到顶。</summary>
-    public void StepDown()
+    /// <summary>摇一格：棱镜沿 X 前进，超出轨道就回卷到起点。</summary>
+    public void StepAlongX()
     {
-        float y = slider.position.y - stepY;
-        if (y < minY) y = maxY;
-        slider.position = new Vector3(slider.position.x, y, slider.position.z);
+        float x = slider.position.x + stepX;
+        if (x > maxX) x = minX;
+        slider.position = new Vector3(x, slider.position.y, slider.position.z);
 
-        if (wheelVisual != null) wheelVisual.Rotate(Vector3.forward, -60f, Space.Self);
-
-        Debug.Log("[Mirror] 聚光镜降到 y=" + y.ToString("F2")
-            + "（水晶 y=" + receiver.position.y.ToString("F2") + "，容差 ±" + alignTolerance + "）");
+        Debug.Log("[Mirror] 棱镜移到 x=" + x.ToString("F2")
+            + "（水晶 x=" + receiver.position.x.ToString("F2")
+            + "，命中范围 ±" + alignTolerance + " m）");
     }
 
     private bool CanOperate()
     {
         if (player == null) return false;
-        Vector3 center = wheelVisual != null ? wheelVisual.position
-                        : (slider != null ? slider.position : transform.position);
+        Vector3 center = slider != null ? slider.position : transform.position;
         return (player.position - center).sqrMagnitude <= interactRadius * interactRadius;
     }
 
     private void UpdateAlignment()
     {
+        float dx = Mathf.Abs(slider.position.x - receiver.position.x);
         float dy = Mathf.Abs(slider.position.y - receiver.position.y);
-        bool now = dy <= alignTolerance;
+        bool now = dx <= alignTolerance && dy <= alignTolerance;
 
+        // 光束方向：朝水晶所在的 Z 侧
         Vector3 origin = slider.position;
-        Vector3 toReceiver = receiver.position - origin;
+        float zSign = Mathf.Sign(receiver.position.z - origin.z);
+        if (Mathf.Abs(zSign) < 0.01f) zSign = 1f;
+        Vector3 dir = new Vector3(0f, 0f, zSign);
 
         if (beam != null)
         {
-            Vector3 dir = toReceiver.normalized;
             Vector3 end = now ? receiver.position : origin + dir * beamLength;
             beam.SetPosition(0, origin);
             beam.SetPosition(1, end);
@@ -186,14 +181,11 @@ public class MirrorSliderMechanism : MonoBehaviour
                 if (holdClock >= holdTime)
                 {
                     IsSolved = true;
-                    Debug.Log("[Mirror] 阳光束直射水晶，导通（镜子 y=" + slider.position.y.ToString("F2") + "）");
+                    Debug.Log("[Mirror] 激光直射接收棱镜，导通（棱镜 x=" + slider.position.x.ToString("F2") + "）");
                     if (onSolved != null) onSolved.Invoke();
                 }
             }
-            else
-            {
-                holdClock = 0f;
-            }
+            else holdClock = 0f;
         }
         else holdClock = 0f;
     }
