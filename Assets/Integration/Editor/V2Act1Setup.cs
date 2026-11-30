@@ -73,6 +73,7 @@ public static class V2Act1Setup
         BuildTierSteps();
         FixPastToRealityMappings();
         MechanismGate gate201 = BuildChain(out MechanismPlate plate201);   // 2.01 砍链配重
+        BuildShieldGuard();                                                // 2.02 正面盾巡卫
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
         BuildFragment(rigRoot.transform);   // 1.06 碎片一：拾取后解锁二段跳
         EnsurePlayerAttack();  // 白模的 Player3D 上没挂 PlayerAttack，左键根本不攻击
@@ -788,6 +789,36 @@ public static class V2Act1Setup
         }
 
         if (wired == 0) { Report.AppendLine("  找不到 Fragment_01"); problems++; }
+    }
+
+    // ---------------- 2.02 正面盾巡卫 ----------------
+    private static void BuildShieldGuard()
+    {
+        Report.AppendLine("--- 2.02 正面盾巡卫 ---");
+
+        Transform guard = Find3D("Shield_Sentinel_Staging");
+        if (guard == null) { Report.AppendLine("  找不到 Shield_Sentinel_Staging"); problems++; return; }
+
+        CapsuleCollider cc = guard.GetComponent<CapsuleCollider>();
+        if (cc == null) cc = guard.gameObject.AddComponent<CapsuleCollider>();
+        cc.isTrigger = true;
+        cc.center = new Vector3(0f, 1.1f, 0f);
+        cc.height = 2.4f;
+        cc.radius = 0.75f;
+
+        ShieldGuard sg = guard.GetComponent<ShieldGuard>();
+        if (sg == null) sg = guard.gameObject.AddComponent<ShieldGuard>();
+        sg.hitPoints = 2;
+        sg.shieldHalfAngle = 60f;
+
+        Transform body = guard.Find("Sentinel_Body");
+        if (body != null) sg.body = body;
+
+        // 面向 -X：玩家从低 X 方向过来正面撞盾，绕到 +X 背后才能砍
+        guard.rotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
+
+        Report.AppendLine("  " + guard.name + " " + Pos(guard) + " 朝 -X（正面 120° 扇区弹刀）");
+        Report.AppendLine("  2D 投影: " + NameOf(Find2D("Shield_Sentinel_2D_Projection")));
     }
 
     // ---------------- 工具 ----------------

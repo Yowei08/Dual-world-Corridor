@@ -92,6 +92,12 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("  压板: " + (plate201 == null ? "—" : (plate201.IsPressed ? "✅ 已压下" : "未压下")));
         sb.AppendLine("  中门: " + (gate201 == null ? "—" : (gate201.IsOpen ? "✅ 已开" : "关闭")));
 
+        var shiels = Object.FindObjectsByType<ShieldGuard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        int shieldAlive = 0;
+        foreach (var g in shiels) if (!g.IsDead) shieldAlive++;
+        sb.AppendLine("--- 2.02 盾巡卫 ---   剩余 " + shieldAlive + " / " + shiels.Length
+            + "（正面弹刀，2D 是雕像，背后 2 刀）");
+
         AppendSwitchHint(sb);
         return sb.ToString();
     }
