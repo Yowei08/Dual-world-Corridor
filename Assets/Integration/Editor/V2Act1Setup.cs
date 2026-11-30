@@ -73,6 +73,7 @@ public static class V2Act1Setup
         BuildTierSteps();
         FixPastToRealityMappings();
         BuildChain();          // 2.01 砍链配重（用户已走到这里，先接上）
+        BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
         EnsurePlayerAttack();  // 白模的 Player3D 上没挂 PlayerAttack，左键根本不攻击
         VerifyReachability();
 
@@ -620,6 +621,55 @@ public static class V2Act1Setup
         if (c2 != null) c2.isTrigger = false;
         Collider c3 = glass.GetComponent<Collider>();
         if (c3 != null) c3.isTrigger = false;
+    }
+
+    // ---------------- 1.04 静滞巡卫（可击杀，无 AI） ----------------
+    private static readonly string[] GuardNames = { "Sentinel_A", "Sentinel_B" };
+
+    private static void BuildGuards()
+    {
+        Report.AppendLine("--- 1.04 静滞巡卫 ---");
+
+        foreach (string n in GuardNames)
+        {
+            Transform t = Find3D(n);
+            if (t == null) { Report.AppendLine("  " + n + " 不存在"); problems++; continue; }
+
+            // 攻击命中用的碰撞体：做成 trigger，只让 OverlapSphere 打到，不挡玩家走路
+            CapsuleCollider cc = t.GetComponent<CapsuleCollider>();
+            if (cc == null) cc = t.gameObject.AddComponent<CapsuleCollider>();
+            cc.isTrigger = true;
+            cc.center = new Vector3(0f, 1f, 0f);
+            cc.height = 2.2f;
+            cc.radius = 0.65f;
+
+            StaticGuard sg = t.GetComponent<StaticGuard>();
+            if (sg == null) sg = t.gameObject.AddComponent<StaticGuard>();
+            sg.hitPoints = 2;                       // 策划案：普通巡卫 2 刀
+
+            // 外观：优先找同名子物体 Sentinel_Body
+            Transform body = t.Find("Sentinel_Body");
+            if (body != null) sg.body = body;
+            else
+            {
+                // 没有任何外观就补一个胶囊，至少看得见、打得着
+                bool hasRenderer = t.GetComponentInChildren<Renderer>(true) != null;
+                if (!hasRenderer)
+                {
+                    GameObject vis = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                    vis.name = "Sentinel_Body";
+                    vis.transform.SetParent(t, false);
+                    vis.transform.localPosition = new Vector3(0f, 1.1f, 0f);
+                    vis.transform.localScale = new Vector3(0.9f, 1.1f, 0.9f);
+                    Collider vc = vis.GetComponent<Collider>();
+                    if (vc != null) Object.DestroyImmediate(vc);   // 外观不要碰撞，命中用上面那个 trigger
+                    sg.body = vis.transform;
+                    Report.AppendLine("  " + n + " 没有外观，补了一个胶囊体");
+                }
+            }
+
+            Report.AppendLine("  " + n + " " + Pos(t) + " → StaticGuard（2 刀）");
+        }
     }
 
     // ---------------- 工具 ----------------

@@ -71,6 +71,15 @@ public class Act1Hud : MonoBehaviour
         }
         if (gate != null) sb.AppendLine("  出口门: " + (gate.IsOpen ? "✅ 已开" : "关闭"));
 
+        var guards = Object.FindObjectsByType<StaticGuard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        int alive = 0;
+        foreach (var g in guards) if (!g.IsDead) alive++;
+        sb.AppendLine("--- 1.04 静滞巡卫 ---   剩余 " + alive + " / " + guards.Length + "（左键 2 刀一只）");
+        foreach (var g in guards)
+        {
+            sb.AppendLine("  " + g.name + ": " + (g.IsDead ? "已击倒" : ("剩余 " + (g.hitPoints - g.Hits) + " 刀")));
+        }
+
         AppendSwitchHint(sb);
         return sb.ToString();
     }
