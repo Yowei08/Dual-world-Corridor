@@ -1,0 +1,125 @@
+// ChainWeightMechanism.cs
+// 跨墙砍链砸配重（对应策划案 5.2-1 / 交接表 2.01）
+//
+// 谜题链：2D 只能观察对位 -> 切回 3D -> 站到断链点挥刃 -> 配重落下 -> 压板 -> 开门
+// 判定全部来自几何与物理，不写「按 E 就断链」这种开关。
+
+using UnityEngine;
+using UnityEngine.Events;
+
+public class ChainWeightMechanism : MonoBehaviour, GetHit
+{
+    [Header("规则")]
+    [Tooltip("只有在这个维度才砍得断（策划要求：2D 检修台只能看，砍链只放 3D）")]
+    public DimensionMode cuttableIn = DimensionMode.Present3D;
+
+    [Header("引用")]
+    public Rigidbody weight;
+    public Transform plateTop;
+    public MechanismPlate plate;
+    public Transform chainVisual;
+
+    [Header("表现")]
+    public float landTolerance = 0.4f;
+
+    [Header("事件")]
+    public UnityEvent onCut;
+    public UnityEvent onLanded;
+    public UnityEvent onSolved;
+
+    public bool IsCut { get; private set; }
+    public bool HasLanded { get; private set; }
+    public bool IsSolved { get; private set; }
+
+    private FixedJoint joint;
+
+    private void Awake()
+    {
+        // AddComponent 创建的组件不会自动实例化 UnityEvent 字段
+        if (onCut == null) onCut = new UnityEvent();
+        if (onLanded == null) onLanded = new UnityEvent();
+        if (onSolved == null) onSolved = new UnityEvent();
+
+        if (weight != null)
+        {
+            joint = weight.GetComponent<FixedJoint>();
+            if (joint == null)
+            {
+                // 没有关节时把配重先托住，避免开局就掉
+                weight.isKinematic = true;
+                weight.useGravity = false;
+            }
+        }
+
+        if (weight == null) Debug.LogError("[ChainWeight] weight 没接", this);
+        if (plateTop == null) Debug.LogError("[ChainWeight] plateTop 没接", this);
+    }
+
+    /// <summary>被玩家的挥砍命中（本分支的 PlayerAttack 走 GetHit.TakeDamage）。</summary>
+    public void TakeDamage(int damage)
+    {
+        if (IsCut) return;
+
+        if (!DimensionState.ActiveIn(cuttableIn))
+        {
+            // 2D 里砍不动：这是策划要求的“只能观察”反馈
+            Debug.Log("[ChainWeight] 当前维度砍不断这条链，去 3D 的检修台。");
+            return;
+        }
+
+        Cut();
+    }
+
+    /// <summary>GetHit 接口要求的死亡处理：链子没有血量，直接忽略。</summary>
+    public void Die() { }
+
+    /// <summary>断链（也可被按钮/调试直接调用）。</summary>
+    public void Cut()
+    {
+        if (IsCut) return;
+        IsCut = true;
+
+        if (joint != null)
+        {
+            Destroy(joint);
+            joint = null;
+        }
+
+        if (chainVisual != null) chainVisual.gameObject.SetActive(false);
+
+        if (weight != null)
+        {
+            weight.isKinematic = false;
+            weight.useGravity = true;
+            weight.WakeUp();
+        }
+
+        if (onCut != null) onCut.Invoke();
+    }
+
+    private void Update()
+    {
+        if (!IsCut || HasLanded || weight == null || plateTop == null) return;
+
+        if (weight.position.y <= plateTop.position.y + landTolerance)
+        {
+            HasLanded = true;
+            if (onLanded != null) onLanded.Invoke();
+        }
+
+        if (HasLanded && !IsSolved && plate != null && plate.IsPressed)
+        {
+            IsSolved = true;
+            if (onSolved != null) onSolved.Invoke();
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (plateTop != null)
+        {
+            Gizmos.color = new Color(0.95f, 0.72f, 0.25f, 0.6f);
+            Gizmos.DrawWireCube(plateTop.position, new Vector3(1.6f, 0.2f, 1.6f));
+        }
+    }
+}

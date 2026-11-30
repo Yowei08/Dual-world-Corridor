@@ -1,0 +1,161 @@
+// GrowthBridgeMechanism.cs
+// 浇水 → 玻璃碎 → 切回 3D 树桥长出（对应交接表 1.03 / 3.02）
+//
+// 与川的 GrowthTree 的区别：维度判定走 DimensionState，
+// 所以在白模（没有川的转场系统）、Map1（Yowei 的切换）、展厅里都能读对 2D/3D。
+//
+// 流程：2D 靠近树苗按 E 浇水 → 2D 玻璃碰撞立刻关、0.15 s 后隐藏
+//       → 切回 3D，树桥从无到有长出来，长满后可通行
+
+using UnityEngine;
+using UnityEngine.Events;
+
+public class GrowthBridgeMechanism : MonoBehaviour
+{
+    [Header("规则")]
+    [Tooltip("只能在 2D 浇水")]
+    public DimensionMode waterIn = DimensionMode.Past2D;
+    public float growDuration = 1.2f;
+    public float interactRadius = 4f;
+    public float shatterHold = 0.15f;
+
+    [Header("引用")]
+    [Tooltip("3D 玩家")]
+    public Transform player;
+    [Tooltip("2D 玩家（浇水在 2D 发生，必须填）")]
+    public Transform player2D;
+    [Tooltip("2D 树苗占位")]
+    public Transform sapling;
+    [Tooltip("2D 花洒占位（可选，只做表现）")]
+    public Transform wateringCan;
+    [Tooltip("2D 玻璃挡墙")]
+    public Transform glassWall;
+    public Collider glassCollider;
+    [Tooltip("3D 树桥实体")]
+    public Transform bridge3D;
+    public Collider bridgeCollider;
+
+    [Header("事件")]
+    public UnityEvent onWatered;
+    public UnityEvent onGlassShattered;
+    public UnityEvent onGrown;
+
+    public bool IsWatered { get; private set; }
+    public bool IsGrown { get; private set; }
+
+    private float grown;
+    private float shatterTimer = -1f;
+    private Vector3 bridgeHomeScale;
+    private bool glassHidden;
+
+    private void Awake()
+    {
+        if (onWatered == null) onWatered = new UnityEvent();
+        if (onGlassShattered == null) onGlassShattered = new UnityEvent();
+        if (onGrown == null) onGrown = new UnityEvent();
+
+        if (sapling == null) Debug.LogError("[GrowthBridge] sapling 没接", this);
+        if (bridge3D == null) Debug.LogError("[GrowthBridge] bridge3D 没接", this);
+
+        if (bridge3D != null)
+        {
+            bridgeHomeScale = bridge3D.localScale;
+            bridge3D.localScale = new Vector3(bridgeHomeScale.x, 0.02f, bridgeHomeScale.z);
+            bridge3D.gameObject.SetActive(false);
+        }
+
+        if (bridgeCollider != null) bridgeCollider.enabled = false;
+
+        // 一开始 2D 玻璃是挡路的
+        if (glassCollider != null) glassCollider.enabled = true;
+        if (glassWall != null) glassWall.gameObject.SetActive(true);
+    }
+
+    private void Update()
+    {
+        // 1) 浇水（只在 2D、靠近树苗、按 E）
+        if (!IsWatered && DimensionState.ActiveIn(waterIn) && !DimensionState.Busy)
+        {
+            Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
+            if (who != null && sapling != null)
+            {
+                float sqr = (who.position - sapling.position).sqrMagnitude;
+                if (sqr <= interactRadius * interactRadius && MechanismInput.InteractDown)
+                {
+                    Water();
+                }
+            }
+        }
+
+        if (!IsWatered) return;
+
+        // 2) 玻璃延迟消失（先关碰撞，0.15 s 后隐藏，看起来像被撑破）
+        if (shatterTimer >= 0f && !glassHidden)
+        {
+            shatterTimer += Time.deltaTime;
+            if (shatterTimer >= shatterHold)
+            {
+                glassHidden = true;
+                if (glassWall != null) glassWall.gameObject.SetActive(false);
+                if (onGlassShattered != null) onGlassShattered.Invoke();
+            }
+        }
+
+        // 3) 树桥只在 3D 生长，玩家切回 3D 才看得见变化
+        if (DimensionState.Is2D || bridge3D == null) return;
+
+        if (grown < growDuration)
+        {
+            if (!bridge3D.gameObject.activeSelf) bridge3D.gameObject.SetActive(true);
+
+            grown = Mathf.Min(growDuration, grown + Time.deltaTime);
+            float t = growDuration > 0f ? Mathf.Clamp01(grown / growDuration) : 1f;
+
+            bridge3D.localScale = new Vector3(
+                bridgeHomeScale.x,
+                Mathf.Lerp(0.02f, bridgeHomeScale.y, t),
+                bridgeHomeScale.z);
+
+            if (bridgeCollider != null) bridgeCollider.enabled = t >= 0.92f;
+        }
+
+        if (!IsGrown && grown >= growDuration)
+        {
+            IsGrown = true;
+            if (bridgeCollider != null) bridgeCollider.enabled = true;
+            if (onGrown != null) onGrown.Invoke();
+        }
+    }
+
+    /// <summary>浇水（也可被按钮 / 调试调用）。</summary>
+    public void Water()
+    {
+        if (IsWatered) return;
+        IsWatered = true;
+        shatterTimer = 0f;
+
+        // 玻璃：碰撞立刻关，让它"当场被撑破"
+        if (glassCollider != null) glassCollider.enabled = false;
+
+        if (onWatered != null) onWatered.Invoke();
+    }
+
+    /// <summary>重置（调试用）。</summary>
+    public void ResetPuzzle()
+    {
+        IsWatered = false;
+        IsGrown = false;
+        grown = 0f;
+        shatterTimer = -1f;
+        glassHidden = false;
+
+        if (glassCollider != null) glassCollider.enabled = true;
+        if (glassWall != null) glassWall.gameObject.SetActive(true);
+        if (bridge3D != null)
+        {
+            bridge3D.gameObject.SetActive(false);
+            bridge3D.localScale = new Vector3(bridgeHomeScale.x, 0.02f, bridgeHomeScale.z);
+        }
+        if (bridgeCollider != null) bridgeCollider.enabled = false;
+    }
+}

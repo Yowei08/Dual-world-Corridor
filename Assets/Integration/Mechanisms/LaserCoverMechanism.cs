@@ -1,0 +1,172 @@
+// LaserCoverMechanism.cs
+// 异面掩体潜行（对应策划案 5.3-1 / 交接表 3.01）
+//
+// 判定来自射线：机械眼来回扫，射线第一个命中的东西决定结果。
+//   - 先打到掩体 -> 安全（掩体是 DimensionCover，按维度开关碰撞）
+//   - 先打到玩家 -> 命中，交给 onPlayerHit（扣血/重置）
+// 所以「躲在柱子后面」不是 if 判断出来的，是物理学出来的。
+
+using UnityEngine;
+using UnityEngine.Events;
+
+public class LaserCoverMechanism : MonoBehaviour
+{
+    [Header("规则")]
+    [Tooltip("激光只在 3D 现实里存在")]
+    public DimensionMode beamIn = DimensionMode.Present3D;
+    [Tooltip("左右扫描幅度（度）")]
+    public float sweepDegrees = 35f;
+    [Tooltip("一个完整来回的秒数")]
+    public float period = 5f;
+    public float beamLength = 22f;
+    [Tooltip("命中后的冷却，避免一帧扣好几格血")]
+    public float hitCooldown = 1.2f;
+
+    [Header("引用")]
+    public Transform eye;
+    public Transform player;
+    public LineRenderer beam;
+    public LayerMask blockMask = ~0;
+
+    [Header("表现")]
+    public Color safeColor = new Color(0.95f, 0.25f, 0.25f, 0.75f);
+    public Color hitColor = new Color(1f, 0.1f, 0.1f, 1f);
+
+    [Header("命中反馈")]
+    [Tooltip("被扫到时沿光束反方向击退的距离（米）")]
+    public float knockback = 3f;
+    [Tooltip("击退后的无敌时间，避免同一束光连击")]
+    public float invulnerableTime = 1f;
+    [Tooltip("可选：击退失败时的兜底回位点")]
+    public Transform respawnPoint;
+
+    [Header("事件")]
+    public UnityEvent onPlayerHit;
+    public UnityEvent onPlayerSafe;
+
+    public bool PlayerInBeam { get; private set; }
+
+    private float nextHitTime;
+    private float invulnerableUntil;
+    private bool wasInBeam;
+
+    private void Awake()
+    {
+        if (onPlayerHit == null) onPlayerHit = new UnityEvent();
+        if (onPlayerSafe == null) onPlayerSafe = new UnityEvent();
+
+        if (eye == null) Debug.LogError("[LaserCover] eye 没接", this);
+
+        if (beam != null)
+        {
+            beam.useWorldSpace = true;
+            beam.positionCount = 2;
+        }
+    }
+
+    private void Update()
+    {
+        bool active = DimensionState.ActiveIn(beamIn);
+
+        if (beam != null) beam.enabled = active;
+
+        if (!active)
+        {
+            SetInBeam(false);
+            return;
+        }
+
+        if (eye != null)
+        {
+            float phase = period > 0.01f ? (Time.time / period) * Mathf.PI * 2f : 0f;
+            float yaw = Mathf.Sin(phase) * sweepDegrees;
+            eye.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        Sweep();
+    }
+
+    private void Sweep()
+    {
+        if (eye == null) return;
+
+        Vector3 origin = eye.position;
+        Vector3 direction = eye.forward;
+        Vector3 end = origin + direction * beamLength;
+        bool hitPlayer = false;
+
+        RaycastHit hit;
+        if (Physics.Raycast(origin, direction, out hit, beamLength, blockMask, QueryTriggerInteraction.Ignore))
+        {
+            end = hit.point;
+
+            if (IsPlayer(hit.collider.transform))
+            {
+                hitPlayer = true;
+            }
+        }
+
+        if (beam != null)
+        {
+            beam.SetPosition(0, origin);
+            beam.SetPosition(1, end);
+            Color c = hitPlayer ? hitColor : safeColor;
+            beam.startColor = c;
+            beam.endColor = c;
+        }
+
+        SetInBeam(hitPlayer);
+
+        if (hitPlayer && Time.time >= nextHitTime)
+        {
+            ApplyHit(direction);
+        }
+    }
+
+    /// <summary>被扫到：沿光束反方向把玩家击退（展厅里的"伤害"替代）。</summary>
+    private void ApplyHit(Vector3 beamDirection)
+    {
+        nextHitTime = Time.time + Mathf.Max(0.2f, invulnerableTime);
+        invulnerableUntil = Time.time + Mathf.Max(0.2f, invulnerableTime);
+
+        if (player != null)
+        {
+            CharacterController cc = player.GetComponent<CharacterController>();
+
+            Vector3 dir = -beamDirection;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.0001f) dir = Vector3.back;
+            dir.Normalize();
+
+            if (cc != null) cc.enabled = false;
+
+            Vector3 target = player.position + dir * knockback;
+            target.y = Mathf.Max(target.y, 0.05f);
+
+            if (knockback <= 0f && respawnPoint != null) target = respawnPoint.position;
+
+            player.position = target;
+
+            if (cc != null) cc.enabled = true;
+        }
+
+        if (onPlayerHit != null) onPlayerHit.Invoke();
+    }
+
+    public bool IsInvulnerable { get { return Time.time < invulnerableUntil; } }
+
+    private void SetInBeam(bool value)
+    {
+        if (value == wasInBeam) return;
+        wasInBeam = value;
+        PlayerInBeam = value;
+
+        if (!value && onPlayerSafe != null) onPlayerSafe.Invoke();
+    }
+
+    private bool IsPlayer(Transform t)
+    {
+        if (player == null || t == null) return false;
+        return t == player || t.IsChildOf(player);
+    }
+}

@@ -1,0 +1,184 @@
+// PastEchoMechanism.cs
+// 过去残影（对应策划案 5.2-3 / 交接表 2.05）
+//
+// 谜题链：2D 踩住 A 踏板 -> 右键留下 15s 残影替自己踩着 -> 切回 3D 踩 B -> 门开
+// 关键不是「生成一个特效」，而是「生成一个有重量、会被维度过滤的分身」：
+// 残影挂 MechanismWeight(activeIn = Past2D)，切到 3D 时它自动不算重量，A 踏板随之松开。
+
+using UnityEngine;
+using UnityEngine.Events;
+
+public class PastEchoMechanism : MonoBehaviour
+{
+    [Header("规则")]
+    [Tooltip("残影只能在 2D 生成")]
+    public DimensionMode spawnIn = DimensionMode.Past2D;
+    public float echoLife = 15f;
+
+    [Header("引用")]
+    public Transform player;
+    [Tooltip("2D 玩家（残影在 2D 生成，必须填）")]
+    public Transform player2D;
+    public MechanismPlate plate2D;
+    public MechanismPlate plate3D;
+    public MechanismGate gate;
+
+    [Header("表现")]
+    public Color echoColor = new Color(0.98f, 0.82f, 0.35f, 0.85f);
+    public Material echoMaterial;
+
+    [Header("调试")]
+    [Tooltip("每秒打印一次 aHeld / bHeld / 维度状态")]
+    public bool debugState = false;
+
+    [Header("事件")]
+    public UnityEvent onEchoSpawned;
+    public UnityEvent onGateSolved;
+
+    public bool HasEcho { get { return echo != null; } }
+    public float RemainingLife { get { return echo == null ? 0f : Mathf.Max(0f, dieAt - Time.time); } }
+
+    private GameObject echo;
+    private float dieAt;
+    private bool echoHoldingA;
+    private float lastDebugTime;
+
+    /// <summary>残影是否正替本体踩着 A 板（跨维度维持）。</summary>
+    public bool IsHoldingPlateA { get { return echoHoldingA; } }
+
+    private void Awake()
+    {
+        if (onEchoSpawned == null) onEchoSpawned = new UnityEvent();
+        if (onGateSolved == null) onGateSolved = new UnityEvent();
+
+        if (player == null) Debug.LogError("[PastEcho] player 没接", this);
+        if (plate2D == null) Debug.LogError("[PastEcho] plate2D 没接", this);
+        if (plate3D == null) Debug.LogError("[PastEcho] plate3D 没接", this);
+    }
+
+    private void Update()
+    {
+        bool canSpawn = DimensionState.ActiveIn(spawnIn) && !DimensionState.Busy && echo == null;
+
+        if (MechanismInput.EchoDown)
+        {
+            if (canSpawn) Spawn();
+            else if (!DimensionState.ActiveIn(spawnIn)) Hint("残影只能在 2D 留下（先按 Q 切到 2D）");
+            else if (echo != null) Hint("场上已经有一个残影了（" + Mathf.CeilToInt(RemainingLife) + "s 后消失）");
+        }
+
+        if (echo != null && Time.time >= dieAt)
+        {
+            Despawn();
+        }
+
+        // 双开判定：A 被"残影或玩家"踩着，且 B 被玩家踩着。
+        // A 板 activeIn = Past2D，切回 3D 后 plate2D.IsPressed 一定是 false，
+        // 所以用 echoHoldingA 记住"残影替本体踩着 A"。
+        // 再加一层"按位置判定"兜底：万一踏板触发没进事件，也能开门。
+        bool aHeld = echoHoldingA
+                     || (plate2D != null && plate2D.IsPressed)
+                     || (echo != null && PlayerOnPlate(plate2D));   // A 只通过残影在 3D 维持
+        bool bHeld = PlayerOnPlate(plate3D) || (plate3D != null && plate3D.IsPressed);
+
+        if (gate != null && aHeld && bHeld && !gate.IsOpen)
+        {
+            gate.Open();
+            if (onGateSolved != null) onGateSolved.Invoke();
+        }
+
+        if (debugState && Time.time - lastDebugTime > 1f && (aHeld || bHeld || echo != null))
+        {
+            lastDebugTime = Time.time;
+            Debug.Log("[PastEcho] 2D=" + DimensionState.Is2D
+                + " echoHoldingA=" + echoHoldingA
+                + " aHeld=" + aHeld + " bHeld=" + bHeld
+                + " gateOpen=" + (gate != null && gate.IsOpen));
+        }
+    }
+
+    /// <summary>玩家是否站在某块踏板的包围盒里（按脚底位置算）。</summary>
+    private bool PlayerOnPlate(MechanismPlate plate)
+    {
+        Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
+        if (plate == null || who == null) return false;
+
+        Collider c = plate.GetComponent<Collider>();
+        if (c == null) return false;
+
+        return c.bounds.Contains(who.position);
+    }
+
+    /// <summary>在玩家当前位置生成残影（也可被按钮调用）。</summary>
+    public GameObject Spawn()
+    {
+        if (echo != null) Despawn();
+
+        // 残影在 2D 生成，所以人要从 Player2D 取位置
+        Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
+        if (who == null) return null;
+
+        echo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        echo.name = "PastEcho_Clone";
+        echo.transform.position = who.position + Vector3.up * 0.05f;
+        echo.transform.localScale = new Vector3(0.8f, 0.9f, 0.8f);
+
+        Renderer r = echo.GetComponent<Renderer>();
+        if (r != null)
+        {
+            if (echoMaterial != null) r.sharedMaterial = echoMaterial;
+            else r.material.color = echoColor;
+        }
+
+        // 有碰撞、有重量，但只在 2D 算数
+        Rigidbody body = echo.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+
+        MechanismWeight w = echo.AddComponent<MechanismWeight>();
+        w.weight = 1f;
+        w.activeIn = DimensionMode.Past2D;
+
+        // 残影自己只在 2D 可见
+        DimensionCover cover = echo.AddComponent<DimensionCover>();
+        cover.existsIn = DimensionMode.Past2D;
+        cover.toggleRenderers = true;
+
+        dieAt = Time.time + echoLife;
+
+        // 立刻结算一次踏板，并记住"残影是否踩在 A 上"（跨维度维持靠这个标记）
+        echoHoldingA = false;
+        if (plate2D != null)
+        {
+            Collider plateCol = plate2D.GetComponent<Collider>();
+            if (plateCol != null)
+            {
+                echoHoldingA = plateCol.bounds.Contains(echo.transform.position);
+                if (!echoHoldingA) Debug.Log("[PastEcho] 残影没踩在 A 板上：先站到 A 板上再按右键");
+            }
+            plate2D.Refresh();
+        }
+
+        if (onEchoSpawned != null) onEchoSpawned.Invoke();
+        return echo;
+    }
+
+    public void Despawn()
+    {
+        if (echo != null) Destroy(echo);
+        echo = null;
+        echoHoldingA = false;
+
+        // 残影消失后踏板要能松开
+        if (plate2D != null) plate2D.Refresh();
+    }
+
+    private float lastHintTime;
+
+    private void Hint(string message)
+    {
+        if (Time.time - lastHintTime < 2f) return;
+        lastHintTime = Time.time;
+        Debug.Log("[PastEcho] " + message);
+    }
+}
