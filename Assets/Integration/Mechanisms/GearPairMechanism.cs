@@ -22,7 +22,13 @@ public class GearPairMechanism : MonoBehaviour
     public bool autoFitRadiusFrom2D = true;
     public float driverRadius = 1.65f;
     public float drivenRadius = 1.65f;
-    public Vector3 localAxis = Vector3.up;
+
+    [Header("旋转轴")]
+    [Tooltip("从网格包围盒自动推断盘面法线（最薄的那个方向），齿轮才会在平面内转，而不是像陀螺")]
+    public bool autoAxisFromBounds = true;
+    [Tooltip("关掉自动推断时才用这个（世界轴）")]
+    public Vector3 fallbackWorldAxis = Vector3.forward;
+
     public float toothGap = 0.15f;
     public float driverSpeed = 60f;
     public float requiredTurns = 1f;
@@ -76,13 +82,16 @@ public class GearPairMechanism : MonoBehaviour
         }
 
         float dt = Time.deltaTime;
-        if (driverRunning) d1.Rotate(localAxis, driverSpeed * dt, Space.Self);
+        Vector3 axis1 = AxisOf(d1);
+        Vector3 axis2 = AxisOf(d2);
+
+        if (driverRunning) Spin(d1, axis1, driverSpeed * dt);
 
         if (!IsMeshed) return;
 
         float ratio = driverRadius / Mathf.Max(0.01f, drivenRadius);
         float drivenSpeed = -driverSpeed * ratio;
-        d2.Rotate(localAxis, drivenSpeed * dt, Space.Self);
+        Spin(d2, axis2, drivenSpeed * dt);
         DrivenDegrees += Mathf.Abs(drivenSpeed) * dt;
 
         if (!Completed && DrivenDegrees >= 360f * Mathf.Max(0.01f, requiredTurns))
@@ -90,6 +99,51 @@ public class GearPairMechanism : MonoBehaviour
             Completed = true;
             if (onCompleted != null) onCompleted.Invoke();
         }
+    }
+
+    /// <summary>只转"轮盘"部分（Tooth/Outer_Rim/Hub），支架、立柱、横杆保持不动。</summary>
+    private static void Spin(Transform gear, Vector3 worldAxis, float degrees)
+    {
+        if (gear == null || Mathf.Abs(degrees) < 0.0001f) return;
+
+        int spun = 0;
+        foreach (Transform child in gear)
+        {
+            if (!IsDiscPart(child.name)) continue;
+            child.RotateAround(gear.position, worldAxis, degrees);
+            spun++;
+        }
+
+        // 万一名字对不上（美术改了命名），退化成整体转，至少方向是对的
+        if (spun == 0) gear.RotateAround(gear.position, worldAxis, degrees);
+    }
+
+    private static bool IsDiscPart(string name)
+    {
+        return name.StartsWith("Tooth") || name.StartsWith("Outer_Rim") || name.StartsWith("Hub")
+            || name.StartsWith("Gear") || name.StartsWith("Rim");
+    }
+
+    /// <summary>齿轮盘面的法线 = 包围盒最薄的那个世界轴。</summary>
+    private Vector3 AxisOf(Transform gear)
+    {
+        if (!autoAxisFromBounds) return fallbackWorldAxis.normalized;
+        if (gear == null) return fallbackWorldAxis.normalized;
+
+        Bounds b = new Bounds(gear.position, Vector3.zero);
+        bool has = false;
+        foreach (Renderer r in gear.GetComponentsInChildren<Renderer>())
+        {
+            if (!r.enabled) continue;
+            if (!has) { b = r.bounds; has = true; }
+            else b.Encapsulate(r.bounds);
+        }
+        if (!has) return fallbackWorldAxis.normalized;
+
+        Vector3 s = b.size;
+        if (s.x <= s.y && s.x <= s.z) return Vector3.right;
+        if (s.y <= s.x && s.y <= s.z) return Vector3.up;
+        return Vector3.forward;
     }
 
     /// <summary>2D 侧视：屏幕横轴是 X、纵轴是 Y（白模口径），Z 只是舞台偏移。</summary>

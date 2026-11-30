@@ -65,6 +65,10 @@ public static class V2Act1Setup
         GrowthBridgeMechanism growth = BuildTree(rigRoot.transform, out Vector3 treeSpot);
         GearPairMechanism gear = BuildGears(rigRoot.transform, out MechanismGate gate, out Vector3 leverSpot);
 
+        // 白模缺口补丁（只在副本里加，不改原场景）
+        BuildSplitBridgePatch();
+        BuildTierSteps();
+
         // HUD + 传送
         GameObject hudGo = new GameObject("Act1Hud");
         Act1Hud hud = hudGo.AddComponent<Act1Hud>();
@@ -199,6 +203,59 @@ public static class V2Act1Setup
         }
 
         return gp;
+    }
+
+    // ---------------- 1.06 断桥：补 2D 连贯桥 ----------------
+    // 白模现状：3D 左桥 X[144.5,155.4]、右桥 X[186.3,194.0]，中间空 30.9 m；
+    //           2D 的 Split_Straight_Past 只有 X[144.5,155.4]，所以切 2D 也过不去。
+    // 设计意图是"2D 连成平路"，这里在 2D 世界补一段连接桥（带 BoxCollider2D）。
+    private static void BuildSplitBridgePatch()
+    {
+        Report.AppendLine("--- 1.06 错位断桥（补 2D 连接桥）---");
+
+        const float leftEnd = 155.4f;
+        const float rightStart = 186.3f;
+        const float topY = 4.0f;
+
+        if (world2D == null) { Report.AppendLine("  没有 2DWorld，跳过"); problems++; return; }
+
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = "Split_Connector_Past_2D";
+        go.transform.SetParent(world2D, false);
+        go.transform.position = new Vector3((leftEnd + rightStart) * 0.5f, topY - 0.4f, 200f);
+        go.transform.localScale = new Vector3(rightStart - leftEnd, 0.8f, 8f);
+
+        // 2D 世界要用 2D 碰撞体
+        Collider box3D = go.GetComponent<Collider>();
+        if (box3D != null) Object.DestroyImmediate(box3D);
+        go.AddComponent<BoxCollider2D>();
+
+        Report.AppendLine("  2D 连接桥: X [" + leftEnd + ", " + rightStart + "]  顶面 y=" + topY
+            + "  长度 " + (rightStart - leftEnd).ToString("F1") + " m（BoxCollider2D）");
+        Report.AppendLine("  → 3D 仍然断开（设计如此），切 2D 可一路走到右桥");
+    }
+
+    // ---------------- 温室跳台：按 1.6 m 跳跃高度插入中继台阶 ----------------
+    private static void BuildTierSteps()
+    {
+        Report.AppendLine("--- 温室跳台（补中继台阶）---");
+
+        // 白模实测：Tier01 顶 4.00 (X≤203) → Tier02 顶 5.92 (X≥208.5)：高差 1.92 m、水平 5.5 m，跳不过去
+        //           Tier02 顶 5.92 (X≤214) → Tier03 顶 6.00 (X≥219.5)：水平 5.5 m，也够不着
+        AddStep("Step_Tier01_02", 205.75f, 4.96f, 3f);
+        AddStep("Step_Tier02_03", 216.75f, 5.96f, 3f);
+
+        Report.AppendLine("  台阶 A: X=205.75 顶面 4.96（Tier01 +0.96，间距 1.25）");
+        Report.AppendLine("  台阶 B: X=216.75 顶面 5.96（Tier02 之后 +0.04，间距 1.25）");
+    }
+
+    private static void AddStep(string name, float x, float topY, float width)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(null, false);
+        go.transform.position = new Vector3(x, topY - 0.4f, 0f);
+        go.transform.localScale = new Vector3(width, 0.8f, 4f);
     }
 
     // ---------------- 工具 ----------------
