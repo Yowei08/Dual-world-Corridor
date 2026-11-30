@@ -126,6 +126,7 @@ public static class V2Act1Setup
         gb.sapling = sprout;
         gb.wateringCan = can;
         gb.glassWall = glass;
+        FixGlassLayer(glass);                      // 玻璃必须在 Wall 层才挡得住 2D 玩家
         gb.glassCollider = glass != null ? glass.GetComponent<Collider>() : null;
         gb.glassCollider2D = glass != null ? glass.GetComponent<Collider2D>() : null;
         gb.bridge3D = bridge;
@@ -193,21 +194,12 @@ public static class V2Act1Setup
         if (lintel != null)
         {
             float floorY = RaycastFloor(lintel.position);
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Gate_105_DoubleLock";
-            go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(lintel.position.x, floorY + 3f, lintel.position.z);
-            go.transform.localScale = new Vector3(8f, 6f, 0.6f);
-
-            gate = go.AddComponent<MechanismGate>();
-            gate.doorPanel = go.transform;
-            gate.openOffset = new Vector3(0f, 6f, 0f);
-            SetGroundLayer(go);
+            gate = BuildGate(parent, "Gate_105_DoubleLock", lintel, floorY).GetComponent<MechanismGate>();
 
             if (gp.onCompleted == null) gp.onCompleted = new UnityEvent();
             UnityEventTools.AddPersistentListener(gp.onCompleted, gate.Open);
 
-            Report.AppendLine("  出口门 底边 y=" + floorY.ToString("F2") + "（射线取的真实地面）");
+            Report.AppendLine("  出口门 底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，Wall 层）");
         }
 
         return gp;
@@ -544,20 +536,11 @@ public static class V2Act1Setup
         if (lintel != null)
         {
             float floorY = RaycastFloor(lintel.position);
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Gate_201_Counterweight";
-            go.transform.SetParent(null, false);
-            go.transform.position = new Vector3(lintel.position.x, floorY + 3f, lintel.position.z);
-            go.transform.localScale = new Vector3(8f, 6f, 0.6f);
-            SetGroundLayer(go);
-
-            MechanismGate mg = go.AddComponent<MechanismGate>();
-            mg.doorPanel = go.transform;
-            mg.openOffset = new Vector3(0f, 6f, 0f);
+            MechanismGate mg = BuildGate(null, "Gate_201_Counterweight", lintel, floorY).GetComponent<MechanismGate>();
 
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
             UnityEventTools.AddPersistentListener(cm.onSolved, mg.Open);
-            Report.AppendLine("  门底边 y=" + floorY.ToString("F2"));
+            Report.AppendLine("  门底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，Wall 层）");
         }
     }
 
@@ -584,6 +567,59 @@ public static class V2Act1Setup
         // PlayerAttack 自己找 PlayerController3D，这里把引用直接给上更稳
         if (player3D.GetComponent<PlayerController3D>() == null)
             Report.AppendLine("  ⚠ Player3D 上没有 PlayerController3D");
+    }
+
+    /// <summary>
+    /// 建门：门是"横跨走廊"的挡板（薄在前进方向 X、宽在 Z），并且带一道覆盖整条走廊的空气墙。
+    /// 全部放 Wall 层 —— 玩家的撞墙检测只认 Wall；放 Ground 会被当成可以站的平台。
+    /// MechanismGate 会关闭 doorPanel 子物体上的所有碰撞体，所以空气墙跟着门一起开。
+    /// </summary>
+    private static GameObject BuildGate(Transform parent, string name, Transform lintel, float floorY)
+    {
+        const float height = 6f;
+        const float width = 8f;
+
+        GameObject root = new GameObject(name);
+        root.transform.SetParent(parent, false);
+        root.transform.position = new Vector3(lintel.position.x, floorY, lintel.position.z);
+
+        // 可见门板
+        GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        panel.name = "Panel";
+        panel.transform.SetParent(root.transform, false);
+        panel.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
+        panel.transform.localScale = new Vector3(0.4f, height, width);
+
+        // 空气墙：堵住整条走廊，防止绕开门框
+        GameObject air = new GameObject("AirWall");
+        air.transform.SetParent(root.transform, false);
+        air.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
+        BoxCollider ac = air.AddComponent<BoxCollider>();
+        ac.size = new Vector3(0.6f, height + 4f, 44f);
+
+        int wall = LayerMask.NameToLayer("Wall");
+        if (wall < 0) wall = 8;
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = wall;
+
+        MechanismGate mg = root.AddComponent<MechanismGate>();
+        mg.doorPanel = root.transform;
+        mg.openOffset = new Vector3(0f, height + 1f, 0f);
+        return root;
+    }
+
+    /// <summary>2D 玻璃墙要放到 Wall 层，否则玩家的撞墙检测（只认 Wall）会直接穿过去。</summary>
+    private static void FixGlassLayer(Transform glass)
+    {
+        if (glass == null) return;
+        int wall = LayerMask.NameToLayer("Wall");
+        if (wall < 0) wall = 8;
+
+        foreach (Transform t in glass.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = wall;
+
+        Collider2D c2 = glass.GetComponent<Collider2D>();
+        if (c2 != null) c2.isTrigger = false;
+        Collider c3 = glass.GetComponent<Collider>();
+        if (c3 != null) c3.isTrigger = false;
     }
 
     // ---------------- 工具 ----------------
