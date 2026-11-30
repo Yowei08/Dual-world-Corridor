@@ -31,9 +31,13 @@ public class GrowthBridgeMechanism : MonoBehaviour
     [Tooltip("2D 玻璃挡墙")]
     public Transform glassWall;
     public Collider glassCollider;
+    [Tooltip("2D 玻璃的 2D 碰撞体（白模里玻璃是 BoxCollider2D，必须单独接）")]
+    public Collider2D glassCollider2D;
     [Tooltip("3D 树桥实体")]
     public Transform bridge3D;
     public Collider bridgeCollider;
+    [Tooltip("3D 树桥的 MeshCollider 可能挂在子物体上，这里可留空自动找")]
+    public Collider[] extraBridgeColliders;
 
     [Header("事件")]
     public UnityEvent onWatered;
@@ -60,15 +64,24 @@ public class GrowthBridgeMechanism : MonoBehaviour
         if (bridge3D != null)
         {
             bridgeHomeScale = bridge3D.localScale;
-            bridge3D.localScale = new Vector3(bridgeHomeScale.x, 0.02f, bridgeHomeScale.z);
+
+            // 白模的树桥是整块 Mesh，直接缩到 2% 会露出底面，这里改成"整组隐藏 + 碰撞全关"
+            foreach (Renderer r in bridge3D.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            foreach (Collider c in bridge3D.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+
             bridge3D.gameObject.SetActive(false);
         }
 
         if (bridgeCollider != null) bridgeCollider.enabled = false;
+        if (extraBridgeColliders != null)
+        {
+            foreach (Collider c in extraBridgeColliders) if (c != null) c.enabled = false;
+        }
 
         // 一开始 2D 玻璃是挡路的
-        if (glassCollider != null) glassCollider.enabled = true;
         if (glassWall != null) glassWall.gameObject.SetActive(true);
+        if (glassCollider != null) glassCollider.enabled = true;
+        if (glassCollider2D != null) glassCollider2D.enabled = true;
     }
 
     private void Update()
@@ -106,23 +119,36 @@ public class GrowthBridgeMechanism : MonoBehaviour
 
         if (grown < growDuration)
         {
-            if (!bridge3D.gameObject.activeSelf) bridge3D.gameObject.SetActive(true);
+            if (!bridge3D.gameObject.activeSelf)
+            {
+                bridge3D.gameObject.SetActive(true);
+                foreach (Renderer r in bridge3D.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
+            }
 
             grown = Mathf.Min(growDuration, grown + Time.deltaTime);
             float t = growDuration > 0f ? Mathf.Clamp01(grown / growDuration) : 1f;
 
             bridge3D.localScale = new Vector3(
                 bridgeHomeScale.x,
-                Mathf.Lerp(0.02f, bridgeHomeScale.y, t),
+                Mathf.Lerp(0.05f, bridgeHomeScale.y, t),
                 bridgeHomeScale.z);
 
-            if (bridgeCollider != null) bridgeCollider.enabled = t >= 0.92f;
+            bool walkable = t >= 0.92f;
+            if (bridgeCollider != null) bridgeCollider.enabled = walkable;
+            if (extraBridgeColliders != null)
+            {
+                foreach (Collider c in extraBridgeColliders) if (c != null) c.enabled = walkable;
+            }
         }
 
         if (!IsGrown && grown >= growDuration)
         {
             IsGrown = true;
             if (bridgeCollider != null) bridgeCollider.enabled = true;
+            if (extraBridgeColliders != null)
+            {
+                foreach (Collider c in extraBridgeColliders) if (c != null) c.enabled = true;
+            }
             if (onGrown != null) onGrown.Invoke();
         }
     }
@@ -136,6 +162,7 @@ public class GrowthBridgeMechanism : MonoBehaviour
 
         // 玻璃：碰撞立刻关，让它"当场被撑破"
         if (glassCollider != null) glassCollider.enabled = false;
+        if (glassCollider2D != null) glassCollider2D.enabled = false;
 
         if (onWatered != null) onWatered.Invoke();
     }

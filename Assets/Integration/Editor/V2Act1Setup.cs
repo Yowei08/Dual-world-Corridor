@@ -1,0 +1,240 @@
+// V2Act1Setup.cs
+// 只做第一展厅（策划案 5.1 / 交接表 1.01~1.06）：
+//   1.02 红毯过坑  —— 由 Yowei 的维度切换 + 白模 2D 红毯本身完成，无需额外组件
+//   1.03 十年树木  —— GrowthBridgeMechanism（本脚本接线）
+//   1.04 守卫中庭  —— 敌人占位，属于关卡内容，本脚本不接
+//   1.05 双墙齿轮  —— GearPairMechanism + 拉杆 + 出口门（门底边用射线取真实地面）
+//   1.06 错位断桥  —— 由切换 + 吸附完成，本脚本不接
+//
+// 菜单：Tools / 机关 v2 / 2. 只生成第一幕机关版
+// 批处理：-executeMethod V2Act1Setup.RunBatch
+
+using System.Collections.Generic;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Events;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;
+
+public static class V2Act1Setup
+{
+    private const string SrcPath = "Assets/Scenes/Map1_Whitebox_Flow_v2.unity";
+    private const string DstPath = "Assets/Scenes/Map1_Whitebox_Flow_v2_第一幕机关版.unity";
+
+    private static readonly StringBuilder Report = new StringBuilder();
+    private static List<Transform> all = new List<Transform>();
+    private static Transform world2D;
+    private static Transform player3D, player2D;
+    private static int problems;
+
+    [MenuItem("Tools/机关 v2/2. 只生成第一幕机关版", false, 2)]
+    public static void RunMenu()
+    {
+        Run();
+        EditorUtility.DisplayDialog("第一幕", problems == 0 ? "已生成：" + DstPath : problems + " 处问题", "好");
+    }
+
+    public static void RunBatch() { Run(); }
+
+    public static void Run()
+    {
+        Report.Clear();
+        problems = 0;
+
+        Scene scene = EditorSceneManager.OpenScene(SrcPath, OpenSceneMode.Single);
+        EditorSceneManager.SaveScene(scene, DstPath);
+
+        all.Clear();
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root.name == "2DWorld") world2D = root.transform;
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) all.Add(t);
+        }
+
+        player3D = Find3D("Player3D");
+        player2D = Find2D("Player2D");
+
+        Report.AppendLine("===== 第一幕机关接入 =====");
+        Report.AppendLine("输出: " + DstPath + "（原场景未修改）");
+        Report.AppendLine("玩家: 3D=" + NameOf(player3D) + " 2D=" + NameOf(player2D));
+
+        GameObject rigRoot = new GameObject("MechanismRigs_Act1");
+
+        GrowthBridgeMechanism growth = BuildTree(rigRoot.transform, out Vector3 treeSpot);
+        GearPairMechanism gear = BuildGears(rigRoot.transform, out MechanismGate gate, out Vector3 leverSpot);
+
+        // HUD + 传送
+        GameObject hudGo = new GameObject("Act1Hud");
+        Act1Hud hud = hudGo.AddComponent<Act1Hud>();
+        hud.growth = growth;
+        hud.gear = gear;
+        hud.gate = gate;
+
+        Act1Teleport tp = hudGo.AddComponent<Act1Teleport>();
+        tp.player3D = player3D;
+        tp.player2D = player2D;
+        tp.spotTree = treeSpot;
+        tp.spotLever = leverSpot;
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        AssetDatabase.Refresh();
+
+        Report.AppendLine("结论: " + (problems == 0 ? "第一幕两个机关已接线" : problems + " 处问题"));
+        Debug.Log(Report.ToString());
+    }
+
+    // ---------------- 1.03 十年树木 ----------------
+    private static GrowthBridgeMechanism BuildTree(Transform parent, out Vector3 spot)
+    {
+        Report.AppendLine("--- 1.03 十年树木 ---");
+
+        Transform sprout = Find2D("Sprout_And_Stump");
+        Transform can = Find2D("Watering_Can");
+        Transform glass = Find2D("Past_Glass_Barrier");
+        Transform bridge = Find3D("Living_Tree_Ramp_Reality");
+
+        spot = sprout != null ? sprout.position : Vector3.zero;
+
+        if (sprout == null || bridge == null)
+        {
+            Report.AppendLine("  锚点缺失: sprout=" + NameOf(sprout) + " bridge=" + NameOf(bridge));
+            problems++;
+            return null;
+        }
+
+        GameObject rig = new GameObject("Mech_103_GrowthBridge");
+        rig.transform.SetParent(parent, false);
+        rig.transform.position = sprout.position;
+
+        GrowthBridgeMechanism gb = rig.AddComponent<GrowthBridgeMechanism>();
+        gb.player = player3D;
+        gb.player2D = player2D;
+        gb.sapling = sprout;
+        gb.wateringCan = can;
+        gb.glassWall = glass;
+        gb.glassCollider = glass != null ? glass.GetComponent<Collider>() : null;
+        gb.glassCollider2D = glass != null ? glass.GetComponent<Collider2D>() : null;
+        gb.bridge3D = bridge;
+        gb.bridgeCollider = bridge.GetComponent<Collider>();
+        gb.extraBridgeColliders = bridge.GetComponentsInChildren<Collider>(true);
+
+        Report.AppendLine("  树苗(2D) " + Pos(sprout) + " / 花洒(2D) " + Pos(can));
+        Report.AppendLine("  玻璃(2D) " + Pos(glass) + "  2D碰撞体=" + (gb.glassCollider2D != null ? gb.glassCollider2D.GetType().Name : "无"));
+        Report.AppendLine("  树桥(3D) " + Pos(bridge) + "  碰撞体数量=" + gb.extraBridgeColliders.Length);
+        return gb;
+    }
+
+    // ---------------- 1.05 双墙齿轮 ----------------
+    private static GearPairMechanism BuildGears(Transform parent, out MechanismGate gate, out Vector3 leverSpot)
+    {
+        Report.AppendLine("--- 1.05 双墙齿轮 ---");
+        gate = null;
+        leverSpot = Vector3.zero;
+
+        Transform gL = Find3D("Gear_Left");
+        Transform gR = Find3D("Gear_Right");
+        Transform gL2 = Find2D("Gear_Left");
+        Transform gR2 = Find2D("Gear_Right");
+        Transform lever = Find3D("Central_Lever");
+        Transform lintel = Find3D("Double_Lock_Gate_Lintel");
+
+        if (gL == null || gR == null)
+        {
+            Report.AppendLine("  锚点缺失: Gear_Left / Gear_Right");
+            problems++;
+            return null;
+        }
+
+        leverSpot = lever != null ? lever.position : gL.position;
+
+        GameObject rig = new GameObject("Mech_105_GearPair");
+        rig.transform.SetParent(parent, false);
+        rig.transform.position = gL.position;
+
+        GearPairMechanism gp = rig.AddComponent<GearPairMechanism>();
+        gp.driverGear = gL;
+        gp.drivenGear = gR;
+        gp.driver2D = gL2;
+        gp.driven2D = gR2;
+        gp.autoFitRadiusFrom2D = true;
+
+        float d3 = Vector3.Distance(gL.position, gR.position);
+        float d2 = (gL2 != null && gR2 != null)
+            ? Vector2.Distance(new Vector2(gL2.position.x, gL2.position.y), new Vector2(gR2.position.x, gR2.position.y))
+            : -1f;
+        Report.AppendLine("  齿轮 3D 间距 " + d3.ToString("F1") + " m / 2D 间距 "
+            + (d2 < 0 ? "无副本" : d2.ToString("F2") + " m → 半径 " + (d2 * 0.5f).ToString("F2")));
+
+        if (lever != null)
+        {
+            MechanismLever ml = lever.gameObject.AddComponent<MechanismLever>();
+            ml.pivot = lever;
+            ml.player = player3D;
+            ml.player2D = player2D;
+            if (ml.onPulled == null) ml.onPulled = new UnityEvent();
+            UnityEventTools.AddPersistentListener(ml.onPulled, gp.ToggleDriver);
+            Report.AppendLine("  拉杆 " + Pos(lever) + "（3D 按 E，4 m 内）");
+        }
+
+        if (lintel != null)
+        {
+            float floorY = RaycastFloor(lintel.position);
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Gate_105_DoubleLock";
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(lintel.position.x, floorY + 3f, lintel.position.z);
+            go.transform.localScale = new Vector3(8f, 6f, 0.6f);
+
+            gate = go.AddComponent<MechanismGate>();
+            gate.doorPanel = go.transform;
+            gate.openOffset = new Vector3(0f, 6f, 0f);
+
+            if (gp.onCompleted == null) gp.onCompleted = new UnityEvent();
+            UnityEventTools.AddPersistentListener(gp.onCompleted, gate.Open);
+
+            Report.AppendLine("  出口门 底边 y=" + floorY.ToString("F2") + "（射线取的真实地面）");
+        }
+
+        return gp;
+    }
+
+    // ---------------- 工具 ----------------
+
+    private static float RaycastFloor(Vector3 from)
+    {
+        Physics.SyncTransforms();
+        RaycastHit hit;
+        if (Physics.Raycast(from + Vector3.up * 2f, Vector3.down, out hit, 80f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            return hit.point.y;
+        }
+        return from.y - 6f;
+    }
+
+    private static Transform Find3D(string name)
+    {
+        foreach (Transform t in all)
+        {
+            if (t.name != name) continue;
+            if (world2D != null && t.IsChildOf(world2D)) continue;
+            return t;
+        }
+        return null;
+    }
+
+    private static Transform Find2D(string name)
+    {
+        if (world2D == null) return null;
+        foreach (Transform t in all)
+        {
+            if (t.name == name && t.IsChildOf(world2D)) return t;
+        }
+        return null;
+    }
+
+    private static string NameOf(Transform t) { return t != null ? t.name : "缺失"; }
+    private static string Pos(Transform t) { return t != null ? t.position.ToString("F1") : "?"; }
+}

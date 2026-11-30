@@ -1,0 +1,94 @@
+// Act1Hud.cs
+// 第一幕状态面板：把"有没有浇水、玻璃还挡不挡、齿轮咬没咬、门开没开"直接显示在屏幕上。
+// 只用于第一幕验收，不参与机关逻辑。
+
+using UnityEngine;
+using UnityEngine.UI;
+
+public class Act1Hud : MonoBehaviour
+{
+    public GrowthBridgeMechanism growth;
+    public GearPairMechanism gear;
+    public MechanismGate gate;
+
+    private Text label;
+
+    private void Start()
+    {
+        BuildUI();
+    }
+
+    private void Update()
+    {
+        if (label == null) return;
+        label.text = Build();
+    }
+
+    private string Build()
+    {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        sb.AppendLine("=== 第一幕状态 ===");
+        sb.AppendLine("当前世界: " + (DimensionState.Is2D ? "2D（过去）" : "3D（现在）"));
+        sb.AppendLine("操作: Q 切维度 / E 浇水 / 左键砍 / 数字键 1-2 传送");
+
+        sb.AppendLine("--- 1.03 十年树木 ---");
+        if (growth == null) sb.AppendLine("  未接 GrowthBridgeMechanism");
+        else
+        {
+            sb.AppendLine("  浇水: " + (growth.IsWatered ? "✅ 已完成" : "❌ 未浇水（去 2D 树苗旁按 E）"));
+            bool glassBlocking = growth.glassCollider2D != null
+                ? growth.glassCollider2D.enabled
+                : (growth.glassCollider != null && growth.glassCollider.enabled);
+            sb.AppendLine("  2D 玻璃: " + (glassBlocking ? "挡路（未碎）" : "✅ 已碎"));
+            sb.AppendLine("  3D 树桥: " + (growth.IsGrown ? "✅ 可通行" : (growth.IsWatered ? "生长中…" : "❌ 未出现")));
+        }
+
+        sb.AppendLine("--- 1.05 双墙齿轮 ---");
+        if (gear == null) sb.AppendLine("  未接 GearPairMechanism");
+        else
+        {
+            sb.AppendLine("  主动轮: " + (gear.driverRunning ? "转动中" : "静止（去拉杆按 E）"));
+            sb.AppendLine("  咬合: " + (gear.IsMeshed ? "✅ 咬合" : "✗ 未咬合") + "   已转 " + gear.DrivenDegrees.ToString("F0") + "°");
+        }
+        if (gate != null) sb.AppendLine("  出口门: " + (gate.IsOpen ? "✅ 已开" : "关闭"));
+
+        return sb.ToString();
+    }
+
+    private void BuildUI()
+    {
+        GameObject canvasGo = new GameObject("Act1HudUI");
+        canvasGo.transform.SetParent(transform, false);
+        Canvas canvas = canvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 400;
+
+        GameObject bg = new GameObject("BG");
+        bg.transform.SetParent(canvasGo.transform, false);
+        Image img = bg.AddComponent<Image>();
+        img.color = new Color(0f, 0f, 0f, 0.6f);
+        img.raycastTarget = false;
+
+        RectTransform bgRt = bg.GetComponent<RectTransform>();
+        bgRt.anchorMin = new Vector2(0f, 1f);
+        bgRt.anchorMax = new Vector2(0f, 1f);
+        bgRt.pivot = new Vector2(0f, 1f);
+        bgRt.sizeDelta = new Vector2(720f, 330f);
+        bgRt.anchoredPosition = new Vector2(12f, -12f);
+
+        GameObject textGo = new GameObject("Text");
+        textGo.transform.SetParent(bg.transform, false);
+        label = textGo.AddComponent<Text>();
+        label.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 17);
+        label.fontSize = 17;
+        label.alignment = TextAnchor.UpperLeft;
+        label.color = Color.white;
+        label.raycastTarget = false;
+
+        RectTransform rt = textGo.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = new Vector2(10f, 8f);
+        rt.offsetMax = new Vector2(-10f, -8f);
+    }
+}
