@@ -16,6 +16,7 @@ public class Act1Hud : MonoBehaviour
 
     private Text label;
     private Transform p3, p2;
+    private Transform cutPoint;
 
     private void Start()
     {
@@ -112,6 +113,20 @@ public class Act1Hud : MonoBehaviour
                 Collider wc = chain.weight.GetComponentInChildren<Collider>();
                 float bottom = wc != null ? wc.bounds.min.y : chain.weight.position.y;
                 sb.AppendLine("  配重底边 y=" + bottom.ToString("F2") + "（压板触发区 y≈6.0~7.1）");
+            }
+            if (p3 != null)
+            {
+                if (cutPoint == null)
+                {
+                    GameObject go = GameObject.Find("Chain_CutPoint");
+                    if (go != null) cutPoint = go.transform;
+                }
+                if (cutPoint != null)
+                {
+                    float d = Vector3.Distance(p3.position, cutPoint.position);
+                    sb.AppendLine("  距可砍点 " + d.ToString("F2") + " m（需 < 2.2）"
+                        + (d < 2.2f ? " ✅" : " ← 走近一点"));
+                }
             }
         }
         sb.AppendLine("  压板: " + (plate201 == null ? "—" : (plate201.IsPressed ? "✅ 已压下" : "未压下")));

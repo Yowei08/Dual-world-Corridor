@@ -100,7 +100,9 @@ public static class V2Act1Setup
         AddSpot(spotNames, spotPos, "1.04 静滞巡卫", "Sentinel_A");
         AddSpot(spotNames, spotPos, "1.05 拉杆/齿轮", "Central_Lever");
         AddSpot(spotNames, spotPos, "1.06 碎片一", "Fragment_01");
-        AddSpot(spotNames, spotPos, "2.01 砍链配重", "Workshop_Cuttable_Chain_3D");
+        // 2.01 的链条挂在 8 m 高处，用链条坐标传送会掉到半空；改成站到承接平台上、离可砍点 1.7 m
+        spotNames.Add("2.01 砍链配重");
+        spotPos.Add(new Vector3(245.8f, 6.0f, 5.3f));
         AddSpot(spotNames, spotPos, "2.02 盾巡卫", "Shield_Sentinel_Staging");
         AddSpot(spotNames, spotPos, "2.03 棱镜手轮", "Prism_Wheel");
         AddSpot(spotNames, spotPos, "2.03 碎片二", "Fragment_02");
