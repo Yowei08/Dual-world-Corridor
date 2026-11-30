@@ -16,16 +16,28 @@ public class Act1Hud : MonoBehaviour
 
     private void Start()
     {
-        GameObject g3 = GameObject.Find("Player3D");
-        GameObject g2 = GameObject.Find("Player2D");
-        p3 = g3 != null ? g3.transform : null;
-        p2 = g2 != null ? g2.transform : null;
         BuildUI();
+    }
+
+    /// <summary>玩家开局可能是隐藏的，GameObject.Find 找不到，这里每帧按需重查（含未激活对象）。</summary>
+    private void ResolvePlayers()
+    {
+        if (p3 == null)
+        {
+            var arr = Object.FindObjectsByType<PlayerController3D>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (arr.Length > 0) p3 = arr[0].transform;
+        }
+        if (p2 == null)
+        {
+            var arr = Object.FindObjectsByType<PlayerController2D>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (arr.Length > 0) p2 = arr[0].transform;
+        }
     }
 
     private void Update()
     {
         if (label == null) return;
+        ResolvePlayers();
         label.text = Build();
     }
 

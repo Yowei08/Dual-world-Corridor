@@ -70,6 +70,7 @@ public static class V2Act1Setup
         // 白模缺口补丁（只在副本里加，不改原场景）
         BuildSplitBridgePatch();
         BuildTierSteps();
+        FixPastToRealityMappings();
         VerifyReachability();
 
         // HUD + 传送
@@ -274,6 +275,85 @@ public static class V2Act1Setup
         {
             t.gameObject.layer = layer;
         }
+    }
+
+    // ---------------- 2D→3D 映射（Import3D） ----------------
+    // Yowei 的 2D→3D 切换（PlayerCenter.TryFindRealityLanding）要求：
+    //   脚下那块 2D 碰撞体必须挂 Import3D，并且能用它的 object3D 找到 3D 落脚点，否则按 Q 静默拒绝。
+    // 白模第一幕的 2D 平台大多没有这个映射，这里按"同名 3D → X 最近 3D"补齐（只补 X ≤ 230 的第一幕区域）。
+    private static void FixPastToRealityMappings()
+    {
+        Report.AppendLine("--- 2D→3D 映射（Import3D）---");
+
+        if (world2D == null) { Report.AppendLine("  没有 2DWorld"); problems++; return; }
+
+        List<Transform> threeD = new List<Transform>();
+        foreach (Transform t in all)
+        {
+            if (world2D != null && t.IsChildOf(world2D)) continue;
+            if (t.GetComponent<Collider>() == null) continue;
+            if (t.position.x > 230f) continue;
+            threeD.Add(t);
+        }
+
+        int added = 0, already = 0, failed = 0;
+
+        foreach (Transform t in all)
+        {
+            if (!t.IsChildOf(world2D)) continue;
+            if (t.position.x > 230f) continue;
+
+            Collider2D c2 = t.GetComponent<Collider2D>();
+            if (c2 == null) continue;
+
+            GameObject go = t.gameObject;
+            Import3D imp = go.GetComponent<Import3D>();
+            if (imp != null && imp.object3D != null) { already++; continue; }
+            if (imp == null) imp = go.AddComponent<Import3D>();
+
+            // 1) 同名 3D
+            Transform target = null;
+            foreach (Transform c in threeD)
+            {
+                if (c.name == t.name) { target = c; break; }
+            }
+
+            // 2) X 最近的 3D 平台
+            if (target == null)
+            {
+                float best = 12f;
+                foreach (Transform c in threeD)
+                {
+                    float dx = Mathf.Abs(c.position.x - t.position.x);
+                    if (dx < best) { best = dx; target = c; }
+                }
+            }
+
+            if (target != null)
+            {
+                imp.object3D = target.gameObject;
+                added++;
+            }
+            else failed++;
+        }
+
+        // 我补的连接桥：明确指向右断桥，保证在 2D 上按 Q 能回到 3D 的右桥
+        GameObject connector = null;
+        foreach (Transform t in world2D) if (t.name == "Split_Connector_Past_2D") connector = t.gameObject;
+        if (connector != null)
+        {
+            Transform right = null;
+            foreach (Transform c in threeD) if (c.name == "Split_Right_Reality") { right = c; break; }
+            if (right != null)
+            {
+                Import3D imp = connector.GetComponent<Import3D>();
+                if (imp == null) imp = connector.AddComponent<Import3D>();
+                imp.object3D = right.gameObject;
+                Report.AppendLine("  连接桥 Import3D → " + right.name);
+            }
+        }
+
+        Report.AppendLine("  Import3D 新增 " + added + " 个 / 已存在 " + already + " 个 / 找不到 3D 目标 " + failed + " 个");
     }
 
     // ---------------- 校验：碰撞体真实跨度 + 图层 ----------------
