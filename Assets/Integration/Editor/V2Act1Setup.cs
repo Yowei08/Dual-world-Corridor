@@ -72,6 +72,8 @@ public static class V2Act1Setup
         FlattenPastMidCross();
         BuildTierSteps();
         FixPastToRealityMappings();
+        BuildChain();          // 2.01 砍链配重（用户已走到这里，先接上）
+        EnsurePlayerAttack();  // 白模的 Player3D 上没挂 PlayerAttack，左键根本不攻击
         VerifyReachability();
 
         // HUD + 传送
@@ -454,6 +456,134 @@ public static class V2Act1Setup
             prevTop = b.max.y;
             prevMaxX = b.max.x;
         }
+    }
+
+    // ---------------- 2.01 砍链配重 ----------------
+    // 链条必须实现 GetHit（你们的 PlayerAttack 打 TakeDamage），且碰撞体挂在同一 GameObject 上，
+    // 否则左键打过去什么都拿不到 —— 这就是"砍不断"的原因。
+    private static void BuildChain()
+    {
+        Report.AppendLine("--- 2.01 砍链配重 ---");
+
+        Transform chain = Find3D("Workshop_Cuttable_Chain_3D");
+        Transform weight = Find3D("Counterweight");
+        Transform plate = Find3D("Weight_Pressure_Plate");
+        Transform lintel = Find3D("Counterweight_Gate_Lintel");
+
+        if (chain == null || weight == null || plate == null)
+        {
+            Report.AppendLine("  锚点缺失: chain=" + NameOf(chain) + " weight=" + NameOf(weight) + " plate=" + NameOf(plate));
+            problems++;
+            return;
+        }
+
+        // 链条碰撞体：没有就按渲染包围盒补一个（攻击用的是 OverlapSphere）
+        Collider chainCol = chain.GetComponent<Collider>();
+        if (chainCol == null)
+        {
+            Bounds b = new Bounds(chain.position, Vector3.zero);
+            bool has = false;
+            foreach (Renderer r in chain.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!has) { b = r.bounds; has = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            BoxCollider bc = chain.gameObject.AddComponent<BoxCollider>();
+            if (has) { bc.center = chain.InverseTransformPoint(b.center); bc.size = b.size; }
+            chainCol = bc;
+            Report.AppendLine("  给链条补了 BoxCollider，尺寸 " + (has ? b.size.ToString("F2") : "默认"));
+        }
+
+        // 配重刚体 + 关节
+        Rigidbody rb = weight.GetComponent<Rigidbody>();
+        if (rb == null) rb = weight.gameObject.AddComponent<Rigidbody>();
+        rb.mass = 8f;
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        if (weight.GetComponent<FixedJoint>() == null) weight.gameObject.AddComponent<FixedJoint>();
+
+        MechanismWeight mw = weight.GetComponent<MechanismWeight>();
+        if (mw == null) mw = weight.gameObject.AddComponent<MechanismWeight>();
+        mw.weight = 2f;
+        mw.activeIn = DimensionMode.Both;
+
+        // 压板
+        Collider pc = plate.GetComponent<Collider>();
+        if (pc == null) pc = plate.gameObject.AddComponent<BoxCollider>();
+        pc.isTrigger = true;
+
+        MechanismPlate mp = plate.GetComponent<MechanismPlate>();
+        if (mp == null) mp = plate.gameObject.AddComponent<MechanismPlate>();
+        mp.activeIn = DimensionMode.Both;
+        mp.requiredWeight = 1f;
+        mp.plateVisual = plate;
+
+        // 链条逻辑（实现 GetHit）
+        ChainWeightMechanism cm = chain.GetComponent<ChainWeightMechanism>();
+        if (cm == null) cm = chain.gameObject.AddComponent<ChainWeightMechanism>();
+        cm.weight = rb;
+        cm.plate = mp;
+        cm.plateTop = plate;
+        cm.chainVisual = chain;
+        cm.cuttableIn = DimensionMode.Present3D;
+
+        Report.AppendLine("  链条 " + Pos(chain) + "（左键砍，3D 才断）");
+
+        // 可砍点代理：放在玩家胸口高度，避免攻击扇区角度算不过
+        GameObject proxy = new GameObject("Chain_CutPoint");
+        proxy.transform.SetParent(chain, false);
+        proxy.transform.position = new Vector3(chain.position.x, chain.position.y - 1.6f, chain.position.z);
+        SphereCollider sc = proxy.AddComponent<SphereCollider>();
+        sc.radius = 0.9f;
+        ChainCutProxy cp = proxy.AddComponent<ChainCutProxy>();
+        cp.target = cm;
+        Report.AppendLine("  可砍点代理: " + proxy.transform.position.ToString("F2") + "（半径 0.9）");
+
+        Report.AppendLine("  配重 " + Pos(weight) + " / 压板 " + Pos(plate));
+
+        if (lintel != null)
+        {
+            float floorY = RaycastFloor(lintel.position);
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Gate_201_Counterweight";
+            go.transform.SetParent(null, false);
+            go.transform.position = new Vector3(lintel.position.x, floorY + 3f, lintel.position.z);
+            go.transform.localScale = new Vector3(8f, 6f, 0.6f);
+            SetGroundLayer(go);
+
+            MechanismGate mg = go.AddComponent<MechanismGate>();
+            mg.doorPanel = go.transform;
+            mg.openOffset = new Vector3(0f, 6f, 0f);
+
+            if (cm.onSolved == null) cm.onSolved = new UnityEvent();
+            UnityEventTools.AddPersistentListener(cm.onSolved, mg.Open);
+            Report.AppendLine("  门底边 y=" + floorY.ToString("F2"));
+        }
+    }
+
+    /// <summary>
+    /// 白模的 Player3D 上没挂 PlayerAttack（实测 ×0），所以左键完全不会产生攻击判定。
+    /// 这里只是把他们的组件挂上去（不改脚本），并让 point 指向玩家自己。
+    /// </summary>
+    private static void EnsurePlayerAttack()
+    {
+        Report.AppendLine("--- 玩家攻击组件 ---");
+
+        if (player3D == null) { Report.AppendLine("  找不到 Player3D"); problems++; return; }
+
+        PlayerAttack pa = player3D.GetComponent<PlayerAttack>();
+        if (pa == null)
+        {
+            pa = player3D.gameObject.AddComponent<PlayerAttack>();
+            Report.AppendLine("  已给 Player3D 挂上 PlayerAttack（左键攻击）");
+        }
+        else Report.AppendLine("  PlayerAttack 已存在");
+
+        if (pa.point == null) pa.point = player3D;
+
+        // PlayerAttack 自己找 PlayerController3D，这里把引用直接给上更稳
+        if (player3D.GetComponent<PlayerController3D>() == null)
+            Report.AppendLine("  ⚠ Player3D 上没有 PlayerController3D");
     }
 
     // ---------------- 工具 ----------------
