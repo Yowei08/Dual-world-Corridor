@@ -592,6 +592,19 @@ public static class V2Act1Setup
         // 防止高速下落穿过薄板
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
+        // 砍断后需要一起消失的链环（白模里 A2_3D_Cuttable_Chain_01 才是可见链环）
+        List<Transform> extras = new List<Transform>();
+        foreach (Transform t in all)
+        {
+            if (t == chain) continue;
+            if (t.name.IndexOf("Chain", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            if (Vector3.Distance(t.position, chain.position) > 6f) continue;
+            extras.Add(t);
+        }
+        cm.extraVisuals = extras.ToArray();
+        Report.AppendLine("  砍断后一并隐藏的链环: " + extras.Count + " 个"
+            + (extras.Count > 0 ? "（" + string.Join(", ", extras.ConvertAll(t => t.name).ToArray()) + "）" : ""));
+
         Report.AppendLine("  链条 " + Pos(chain) + "（左键砍，3D 才断）");
 
         // 可砍点代理：链条在高处（离地 8 m），3D 里够不到；
@@ -617,6 +630,11 @@ public static class V2Act1Setup
 
         Report.AppendLine("  可砍点: " + cutPos.ToString("F2") + "（离地 " + (cutPos.y - floorY2).ToString("F2")
             + " m，半径 0.9）+ 下垂链子");
+
+        // 下垂链子也要在砍断时消失
+        List<Transform> allVisuals = new List<Transform>(cm.extraVisuals ?? new Transform[0]);
+        allVisuals.Add(pull.transform);
+        cm.extraVisuals = allVisuals.ToArray();
 
         Report.AppendLine("  配重 " + Pos(weight) + " / 原压板 " + Pos(plate));
 
@@ -848,14 +866,24 @@ public static class V2Act1Setup
         CapsuleCollider cc = guard.GetComponent<CapsuleCollider>();
         if (cc == null) cc = guard.gameObject.AddComponent<CapsuleCollider>();
         cc.isTrigger = true;
-        cc.center = new Vector3(0f, 1.1f, 0f);
-        cc.height = 2.4f;
-        cc.radius = 0.75f;
+        cc.center = new Vector3(0f, 1.3f, 0f);
+        cc.height = 2.8f;
+        cc.radius = 1.0f;
+
+        // 攻击判定也必须能打到身体：身体子物体上再挂一个宽一点的 trigger
+        Transform gbody = guard.Find("Sentinel_Body");
+        if (gbody != null && gbody.GetComponent<SphereCollider>() == null)
+        {
+            SphereCollider bs = gbody.gameObject.AddComponent<SphereCollider>();
+            bs.isTrigger = true;
+            bs.radius = 1.1f;
+        }
 
         ShieldGuard sg = guard.GetComponent<ShieldGuard>();
         if (sg == null) sg = guard.gameObject.AddComponent<ShieldGuard>();
         sg.hitPoints = 2;
-        sg.shieldHalfAngle = 60f;
+        sg.shieldHalfAngle = 45f;
+        sg.blockedHitsToBreak = 2;
 
         Transform body = guard.Find("Sentinel_Body");
         if (body != null) sg.body = body;
@@ -865,6 +893,24 @@ public static class V2Act1Setup
 
         Report.AppendLine("  " + guard.name + " " + Pos(guard) + " 朝 -X（正面 120° 扇区弹刀）");
         Report.AppendLine("  2D 投影: " + NameOf(Find2D("Shield_Sentinel_2D_Projection")));
+
+        // 可达性：守卫脚下有没有地面
+        float guardFloor = RaycastFloor(guard.position);
+        Report.AppendLine("  守卫 y=" + guard.position.y.ToString("F2") + "，脚下地面 y=" + guardFloor.ToString("F2")
+            + (Mathf.Abs(guardFloor - guard.position.y) > 1.2f ? "  ⚠ 高差过大，玩家可能上不去" : "  ✅ 高度接近"));
+
+        // 脚下太高就补一块站台，保证玩家能走到它面前
+        if (guardFloor < guard.position.y - 1.2f)
+        {
+            GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            platform.name = "ShieldGuard_Platform";
+            platform.transform.SetParent(null, false);
+            platform.transform.position = new Vector3(
+                guard.position.x, guard.position.y - 0.3f, guard.position.z + 2.5f);
+            platform.transform.localScale = new Vector3(6f, 0.6f, 6f);
+            SetGroundLayer(platform);
+            Report.AppendLine("  已补站台: " + platform.transform.position.ToString("F2"));
+        }
     }
 
     // ---------------- 2.03 聚光棱镜 + 碎片二 ----------------

@@ -18,6 +18,8 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     public Transform plateTop;
     public MechanismPlate plate;
     public Transform chainVisual;
+    [Tooltip("额外需要一起隐藏的表现物件（例如 A2_3D_Cuttable_Chain_01 这类可见链环）")]
+    public Transform[] extraVisuals;
 
     [Header("表现")]
     public float landTolerance = 0.4f;
@@ -88,6 +90,15 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
         }
 
         if (chainVisual != null) chainVisual.gameObject.SetActive(false);
+
+        // 链环 / 下垂段：一起消失，避免砍断后还挂着半截链子
+        if (extraVisuals != null)
+        {
+            foreach (Transform t in extraVisuals)
+            {
+                if (t != null) t.gameObject.SetActive(false);
+            }
+        }
 
         if (weight != null)
         {

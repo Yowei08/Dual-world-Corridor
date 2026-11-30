@@ -15,7 +15,9 @@ public class ShieldGuard : MonoBehaviour, GetHit
     [Header("数值")]
     public int hitPoints = 2;
     [Tooltip("正面护盾的半角（度）；玩家在这个扇区内攻击会被弹开")]
-    public float shieldHalfAngle = 60f;
+    public float shieldHalfAngle = 45f;
+    [Tooltip("正面被弹开多少次后盾碎（之后正面也能打掉血），防止玩家被卡死")]
+    public int blockedHitsToBreak = 2;
 
     [Header("引用")]
     [Tooltip("外观根（留空用自己）")]
@@ -29,6 +31,8 @@ public class ShieldGuard : MonoBehaviour, GetHit
 
     public bool IsDead { get; private set; }
     public int Hits { get; private set; }
+    public bool ShieldBroken { get; private set; }
+    public int BlockedHits { get; private set; }
 
     private float punchTimer = -1f;
     private Vector3 bodyHomeScale;
@@ -53,14 +57,24 @@ public class ShieldGuard : MonoBehaviour, GetHit
         }
 
         Transform who = player3D != null ? player3D : FindPlayer();
-        if (who != null)
+        if (!ShieldBroken && who != null)
         {
             Vector3 dir = who.position - transform.position;
             dir.y = 0f;
             float angle = Vector3.Angle(transform.forward, dir);
             if (angle <= shieldHalfAngle)
             {
-                Debug.Log("[ShieldGuard] 正面被盾弹开（角度 " + angle.ToString("F0") + "°）→ 绕到背后");
+                BlockedHits++;
+                if (BlockedHits >= blockedHitsToBreak)
+                {
+                    ShieldBroken = true;
+                    Debug.Log("[ShieldGuard] 盾牌被连续砍击打碎（" + BlockedHits + " 次）→ 正面现在也能造成伤害");
+                }
+                else
+                {
+                    Debug.Log("[ShieldGuard] 正面被盾弹开（角度 " + angle.ToString("F0") + "°，还差 "
+                        + (blockedHitsToBreak - BlockedHits) + " 次破盾）→ 也可以绕到背后");
+                }
                 if (onBlocked != null) onBlocked.Invoke();
                 return;
             }
