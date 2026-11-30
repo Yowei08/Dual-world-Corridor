@@ -941,36 +941,50 @@ public static class V2Act1Setup
         mm.rail = rail;
         mm.receiver = crystal;
         mm.player = player3D;
-        mm.stepX = 2.5f;
+        mm.stepX = 0.5f;
         mm.alignTolerance = 2f;
         mm.holdTime = 0.25f;
         mm.requirePastToSolve = true;        // 必须在 2D 里才算导通
         mm.interactRadius = 6f;
         mm.beamLength = 24f;
 
-        // 棱镜本体只沿 X 运动：先把它的 Y 对齐到水晶高度
-        slider.position = new Vector3(slider.position.x, crystal.position.y, slider.position.z);
+        // 锚点位置一律以白模导航为准，不做任何调整
+        Report.AppendLine("  聚光镜(滑块) " + Pos(slider) + " / 水晶 " + Pos(crystal) + "（位置取自白模导航，未做调整）");
+        Report.AppendLine("  每次 E 沿 X 前进 0.5 m，命中范围 ±2 m；激光沿 Z 发射；导通必须切 2D");
 
-        Report.AppendLine("  聚光镜(滑块) " + Pos(slider) + " / 水晶 " + Pos(crystal));
-        Report.AppendLine("  每次 E 沿 X 前进 2.5 m，命中范围 ±2 m；激光沿 Z 发射；导通必须切 2D");
+        // 碎片二：按白模导航，在 3D 与 2D 两个占位符上生成（位置不动）
+        // 初始隐藏，棱镜导通后同时出现；任意一个被拾取即解锁【过去残影】
+        List<ActivateOnEvent> revealers = new List<ActivateOnEvent>();
 
-        // 碎片二：初始隐藏，棱镜导通后出现
-        if (frag != null)
+        foreach (bool fragIs2D in new[] { false, true })
         {
-            frag.gameObject.SetActive(false);
+            Transform f = fragIs2D ? Find2D("Fragment_02") : Find3D("Fragment_02");
+            if (f == null) { Report.AppendLine("  ⚠ 缺 Fragment_02 " + (fragIs2D ? "[2D]" : "[3D]") + " 占位"); continue; }
 
-            SphereCollider sc = frag.GetComponent<SphereCollider>();
-            if (sc == null) sc = frag.gameObject.AddComponent<SphereCollider>();
-            sc.isTrigger = true;
-            sc.radius = 1.2f;
+            f.gameObject.SetActive(false);
 
-            PickupItem item = frag.GetComponent<PickupItem>();
-            if (item == null) item = frag.gameObject.AddComponent<PickupItem>();
+            if (fragIs2D)
+            {
+                CircleCollider2D cc = f.GetComponent<CircleCollider2D>();
+                if (cc == null) cc = f.gameObject.AddComponent<CircleCollider2D>();
+                cc.isTrigger = true;
+                cc.radius = 1.2f;
+            }
+            else
+            {
+                SphereCollider sc = f.GetComponent<SphereCollider>();
+                if (sc == null) sc = f.gameObject.AddComponent<SphereCollider>();
+                sc.isTrigger = true;
+                sc.radius = 1.2f;
+            }
+
+            PickupItem item = f.GetComponent<PickupItem>();
+            if (item == null) item = f.gameObject.AddComponent<PickupItem>();
             SerializedObject so = new SerializedObject(item);
             SerializedProperty nameProp = so.FindProperty("itemName");
             if (nameProp != null) { nameProp.stringValue = "刻度之心"; so.ApplyModifiedPropertiesWithoutUndo(); }
 
-            GameObject watcher = new GameObject("Fragment_02_Watcher");
+            GameObject watcher = new GameObject("Fragment_02_Watcher" + (fragIs2D ? "_2D" : "_3D"));
             watcher.transform.SetParent(parent, false);
             FragmentDoubleJump fdj = watcher.AddComponent<FragmentDoubleJump>();
             fdj.pickupTag = item;
@@ -980,17 +994,21 @@ public static class V2Act1Setup
             fdj.unlockEcho = true;
             fdj.hideOnPickup = false;
 
-            // 棱镜导通 → 碎片二出现
-            GameObject activator = new GameObject("Prism_RevealFragment");
+            GameObject activator = new GameObject("Prism_RevealFragment" + (fragIs2D ? "_2D" : "_3D"));
             activator.transform.SetParent(rig.transform, false);
             ActivateOnEvent aoe = activator.AddComponent<ActivateOnEvent>();
-            aoe.target = frag.gameObject;
+            aoe.target = f.gameObject;
             aoe.setActive = true;
+            revealers.Add(aoe);
 
-            if (mm.onSolved == null) mm.onSolved = new UnityEvent();
+            Report.AppendLine("  碎片二 " + (fragIs2D ? "[2D] " : "[3D] ") + Pos(f)
+                + "（初始隐藏，导通后出现，拾取解锁【过去残影】）");
+        }
+
+        if (mm.onSolved == null) mm.onSolved = new UnityEvent();
+        foreach (ActivateOnEvent aoe in revealers)
+        {
             UnityEventTools.AddPersistentListener(mm.onSolved, aoe.Activate);
-
-            Report.AppendLine("  碎片二 " + Pos(frag) + "（初始隐藏，导通后出现，拾取解锁【过去残影】）");
         }
 
         // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
