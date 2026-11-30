@@ -10,6 +10,8 @@ public class Act1Hud : MonoBehaviour
     public GrowthBridgeMechanism growth;
     public GearPairMechanism gear;
     public MechanismGate gate;
+    public MechanismPlate plate201;
+    public MechanismGate gate201;
 
     private Text label;
     private Transform p3, p2;
@@ -85,6 +87,10 @@ public class Act1Hud : MonoBehaviour
         foreach (var f in frags) { if (f.IsPickedUp) picked = true; if (f.DoubleJumpUnlocked) dj = true; }
         sb.AppendLine("--- 1.06 碎片一【共鸣之眼】---   " + (picked ? "✅ 已拾取" : "未拾取（走过去按 E）")
             + "   二段跳: " + (dj ? "✅ 已解锁" : "未解锁"));
+
+        sb.AppendLine("--- 2.01 砍链配重 ---");
+        sb.AppendLine("  压板: " + (plate201 == null ? "—" : (plate201.IsPressed ? "✅ 已压下" : "未压下")));
+        sb.AppendLine("  中门: " + (gate201 == null ? "—" : (gate201.IsOpen ? "✅ 已开" : "关闭")));
 
         AppendSwitchHint(sb);
         return sb.ToString();

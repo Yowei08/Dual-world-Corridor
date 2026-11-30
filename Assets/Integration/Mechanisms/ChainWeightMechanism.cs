@@ -97,11 +97,17 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
         if (onCut != null) onCut.Invoke();
     }
 
+    private Collider weightCollider;
+
     private void Update()
     {
         if (!IsCut || HasLanded || weight == null || plateTop == null) return;
 
-        if (weight.position.y <= plateTop.position.y + landTolerance)
+        // 用碰撞体底边判断落地（配重体积很大，用中心点会永远够不到平台面）
+        if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
+
+        float bottom = weightCollider != null ? weightCollider.bounds.min.y : weight.position.y;
+        if (bottom <= plateTop.position.y + landTolerance)
         {
             HasLanded = true;
             if (onLanded != null) onLanded.Invoke();

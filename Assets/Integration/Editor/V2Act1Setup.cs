@@ -72,7 +72,7 @@ public static class V2Act1Setup
         FlattenPastMidCross();
         BuildTierSteps();
         FixPastToRealityMappings();
-        BuildChain();          // 2.01 砍链配重（用户已走到这里，先接上）
+        MechanismGate gate201 = BuildChain(out MechanismPlate plate201);   // 2.01 砍链配重
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
         BuildFragment(rigRoot.transform);   // 1.06 碎片一：拾取后解锁二段跳
         EnsurePlayerAttack();  // 白模的 Player3D 上没挂 PlayerAttack，左键根本不攻击
@@ -84,6 +84,8 @@ public static class V2Act1Setup
         hud.growth = growth;
         hud.gear = gear;
         hud.gate = gate;
+        hud.plate201 = plate201;
+        hud.gate201 = gate201;
 
         Act1Teleport tp = hudGo.AddComponent<Act1Teleport>();
         tp.player3D = player3D;
@@ -455,8 +457,9 @@ public static class V2Act1Setup
     // ---------------- 2.01 砍链配重 ----------------
     // 链条必须实现 GetHit（你们的 PlayerAttack 打 TakeDamage），且碰撞体挂在同一 GameObject 上，
     // 否则左键打过去什么都拿不到 —— 这就是"砍不断"的原因。
-    private static void BuildChain()
+    private static MechanismGate BuildChain(out MechanismPlate plateOut)
     {
+        plateOut = null;
         Report.AppendLine("--- 2.01 砍链配重 ---");
 
         Transform chain = Find3D("Workshop_Cuttable_Chain_3D");
@@ -468,7 +471,7 @@ public static class V2Act1Setup
         {
             Report.AppendLine("  锚点缺失: chain=" + NameOf(chain) + " weight=" + NameOf(weight) + " plate=" + NameOf(plate));
             problems++;
-            return;
+            return null;
         }
 
         // 链条碰撞体：没有就按渲染包围盒补一个（攻击用的是 OverlapSphere）
@@ -488,38 +491,78 @@ public static class V2Act1Setup
             Report.AppendLine("  给链条补了 BoxCollider，尺寸 " + (has ? b.size.ToString("F2") : "默认"));
         }
 
-        // 配重刚体 + 关节
+        // 配重刚体 + 关节 + 实体碰撞体（没有碰撞体会直接穿过所有平台）
         Rigidbody rb = weight.GetComponent<Rigidbody>();
         if (rb == null) rb = weight.gameObject.AddComponent<Rigidbody>();
         rb.mass = 8f;
         rb.isKinematic = true;
         rb.useGravity = false;
+
+        BoxCollider wc = weight.GetComponent<BoxCollider>();
+        if (wc == null) wc = weight.gameObject.AddComponent<BoxCollider>();
+        wc.isTrigger = false;
+
+        Bounds wb = new Bounds(weight.position, Vector3.zero);
+        bool hasBounds = false;
+        foreach (Renderer r in weight.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!hasBounds) { wb = r.bounds; hasBounds = true; }
+            else wb.Encapsulate(r.bounds);
+        }
+        if (hasBounds)
+        {
+            wc.center = weight.InverseTransformPoint(wb.center);
+            wc.size = wb.size;
+        }
+        else wc.size = new Vector3(1.6f, 1.6f, 1.6f);
+
         if (weight.GetComponent<FixedJoint>() == null) weight.gameObject.AddComponent<FixedJoint>();
+        Report.AppendLine("  配重碰撞体: " + wc.size.ToString("F2") + "（实体，非 trigger）");
 
         MechanismWeight mw = weight.GetComponent<MechanismWeight>();
         if (mw == null) mw = weight.gameObject.AddComponent<MechanismWeight>();
         mw.weight = 2f;
         mw.activeIn = DimensionMode.Both;
 
-        // 压板
-        Collider pc = plate.GetComponent<Collider>();
-        if (pc == null) pc = plate.gameObject.AddComponent<BoxCollider>();
-        pc.isTrigger = true;
+        // 井底承接平台 + 触发压板
+        // 策划案里配重正下方是"无底槽"，靠 2D 侧视对齐砸板；白模 3D 里配重下方确实什么都没有，
+        // 所以这里在配重正下方补一块承接平台，并在其上方放触发板，让 3D 也能完成这一环。
+        float catchY = plate.position.y;                    // 沿用原压板高度 6.0
+        Vector3 shaft = new Vector3(weight.position.x, catchY, weight.position.z);
 
-        MechanismPlate mp = plate.GetComponent<MechanismPlate>();
-        if (mp == null) mp = plate.gameObject.AddComponent<MechanismPlate>();
+        GameObject floorGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        floorGo.name = "Plate_201_CatchFloor";
+        floorGo.transform.SetParent(null, false);
+        floorGo.transform.position = new Vector3(shaft.x, catchY - 0.3f, shaft.z);
+        floorGo.transform.localScale = new Vector3(4f, 0.6f, 4f);
+        SetGroundLayer(floorGo);
+
+        GameObject triggerGo = new GameObject("Plate_201_UnderWeight");
+        triggerGo.transform.SetParent(null, false);
+        triggerGo.transform.position = new Vector3(shaft.x, catchY + 0.55f, shaft.z);
+        BoxCollider tc = triggerGo.AddComponent<BoxCollider>();
+        tc.isTrigger = true;
+        tc.size = new Vector3(4f, 1.1f, 4f);
+
+        MechanismPlate mp = triggerGo.AddComponent<MechanismPlate>();
         mp.activeIn = DimensionMode.Both;
         mp.requiredWeight = 1f;
-        mp.plateVisual = plate;
+        mp.plateVisual = floorGo.transform;
+
+        Report.AppendLine("  井底承接平台: " + floorGo.transform.position.ToString("F2") + " 顶面 " + (catchY).ToString("F2"));
+        Report.AppendLine("  触发压板: " + triggerGo.transform.position.ToString("F2"));
 
         // 链条逻辑（实现 GetHit）
         ChainWeightMechanism cm = chain.GetComponent<ChainWeightMechanism>();
         if (cm == null) cm = chain.gameObject.AddComponent<ChainWeightMechanism>();
         cm.weight = rb;
         cm.plate = mp;
-        cm.plateTop = plate;
+        cm.plateTop = floorGo.transform;
         cm.chainVisual = chain;
         cm.cuttableIn = DimensionMode.Present3D;
+
+        // 防止高速下落穿过薄板
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
         Report.AppendLine("  链条 " + Pos(chain) + "（左键砍，3D 才断）");
 
@@ -533,17 +576,21 @@ public static class V2Act1Setup
         cp.target = cm;
         Report.AppendLine("  可砍点代理: " + proxy.transform.position.ToString("F2") + "（半径 0.9）");
 
-        Report.AppendLine("  配重 " + Pos(weight) + " / 压板 " + Pos(plate));
+        Report.AppendLine("  配重 " + Pos(weight) + " / 原压板 " + Pos(plate));
 
+        MechanismGate gate201 = null;
         if (lintel != null)
         {
             float floorY = RaycastFloor(lintel.position);
-            MechanismGate mg = BuildGate(null, "Gate_201_Counterweight", lintel, floorY).GetComponent<MechanismGate>();
+            gate201 = BuildGate(null, "Gate_201_Counterweight", lintel, floorY).GetComponent<MechanismGate>();
 
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
-            UnityEventTools.AddPersistentListener(cm.onSolved, mg.Open);
+            UnityEventTools.AddPersistentListener(cm.onSolved, gate201.Open);
             Report.AppendLine("  门底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，Wall 层）");
         }
+
+        plateOut = mp;
+        return gate201;
     }
 
     /// <summary>
