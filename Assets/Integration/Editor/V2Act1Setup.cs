@@ -74,6 +74,9 @@ public static class V2Act1Setup
         FixPastToRealityMappings();
         MechanismGate gate201 = BuildChain(out MechanismPlate plate201, out ChainWeightMechanism chain201);   // 2.01 砍链配重
         BuildShieldGuard();                                                // 2.02 正面盾巡卫
+        BuildPrism2(rigRoot.transform);                                    // 2.03 聚光棱镜 + 碎片二
+        PrismMechanism prism203 = FindPrism();
+
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
         BuildFragment(rigRoot.transform);   // 1.06 碎片一：拾取后解锁二段跳
         EnsurePlayerAttack();  // 白模的 Player3D 上没挂 PlayerAttack，左键根本不攻击
@@ -88,6 +91,7 @@ public static class V2Act1Setup
         hud.plate201 = plate201;
         hud.gate201 = gate201;
         hud.chain = chain201;
+        hud.prism = prism203;
 
         Act1Teleport tp = hudGo.AddComponent<Act1Teleport>();
         tp.player3D = player3D;
@@ -863,14 +867,119 @@ public static class V2Act1Setup
         Report.AppendLine("  2D 投影: " + NameOf(Find2D("Shield_Sentinel_2D_Projection")));
     }
 
+    // ---------------- 2.03 聚光棱镜 + 碎片二 ----------------
+    private static PrismMechanism BuildPrism2(Transform parent)
+    {
+        Report.AppendLine("--- 2.03 聚光棱镜 ---");
+
+        Transform wheel = Find3D("Prism_Wheel");
+        Transform crystal = Find3D("Receiver_Crystal");
+        Transform frag = Find3D("Fragment_02");
+
+        if (wheel == null || crystal == null)
+        {
+            Report.AppendLine("  锚点缺失: Prism_Wheel / Receiver_Crystal");
+            problems++;
+            return null;
+        }
+
+        Vector3 pivotPos = wheel.position;
+        GameObject rig = new GameObject("Mech_203_Prism");
+        rig.transform.SetParent(parent, false);
+        rig.transform.position = pivotPos;
+
+        GameObject pivot = new GameObject("Prism_Pivot");
+        pivot.transform.SetParent(rig.transform, false);
+        pivot.transform.position = pivotPos;
+
+        // 水平朝向水晶，再压低 30°：按两次 E（每次 -15°）正好回到 0°
+        Vector3 aim = crystal.position - pivotPos;
+        aim.y = 0f;
+        Quaternion baseRot = aim.sqrMagnitude > 0.01f
+            ? Quaternion.LookRotation(aim.normalized, Vector3.up) : Quaternion.identity;
+        pivot.transform.rotation = baseRot * Quaternion.Euler(-30f, 0f, 0f);
+
+        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        body.name = "Prism_Body";
+        body.transform.SetParent(pivot.transform, false);
+        body.transform.localPosition = Vector3.zero;
+        body.transform.localScale = new Vector3(0.7f, 0.7f, 0.7f);
+
+        PrismMechanism pm = rig.AddComponent<PrismMechanism>();
+        pm.pivot = pivot.transform;
+        pm.beamOrigin = pivot.transform;
+        pm.receiver = crystal;
+        pm.wheelVisual = wheel;
+        pm.player = player3D;
+        pm.operateIn = DimensionMode.Present3D;
+        pm.stepAngle = -15f;                 // 每次 E 抬高 15°
+        pm.alignTolerance = 6f;
+        pm.holdTime = 0.25f;
+        pm.requirePastToSolve = true;        // 必须在 2D 里对齐才算导通
+        pm.interactRadius = 5f;
+        pm.beamLength = 18f;
+
+        Report.AppendLine("  手轮 " + Pos(wheel) + " / 水晶 " + Pos(crystal));
+        Report.AppendLine("  枢轴初始俯角 -30°，每次 E +15°（两次归零）");
+
+        // 碎片二：初始隐藏，棱镜导通后出现
+        if (frag != null)
+        {
+            frag.gameObject.SetActive(false);
+
+            SphereCollider sc = frag.GetComponent<SphereCollider>();
+            if (sc == null) sc = frag.gameObject.AddComponent<SphereCollider>();
+            sc.isTrigger = true;
+            sc.radius = 1.2f;
+
+            PickupItem item = frag.GetComponent<PickupItem>();
+            if (item == null) item = frag.gameObject.AddComponent<PickupItem>();
+            SerializedObject so = new SerializedObject(item);
+            SerializedProperty nameProp = so.FindProperty("itemName");
+            if (nameProp != null) { nameProp.stringValue = "刻度之心"; so.ApplyModifiedPropertiesWithoutUndo(); }
+
+            GameObject watcher = new GameObject("Fragment_02_Watcher");
+            watcher.transform.SetParent(parent, false);
+            FragmentDoubleJump fdj = watcher.AddComponent<FragmentDoubleJump>();
+            fdj.pickupTag = item;
+            fdj.player3D = player3D;
+            fdj.player2D = player2D;
+            fdj.displayName = "刻度之心";
+            fdj.unlockEcho = true;
+            fdj.hideOnPickup = false;
+
+            // 棱镜导通 → 碎片二出现
+            GameObject activator = new GameObject("Prism_RevealFragment");
+            activator.transform.SetParent(rig.transform, false);
+            ActivateOnEvent aoe = activator.AddComponent<ActivateOnEvent>();
+            aoe.target = frag.gameObject;
+            aoe.setActive = true;
+
+            if (pm.onSolved == null) pm.onSolved = new UnityEvent();
+            UnityEventTools.AddPersistentListener(pm.onSolved, aoe.Activate);
+
+            Report.AppendLine("  碎片二 " + Pos(frag) + "（初始隐藏，导通后出现，拾取解锁【过去残影】）");
+        }
+
+        return pm;
+    }
+
     // ---------------- 工具 ----------------
 
     private static void AddSpot(List<string> names, List<Vector3> positions, string label, string anchor)
     {
-        Transform t = Find3D(anchor) ?? Find2D(anchor);
+        Transform t = Find3D(anchor);
+        if (t == null) t = Find2D(anchor);
         if (t == null) return;
         names.Add(label);
         positions.Add(t.position);
+    }
+
+    /// <summary>刚建的棱镜组件不在 all 列表里，按名字找回来给 HUD 用。</summary>
+    private static PrismMechanism FindPrism()
+    {
+        GameObject go = GameObject.Find("Mech_203_Prism");
+        return go != null ? go.GetComponent<PrismMechanism>() : null;
     }
 
     private static float RaycastFloor(Vector3 from)

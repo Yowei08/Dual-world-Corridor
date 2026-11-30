@@ -14,6 +14,8 @@ public class PastEchoMechanism : MonoBehaviour
     [Tooltip("残影只能在 2D 生成")]
     public DimensionMode spawnIn = DimensionMode.Past2D;
     public float echoLife = 15f;
+    [Tooltip("需要先拾取碎片二【刻度之心】才能用残影")]
+    public bool requiresUnlock = false;
 
     [Header("引用")]
     public Transform player;
@@ -58,11 +60,13 @@ public class PastEchoMechanism : MonoBehaviour
 
     private void Update()
     {
-        bool canSpawn = DimensionState.ActiveIn(spawnIn) && !DimensionState.Busy && echo == null;
+        bool canSpawn = DimensionState.ActiveIn(spawnIn) && !DimensionState.Busy && echo == null
+                        && (!requiresUnlock || AbilityState.Echo);
 
         if (MechanismInput.EchoDown)
         {
             if (canSpawn) Spawn();
+            else if (requiresUnlock && !AbilityState.Echo) Hint("还没有【刻度之心】，先去忙棱镜那边的碎片");
             else if (!DimensionState.ActiveIn(spawnIn)) Hint("残影只能在 2D 留下（先按 Q 切到 2D）");
             else if (echo != null) Hint("场上已经有一个残影了（" + Mathf.CeilToInt(RemainingLife) + "s 后消失）");
         }

@@ -30,6 +30,9 @@ public class FragmentDoubleJump : MonoBehaviour
     [Tooltip("拾取后隐藏碎片外观")]
     public bool hideOnPickup = true;
 
+    [Tooltip("勾上则解锁【过去残影】（碎片二），否则解锁二段跳（碎片一）")]
+    public bool unlockEcho = false;
+
     [Header("事件")]
     public UnityEvent onPickedUp;
 
@@ -66,10 +69,19 @@ public class FragmentDoubleJump : MonoBehaviour
     /// <summary>也可以被别的逻辑直接调用（调试/剧情）。</summary>
     public void UnlockDoubleJump()
     {
+        if (unlockEcho)
+        {
+            AbilityState.Echo = true;
+            DoubleJumpUnlocked = true;
+            Debug.Log("[Fragment] 已解锁【过去残影】：2D 下按右键留影");
+            return;
+        }
+
         bool ok3D = SetDoubleJump(FindController<PlayerController3D>(), Bb3DField);
         bool ok2D = SetDoubleJump(FindController<PlayerController2D>(), Bb2DField);
 
         DoubleJumpUnlocked = ok3D || ok2D;
+        if (DoubleJumpUnlocked) AbilityState.DoubleJump = true;
 
         if (!DoubleJumpUnlocked)
         {

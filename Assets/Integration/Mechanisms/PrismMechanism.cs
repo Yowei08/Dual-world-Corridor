@@ -19,6 +19,8 @@ public class PrismMechanism : MonoBehaviour
     [Tooltip("对准后需要保持多久才算完成")]
     public float holdTime = 0.25f;
     public bool use2DProjection = true;
+    [Tooltip("钩上后：只有在 2D 里对齐才算完成（策划案要求切 2D 让光束直射水晶）")]
+    public bool requirePastToSolve = false;
 
     [Header("引用")]
     [Tooltip("棱镜的旋转枢轴，光束沿它的 forward 射出")]
@@ -58,6 +60,34 @@ public class PrismMechanism : MonoBehaviour
             beam.useWorldSpace = true;
             beam.positionCount = 2;
         }
+        else
+        {
+            EnsureBeam();
+        }
+    }
+
+    /// <summary>没有现成 LineRenderer 时自己造一条（白模里不用手动做材质）。</summary>
+    private void EnsureBeam()
+    {
+        GameObject go = new GameObject("Prism_Beam");
+        go.transform.SetParent(transform, false);
+        beam = go.AddComponent<LineRenderer>();
+        beam.useWorldSpace = true;
+        beam.positionCount = 2;
+        beam.widthMultiplier = 0.14f;
+        beam.numCapVertices = 2;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null) shader = Shader.Find("Unlit/Color");
+        if (shader != null)
+        {
+            Material m = new Material(shader);
+            m.color = idleColor;
+            beam.material = m;
+        }
+        beam.startColor = idleColor;
+        beam.endColor = idleColor;
+        beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        beam.receiveShadows = false;
     }
 
     private void Update()
@@ -148,11 +178,20 @@ public class PrismMechanism : MonoBehaviour
 
         if (IsAligned)
         {
-            holdClock += Time.deltaTime;
-            if (holdClock >= holdTime)
+            bool ready = !requirePastToSolve || DimensionState.Is2D;
+            if (ready)
             {
-                IsSolved = true;
-                if (onSolved != null) onSolved.Invoke();
+                holdClock += Time.deltaTime;
+                if (holdClock >= holdTime)
+                {
+                    IsSolved = true;
+                    Debug.Log("[Prism] 光束对准接收水晶，导通");
+                    if (onSolved != null) onSolved.Invoke();
+                }
+            }
+            else
+            {
+                holdClock = 0f;
             }
         }
         else

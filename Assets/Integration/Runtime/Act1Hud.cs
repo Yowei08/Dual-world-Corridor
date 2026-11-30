@@ -13,6 +13,7 @@ public class Act1Hud : MonoBehaviour
     public MechanismPlate plate201;
     public MechanismGate gate201;
     public ChainWeightMechanism chain;
+    public PrismMechanism prism;
 
     private Text label;
     private Transform p3, p2;
@@ -137,6 +138,19 @@ public class Act1Hud : MonoBehaviour
         foreach (var g in shiels) if (!g.IsDead) shieldAlive++;
         sb.AppendLine("--- 2.02 盾巡卫 ---   剩余 " + shieldAlive + " / " + shiels.Length
             + "（正面弹刀，2D 是雕像，背后 2 刀）");
+
+        sb.AppendLine("--- 2.03 聚光棱镜 ---");
+        if (prism != null)
+        {
+            sb.AppendLine("  对准: " + (prism.IsAligned ? "✅" : "✗") + "   导通: " + (prism.IsSolved ? "✅" : "✗")
+                + (prism.requirePastToSolve && prism.IsAligned && !prism.IsSolved ? "  ← 需在 2D 下才算导通" : ""));
+        }
+        else sb.AppendLine("  —");
+
+        GameObject frag2 = GameObject.Find("Fragment_02");
+        sb.AppendLine("--- 2.03 碎片二【刻度之心】---   "
+            + (frag2 == null ? "已拾取" : (frag2.activeInHierarchy ? "已出现（走过去按 E）" : "隐藏（棱镜未导通）"))
+            + "   残影: " + (AbilityState.Echo ? "✅ 已解锁" : "未解锁"));
 
         AppendSwitchHint(sb);
         return sb.ToString();
