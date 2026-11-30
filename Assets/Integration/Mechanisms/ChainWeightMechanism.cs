@@ -106,6 +106,14 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
 
     private void Update()
     {
+        // 0) 压板判定最先做：只要板被压下就成立，不依赖"链子是否被砍"
+        //    （重物可能被推上去、或关节自己松脱，这时 IsCut 仍为 false）
+        if (!IsSolved && plate != null && plate.IsPressed)
+        {
+            Solve();
+            return;
+        }
+
         if (!IsCut || weight == null) return;
 
         if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
@@ -141,14 +149,7 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             }
         }
 
-        // 2) 解题判定：压板被压下即成立
-        if (!IsSolved && plate != null && plate.IsPressed)
-        {
-            Solve();
-            return;
-        }
-
-        // 3) 兜底：已经落地但压板一直没判定
+        // 2) 解题判定已在开头处理
         if (!IsSolved && HasLanded)
         {
             if (landedTime < 0f) landedTime = Time.time;

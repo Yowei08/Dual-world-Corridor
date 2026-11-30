@@ -624,6 +624,10 @@ public static class V2Act1Setup
 
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
             UnityEventTools.AddPersistentListener(cm.onSolved, gate201.Open);
+
+            // 双保险：压板被压下也直接开门，不依赖链条状态
+            if (mp.onPressed == null) mp.onPressed = new UnityEvent();
+            UnityEventTools.AddPersistentListener(mp.onPressed, gate201.Open);
             Report.AppendLine("  门底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，Wall 层）");
         }
 
