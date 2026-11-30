@@ -16,8 +16,11 @@ using UnityEngine.Events;
 public class FragmentDoubleJump : MonoBehaviour
 {
     [Header("拾取")]
-    [Tooltip("挂 PickupItem 的子物体；它被 Destroy 就代表拾取成功")]
+    [Tooltip("挂 PickupItem 的物体；它被 Destroy 就代表拾取成功")]
     public PickupItem pickupTag;
+
+    [Tooltip("策划案里的名字，用于日志/HUD")]
+    public string displayName = "共鸣之眼";
 
     [Header("目标玩家")]
     public Transform player3D;
@@ -56,7 +59,7 @@ public class FragmentDoubleJump : MonoBehaviour
             foreach (Collider2D c in GetComponentsInChildren<Collider2D>(true)) c.enabled = false;
         }
         UnlockDoubleJump();
-        Debug.Log("[Fragment] 拾取碎片一：已解锁二段跳");
+        Debug.Log("[Fragment] 拾取碎片一【" + displayName + "】：已解锁二段跳");
         if (onPickedUp != null) onPickedUp.Invoke();
     }
 

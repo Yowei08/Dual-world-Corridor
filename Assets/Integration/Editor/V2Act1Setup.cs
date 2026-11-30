@@ -715,6 +715,16 @@ public static class V2Act1Setup
             PickupItem item = frag.GetComponent<PickupItem>();
             if (item == null) item = frag.gameObject.AddComponent<PickupItem>();
 
+            // 用序列化字段把名字改成策划案里的（只改场景数据，不动他们的脚本）
+            SerializedObject so = new SerializedObject(item);
+            SerializedProperty nameProp = so.FindProperty("itemName");
+            if (nameProp != null)
+            {
+                nameProp.stringValue = "共鸣之眼";
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Report.AppendLine("  碎片名字已设为「共鸣之眼」");
+            }
+
             // 解锁逻辑放独立观察者（碎片被 Destroy 后它还在），监听 item 变成 null
             GameObject watcher = new GameObject("Fragment" + (is2D ? "_2D" : "_3D") + "_Watcher");
             watcher.transform.SetParent(rigRoot, false);
@@ -722,6 +732,7 @@ public static class V2Act1Setup
             fdj.pickupTag = item;
             fdj.player3D = player3D;
             fdj.player2D = player2D;
+            fdj.displayName = "共鸣之眼";
             fdj.hideOnPickup = false;      // 碎片由 PickupItem 自己 Destroy
 
             Report.AppendLine("  " + (is2D ? "[2D] " : "[3D] ") + frag.name + " " + Pos(frag)
