@@ -80,6 +80,12 @@ public class Act1Hud : MonoBehaviour
             sb.AppendLine("  " + g.name + ": " + (g.IsDead ? "已击倒" : ("剩余 " + (g.hitPoints - g.Hits) + " 刀")));
         }
 
+        var frags = Object.FindObjectsByType<FragmentDoubleJump>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        bool picked = false, dj = false;
+        foreach (var f in frags) { if (f.IsPickedUp) picked = true; if (f.DoubleJumpUnlocked) dj = true; }
+        sb.AppendLine("--- 1.06 碎片一 ---   " + (picked ? "✅ 已拾取" : "未拾取（走过去按 E）")
+            + "   二段跳: " + (dj ? "✅ 已解锁" : "未解锁"));
+
         AppendSwitchHint(sb);
         return sb.ToString();
     }

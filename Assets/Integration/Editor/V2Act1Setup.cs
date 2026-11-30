@@ -74,6 +74,7 @@ public static class V2Act1Setup
         FixPastToRealityMappings();
         BuildChain();          // 2.01 砍链配重（用户已走到这里，先接上）
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
+        BuildFragment(rigRoot.transform);   // 1.06 碎片一：拾取后解锁二段跳
         EnsurePlayerAttack();  // 白模的 Player3D 上没挂 PlayerAttack，左键根本不攻击
         VerifyReachability();
 
@@ -670,6 +671,65 @@ public static class V2Act1Setup
 
             Report.AppendLine("  " + n + " " + Pos(t) + " → StaticGuard（2 刀）");
         }
+    }
+
+    // ---------------- 1.06 碎片一（拾取解锁二段跳） ----------------
+    private static void BuildFragment(Transform rigRoot)
+    {
+        Report.AppendLine("--- 1.06 碎片一【共鸣之眼】---");
+
+        // 1) 玩家身上挂同学写的 PlayerPickup（按 E、半径 2 m 拾取）
+        foreach (Transform p in new[] { player3D, player2D })
+        {
+            if (p == null) continue;
+            if (p.GetComponent<PlayerPickup>() == null)
+            {
+                p.gameObject.AddComponent<PlayerPickup>();
+                Report.AppendLine("  给 " + p.name + " 挂上 PlayerPickup");
+            }
+        }
+
+        int wired = 0;
+        foreach (bool is2D in new[] { false, true })
+        {
+            Transform frag = is2D ? Find2D("Fragment_01") : Find3D("Fragment_01");
+            if (frag == null) continue;
+
+            // 拾取判定用的碰撞体（trigger，不影响走路）
+            if (is2D)
+            {
+                CircleCollider2D cc = frag.GetComponent<CircleCollider2D>();
+                if (cc == null) cc = frag.gameObject.AddComponent<CircleCollider2D>();
+                cc.isTrigger = true;
+                cc.radius = 1.2f;
+            }
+            else
+            {
+                SphereCollider sc = frag.GetComponent<SphereCollider>();
+                if (sc == null) sc = frag.gameObject.AddComponent<SphereCollider>();
+                sc.isTrigger = true;
+                sc.radius = 1.2f;
+            }
+
+            // PickupItem 必须挂在碎片本体：PlayerPickup 是用 hit.GetComponentInParent 找的
+            PickupItem item = frag.GetComponent<PickupItem>();
+            if (item == null) item = frag.gameObject.AddComponent<PickupItem>();
+
+            // 解锁逻辑放独立观察者（碎片被 Destroy 后它还在），监听 item 变成 null
+            GameObject watcher = new GameObject("Fragment" + (is2D ? "_2D" : "_3D") + "_Watcher");
+            watcher.transform.SetParent(rigRoot, false);
+            FragmentDoubleJump fdj = watcher.AddComponent<FragmentDoubleJump>();
+            fdj.pickupTag = item;
+            fdj.player3D = player3D;
+            fdj.player2D = player2D;
+            fdj.hideOnPickup = false;      // 碎片由 PickupItem 自己 Destroy
+
+            Report.AppendLine("  " + (is2D ? "[2D] " : "[3D] ") + frag.name + " " + Pos(frag)
+                + " → PickupItem（本体）+ 观察者解锁二段跳");
+            wired++;
+        }
+
+        if (wired == 0) { Report.AppendLine("  找不到 Fragment_01"); problems++; }
     }
 
     // ---------------- 工具 ----------------
