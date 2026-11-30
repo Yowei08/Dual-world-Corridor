@@ -28,6 +28,7 @@ public static class V2Act1Setup
     private static Transform world2D;
     private static Transform player3D, player2D;
     private static int problems;
+    private static Scene curScene;
 
     [MenuItem("Tools/机关 v2/2. 只生成第一幕机关版", false, 2)]
     public static void RunMenu()
@@ -45,6 +46,7 @@ public static class V2Act1Setup
 
         Scene scene = EditorSceneManager.OpenScene(SrcPath, OpenSceneMode.Single);
         EditorSceneManager.SaveScene(scene, DstPath);
+        curScene = scene;
 
         all.Clear();
         foreach (GameObject root in scene.GetRootGameObjects())
@@ -68,6 +70,7 @@ public static class V2Act1Setup
         // 白模缺口补丁（只在副本里加，不改原场景）
         BuildSplitBridgePatch();
         BuildTierSteps();
+        VerifyReachability();
 
         // HUD + 传送
         GameObject hudGo = new GameObject("Act1Hud");
@@ -195,6 +198,7 @@ public static class V2Act1Setup
             gate = go.AddComponent<MechanismGate>();
             gate.doorPanel = go.transform;
             gate.openOffset = new Vector3(0f, 6f, 0f);
+            SetGroundLayer(go);
 
             if (gp.onCompleted == null) gp.onCompleted = new UnityEvent();
             UnityEventTools.AddPersistentListener(gp.onCompleted, gate.Open);
@@ -229,6 +233,7 @@ public static class V2Act1Setup
         Collider box3D = go.GetComponent<Collider>();
         if (box3D != null) Object.DestroyImmediate(box3D);
         go.AddComponent<BoxCollider2D>();
+        SetGroundLayer(go);
 
         Report.AppendLine("  2D 连接桥: X [" + leftEnd + ", " + rightStart + "]  顶面 y=" + topY
             + "  长度 " + (rightStart - leftEnd).ToString("F1") + " m（BoxCollider2D）");
@@ -249,13 +254,89 @@ public static class V2Act1Setup
         Report.AppendLine("  台阶 B: X=216.75 顶面 5.96（Tier02 之后 +0.04，间距 1.25）");
     }
 
-    private static void AddStep(string name, float x, float topY, float width)
+    private static GameObject AddStep(string name, float x, float topY, float width)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
         go.transform.SetParent(null, false);
         go.transform.position = new Vector3(x, topY - 0.4f, 0f);
         go.transform.localScale = new Vector3(width, 0.8f, 4f);
+        SetGroundLayer(go);
+        return go;
+    }
+
+    /// <summary>生成的平台必须放到 Ground 层，否则玩家探地检测（CapsuleCast groundLayer）判定不到，等于踩空。</summary>
+    private static void SetGroundLayer(GameObject go)
+    {
+        int layer = LayerMask.NameToLayer("Ground");
+        if (layer < 0) layer = 6;
+        foreach (Transform t in go.GetComponentsInChildren<Transform>(true))
+        {
+            t.gameObject.layer = layer;
+        }
+    }
+
+    // ---------------- 校验：碰撞体真实跨度 + 图层 ----------------
+    private static void VerifyReachability()
+    {
+        Report.AppendLine("--- 校验（以碰撞体为准，不是渲染包围盒）---");
+        Physics.SyncTransforms();
+        Physics2D.SyncTransforms();
+
+        float jumpH = 1.6f;
+        string[] order = { "Split_Left_Reality", "Split_Connector_Past_2D", "Split_Right_Reality",
+                           "Conservatory_Tier_01", "Step_Tier01_02", "Conservatory_Tier_02", "Step_Tier02_03", "Conservatory_Tier_03" };
+
+        float prevTop = float.NaN, prevMaxX = float.NaN;
+
+        foreach (string n in order)
+        {
+            Transform t = null;
+            foreach (Transform c in all) if (c.name == n) { t = c; break; }
+            if (t == null)
+            {
+                // 新生成的对象不在 all 里，直接按名字找
+                GameObject[] roots = curScene.GetRootGameObjects();
+                foreach (GameObject r in roots)
+                {
+                    Transform f = r.transform.Find(n);
+                    if (f != null) { t = f; break; }
+                }
+                if (t == null)
+                {
+                    GameObject found = GameObject.Find(n);
+                    if (found != null) t = found.transform;
+                }
+            }
+            if (t == null) { Report.AppendLine("  " + n + " 找不到"); continue; }
+
+            Bounds b;
+            Collider c3 = t.GetComponent<Collider>();
+            Collider2D c2 = t.GetComponent<Collider2D>();
+            if (c3 != null) b = c3.bounds;
+            else if (c2 != null) b = c2.bounds;
+            else
+            {
+                Renderer r0 = t.GetComponent<Renderer>();
+                b = r0 != null ? r0.bounds : new Bounds(t.position, Vector3.zero);
+            }
+
+            string gapInfo = "";
+            if (!float.IsNaN(prevTop))
+            {
+                float dh = b.max.y - prevTop;
+                float gap = b.min.x - prevMaxX;
+                string verdict = (dh <= jumpH + 0.01f) ? "高度 OK" : "⚠ 高度超跳";
+                gapInfo = string.Format("  Δh={0:F2} 间距={1:F2} [{2}]", dh, gap, verdict);
+            }
+
+            Report.AppendLine(string.Format("  {0,-26} 顶 y={1:F2} X[{2:F1},{3:F1}] layer={4}({5}){6}",
+                n, b.max.y, b.min.x, b.max.x, t.gameObject.layer,
+                LayerMask.LayerToName(t.gameObject.layer), gapInfo));
+
+            prevTop = b.max.y;
+            prevMaxX = b.max.x;
+        }
     }
 
     // ---------------- 工具 ----------------

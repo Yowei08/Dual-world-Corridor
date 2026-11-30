@@ -12,9 +12,14 @@ public class Act1Hud : MonoBehaviour
     public MechanismGate gate;
 
     private Text label;
+    private Transform p3, p2;
 
     private void Start()
     {
+        GameObject g3 = GameObject.Find("Player3D");
+        GameObject g2 = GameObject.Find("Player2D");
+        p3 = g3 != null ? g3.transform : null;
+        p2 = g2 != null ? g2.transform : null;
         BuildUI();
     }
 
@@ -29,6 +34,8 @@ public class Act1Hud : MonoBehaviour
         System.Text.StringBuilder sb = new System.Text.StringBuilder();
         sb.AppendLine("=== 第一幕状态 ===");
         sb.AppendLine("当前世界: " + (DimensionState.Is2D ? "2D（过去）" : "3D（现在）"));
+        if (p3 != null) sb.AppendLine("玩家3D 位置: " + p3.position.ToString("F2"));
+        if (p2 != null) sb.AppendLine("玩家2D 位置: " + p2.position.ToString("F2"));
         sb.AppendLine("操作: Q 切维度 / E 浇水 / 左键砍 / 数字键 1-2 传送");
 
         sb.AppendLine("--- 1.03 十年树木 ---");
