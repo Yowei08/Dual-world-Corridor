@@ -882,8 +882,7 @@ public static class V2Act1Setup
         ShieldGuard sg = guard.GetComponent<ShieldGuard>();
         if (sg == null) sg = guard.gameObject.AddComponent<ShieldGuard>();
         sg.hitPoints = 2;
-        sg.shieldHalfAngle = 45f;
-        sg.blockedHitsToBreak = 2;
+        sg.shieldHalfAngle = 60f;
 
         Transform body = guard.Find("Sentinel_Body");
         if (body != null) sg.body = body;
