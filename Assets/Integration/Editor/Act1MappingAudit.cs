@@ -69,26 +69,31 @@ public static class Act1MappingAudit
             if (!found) sb.AppendLine("  " + n + " 不存在");
         }
 
-        // 玩家脚下是否真有映射（复刻 PlayerCenter.GroundCheck 的 3D→2D 判定）
-        sb.AppendLine("--- 关键点位能否切 2D（脚下有 Import3D 才能切）---");
-        foreach (string n in new[] { "Split_Left_Reality", "Conservatory_Tier_01", "Conservatory_Tier_02", "Step_Tier01_02" })
+        // 复刻 PlayerCenter 的真实切换判定（3D→2D 与 2D→3D 各一套），逐点检查
+        sb.AppendLine("--- 切换判定复刻（3D→2D：脚下2D地面 + 无2D墙；2D→3D：脚下2D地面必须有 Import3D）---");
+        LayerMask ground = LayerMask.GetMask("Ground");
+        LayerMask wall = LayerMask.GetMask("Wall");
+
+        Vector2[] spots =
         {
-            Transform t = all.Find(x => x.name == n && (w2 == null || !x.IsChildOf(w2)));
-            if (t == null) continue;
+            new Vector2(117f, 4.9f),      // 拉杆/齿轮
+            new Vector2(155.33f, 4.9f),   // 左断桥尽头（用户卡住的位置）
+            new Vector2(170f, 4.9f),      // 我补的连接桥中段
+            new Vector2(190f, 4.9f),      // 连接桥近右桥
+            new Vector2(200f, 4.9f),      // Tier_01
+            new Vector2(205.75f, 5.5f),   // 台阶 A
+        };
 
-            Collider c3 = t.GetComponent<Collider>();
-            float topY = c3 != null ? c3.bounds.max.y : t.position.y;
-            Vector3 probe = new Vector3(t.position.x, topY + 0.1f, t.position.z);
+        foreach (Vector2 pos in spots)
+        {
+            RaycastHit2D hit = Physics2D.Raycast(pos, Vector2.down, 200f, ground);
+            bool wallBlocked = Physics2D.OverlapBox(pos, new Vector2(0.2f, 0.2f), 0f, wall) != null;
+            string groundName = hit.collider != null ? hit.collider.name : "无";
+            Import3D link = hit.collider != null ? hit.collider.GetComponent<Import3D>() : null;
+            string linkInfo = hit.collider == null ? "-" : (link == null ? "✗无" : (link.object3D != null ? "✓→" + link.object3D.name : "⚠空"));
 
-            RaycastHit hit;
-            if (Physics.Raycast(probe + Vector3.up * 1.2f, Vector3.down, out hit, 4f, ~0, QueryTriggerInteraction.Ignore))
-            {
-                Import3D imp = hit.collider.GetComponent<Import3D>();
-                sb.AppendLine(string.Format("  {0,-26} 脚下命中 {1,-24} Import3D={2}",
-                    n, hit.collider.name,
-                    imp == null ? "✗ 无（按 Q 会被拒）" : (imp.object3D != null ? "✓ → " + imp.object3D.name : "⚠ 空")));
-            }
-            else sb.AppendLine("  " + n + " 射线没打到地面");
+            sb.AppendLine(string.Format("  ({0:F1}, {1:F2})  3D→2D: 2D地面={2,-24} 2D墙={3}   |   2D→3D 映射={4}",
+                pos.x, pos.y, groundName, wallBlocked ? "⚠有" : "无", linkInfo));
         }
 
         Debug.Log(sb.ToString());

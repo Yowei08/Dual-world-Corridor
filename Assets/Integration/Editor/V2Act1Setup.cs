@@ -69,6 +69,7 @@ public static class V2Act1Setup
 
         // 白模缺口补丁（只在副本里加，不改原场景）
         BuildSplitBridgePatch();
+        FlattenPastMidCross();
         BuildTierSteps();
         FixPastToRealityMappings();
         VerifyReachability();
@@ -274,6 +275,42 @@ public static class V2Act1Setup
         foreach (Transform t in go.GetComponentsInChildren<Transform>(true))
         {
             t.gameObject.layer = layer;
+        }
+    }
+
+    // ---------------- 1.06：把 2D 里那块抬高的实心块放平 ----------------
+    // 扫描结果：2D 世界 x=156..161 的 Split_mid_cross_2_Past 顶面 6.44、且在 Wall 层，
+    // 比桥面高 2.44 m，正好压在新补的连接桥上 —— 2D 也因此走不过去。
+    // 处理：把它整体降到"顶面 = 桥面 4.00"，并改到 Ground 层（3D 那块保持原样，仍然是断的）。
+    private static void FlattenPastMidCross()
+    {
+        Report.AppendLine("--- 1.06 放平 2D 中段实心块 ---");
+
+        const float deckY = 4.0f;
+        int layer = LayerMask.NameToLayer("Ground");
+        if (layer < 0) layer = 6;
+
+        foreach (string name in new[] { "Split_mid_cross_2_Past", "Split_mid_cross_1_Past" })
+        {
+            Transform t = Find2D(name);
+            if (t == null) { Report.AppendLine("  " + name + " 不存在，跳过"); continue; }
+
+            Collider2D c2 = t.GetComponent<Collider2D>();
+            float top = c2 != null ? c2.bounds.max.y : t.position.y;
+            float delta = top - deckY;
+
+            if (delta > 0.05f)
+            {
+                t.position -= new Vector3(0f, delta, 0f);
+                Report.AppendLine("  " + name + " 顶面 " + top.ToString("F2") + " → " + deckY.ToString("F2")
+                    + "（下降 " + delta.ToString("F2") + " m）");
+            }
+            else
+            {
+                Report.AppendLine("  " + name + " 顶面 " + top.ToString("F2") + "，无需调整");
+            }
+
+            foreach (Transform k in t.GetComponentsInChildren<Transform>(true)) k.gameObject.layer = layer;
         }
     }
 

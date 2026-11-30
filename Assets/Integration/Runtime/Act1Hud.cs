@@ -71,7 +71,44 @@ public class Act1Hud : MonoBehaviour
         }
         if (gate != null) sb.AppendLine("  出口门: " + (gate.IsOpen ? "✅ 已开" : "关闭"));
 
+        AppendSwitchHint(sb);
         return sb.ToString();
+    }
+
+    /// <summary>把"此刻按 Q 能不能切"直接算出来显示，避免"按了没反应"这种静默失败。</summary>
+    private void AppendSwitchHint(System.Text.StringBuilder sb)
+    {
+        sb.AppendLine("--- 切换可行性 ---");
+
+        LayerMask ground = LayerMask.GetMask("Ground");
+        LayerMask wall = LayerMask.GetMask("Wall");
+
+        if (!DimensionState.Is2D)
+        {
+            if (p3 == null) { sb.AppendLine("  找不到 3D 玩家"); return; }
+
+            Vector2 pos = new Vector2(p3.position.x, p3.position.y);
+            RaycastHit2D hit = Physics2D.Raycast(pos, Vector2.down, 200f, ground);
+            bool wallBlocked = Physics2D.OverlapBox(pos, new Vector2(0.2f, 0.2f), 0f, wall) != null;
+
+            sb.AppendLine("  3D→2D: 脚下2D地面 = " + (hit.collider != null ? hit.collider.name : "❌ 没有")
+                + (wallBlocked ? "  ⚠ 有2D墙重叠" : ""));
+            sb.AppendLine(hit.collider != null && !wallBlocked
+                ? "  → 按 Q 可以切 2D"
+                : "  → 此处不能切 2D（去下一个平台）");
+        }
+        else
+        {
+            if (p2 == null) { sb.AppendLine("  找不到 2D 玩家"); return; }
+
+            Vector2 feet = new Vector2(p2.position.x, p2.position.y - 0.5f);
+            RaycastHit2D hit = Physics2D.Raycast(feet + Vector2.up * 0.6f, Vector2.down, 3f, ground);
+            if (hit.collider == null) { sb.AppendLine("  2D→3D: 脚下没有 2D 地面"); return; }
+
+            Import3D link = hit.collider.GetComponent<Import3D>();
+            sb.AppendLine("  2D→3D: 脚下 = " + hit.collider.name + "  Import3D = "
+                + (link == null ? "❌ 无（会被静默拒绝）" : (link.object3D != null ? "✅ → " + link.object3D.name : "⚠ 空")));
+        }
     }
 
     private void BuildUI()
