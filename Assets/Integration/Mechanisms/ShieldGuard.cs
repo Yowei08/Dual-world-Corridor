@@ -1,11 +1,10 @@
 // ShieldGuard.cs
-// 正面盾巡卫（对应策划案 5.2 第二段）：正面攻击被弹开，背后两刀击碎。
-// 不做 AI：站桩、不移动、不反击。
-//
-// 判定方式：用玩家（3D）相对守卫的方位角。
-//   玩家落在守卫正前方 ±shieldHalfAngle 内 → 弹刀（不掉血）
-//   否则 → 正常掉血，2 刀击碎
-// 2D 里它是"变静止雕像"的表现，任何攻击都不生效。
+// 正面盾巡卫（按设计规则）：
+//   1) 盾牌始终朝向玩家（每帧水平转向 3D 玩家）
+//   2) 维度切换时守卫停滞约 2 秒 —— 这就是绕到背后的窗口
+//   3) 正面攻击 → 弹刀：把玩家往远处击退
+//   4) 背后攻击 → 正常掉血，2 刀击碎
+//   5) 2D 里它就是静止雕像，打不动
 
 using UnityEngine;
 using UnityEngine.Events;
@@ -14,8 +13,12 @@ public class ShieldGuard : MonoBehaviour, GetHit
 {
     [Header("数值")]
     public int hitPoints = 2;
-    [Tooltip("正面护盾的半角（度）；玩家在这个扇区内攻击会被弹开。绕过方式是切 2D 走到背后再切回来")]
-    public float shieldHalfAngle = 60f;
+    [Tooltip("正面护盾的半角（度）；盾牌始终朝向玩家，所以只有绕到背后才打得到")]
+    public float shieldHalfAngle = 75f;
+    [Tooltip("维度切换后的停滞时长（秒），这是绕背的窗口")]
+    public float freezeDuration = 2f;
+    [Tooltip("正面弹刀时把玩家击退多远")]
+    public float knockback = 2.5f;
 
     [Header("引用")]
     [Tooltip("外观根（留空用自己）")]
@@ -29,7 +32,12 @@ public class ShieldGuard : MonoBehaviour, GetHit
 
     public bool IsDead { get; private set; }
     public int Hits { get; private set; }
+    public bool Frozen { get { return Time.time < freezeUntil; } }
+    public float FrozenLeft { get { return Mathf.Max(0f, freezeUntil - Time.time); } }
 
+    private float freezeUntil = -1f;
+    private DimensionMode lastDim;
+    private bool dimInit;
     private float punchTimer = -1f;
     private Vector3 bodyHomeScale;
 
@@ -41,6 +49,48 @@ public class ShieldGuard : MonoBehaviour, GetHit
         bodyHomeScale = body.localScale;
     }
 
+    private void Update()
+    {
+        if (IsDead) return;
+
+        // 1) 维度切换检测：切换瞬间停滞 2 秒（绕背窗口）
+        DimensionMode cur = DimensionState.Current;
+        if (!dimInit) { dimInit = true; lastDim = cur; }
+        if (cur != lastDim)
+        {
+            lastDim = cur;
+            freezeUntil = Time.time + freezeDuration;
+            Debug.Log("[ShieldGuard] 维度切换，盾巡卫停滞 " + freezeDuration.ToString("F1") + " 秒（现在绕背！）");
+        }
+
+        // 2) 停滞期：不转向、不动
+        if (Frozen) return;
+
+        // 3) 2D 里就是雕像，不动
+        if (DimensionState.Is2D) return;
+
+        // 4) 盾牌始终朝向玩家
+        if (player3D == null) FindPlayer();
+        if (player3D != null)
+        {
+            Vector3 dir = player3D.position - transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude > 0.01f)
+            {
+                transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            }
+        }
+
+        // 5) 受击缩放反馈
+        if (punchTimer >= 0f && body != null)
+        {
+            punchTimer += Time.deltaTime;
+            float t = Mathf.Clamp01(punchTimer / 0.12f);
+            body.localScale = bodyHomeScale * (1f + 0.15f * Mathf.Sin(t * Mathf.PI));
+            if (t >= 1f) { body.localScale = bodyHomeScale; punchTimer = -1f; }
+        }
+    }
+
     public void TakeDamage(int damage)
     {
         if (IsDead) return;
@@ -48,21 +98,29 @@ public class ShieldGuard : MonoBehaviour, GetHit
         // 2D 里是雕像，打不动
         if (DimensionState.Is2D)
         {
-            Debug.Log("[ShieldGuard] 2D 里它是静止雕像，砍不动（切回 3D 绕到背后）");
+            Debug.Log("[ShieldGuard] 2D 里它是静止雕像，砍不动");
             return;
         }
 
-        // 策划案：正面弹刀；绕过方式是"切 2D 变雕像 → 在 2D 走到背后 → 切回 3D"
         Transform who = player3D != null ? player3D : FindPlayer();
         if (who != null)
         {
             Vector3 dir = who.position - transform.position;
             dir.y = 0f;
             float angle = Vector3.Angle(transform.forward, dir);
+
             if (angle <= shieldHalfAngle)
             {
-                Debug.Log("[ShieldGuard] 正面被盾弹开（角度 " + angle.ToString("F0")
-                    + "°）→ 按 Q 切 2D（它变雕像），绕到背后再切回 3D");
+                // 正面弹刀：击退玩家
+                Vector3 away = dir.normalized;
+                if (away.sqrMagnitude < 0.01f) away = transform.forward;
+
+                CharacterController cc = who.GetComponent<CharacterController>();
+                if (cc != null) cc.Move(away * knockback);
+                else who.position += away * knockback;
+
+                punchTimer = 0f;
+                Debug.Log("[ShieldGuard] 正面弹刀！玩家被击退 " + knockback + " m（角度 " + angle.ToString("F0") + "°）");
                 if (onBlocked != null) onBlocked.Invoke();
                 return;
             }
@@ -94,13 +152,4 @@ public class ShieldGuard : MonoBehaviour, GetHit
         return null;
     }
 
-    private void Update()
-    {
-        if (punchTimer < 0f || body == null) return;
-
-        punchTimer += Time.deltaTime;
-        float t = Mathf.Clamp01(punchTimer / 0.12f);
-        body.localScale = bodyHomeScale * (1f + 0.15f * Mathf.Sin(t * Mathf.PI));
-        if (t >= 1f) { body.localScale = bodyHomeScale; punchTimer = -1f; }
-    }
 }

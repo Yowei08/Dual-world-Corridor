@@ -992,6 +992,7 @@ public static class V2Act1Setup
         }
 
         // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
+        // 注意：只是视觉占位，不加碰撞体 —— 2D 侧视没有深度，雕像挡路会卡死玩家
         Transform guard2DAnchor = Find2D("Shield_Sentinel_2D_Projection");
         if (guard2DAnchor != null && world2D != null)
         {
@@ -1003,14 +1004,8 @@ public static class V2Act1Setup
 
             Collider b3 = statue.GetComponent<Collider>();
             if (b3 != null) Object.DestroyImmediate(b3);
-            BoxCollider2D bc = statue.AddComponent<BoxCollider2D>();
-            bc.isTrigger = false;
 
-            int wall = LayerMask.NameToLayer("Wall");
-            if (wall < 0) wall = 8;
-            foreach (Transform t in statue.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = wall;
-
-            Report.AppendLine("  2D 雕像占位: " + statue.transform.position.ToString("F2") + "（Wall 层，绕行经过）");
+            Report.AppendLine("  2D 雕像占位: " + statue.transform.position.ToString("F2") + "（纯视觉，不挡路）");
         }
 
         return mm;
