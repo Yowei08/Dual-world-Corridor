@@ -66,13 +66,28 @@ public class MirrorSliderMechanism : MonoBehaviour
                 minX = c.bounds.min.x + 0.5f;
                 maxX = c.bounds.max.x - 0.5f;
             }
-            else { minX = rail.position.x - 8f; maxX = rail.position.x + 8f; }
+        }
+
+        // 轨道没有碰撞体时的兜底：活动范围必须覆盖"起点"和"水晶"，否则永远够不到
+        float home = slider != null ? slider.position.x : 0f;
+        float crystalX = receiver != null ? receiver.position.x : home;
+        float lo = Mathf.Min(home, crystalX);
+        float hi = Mathf.Max(home, crystalX);
+        float margin = 4f;
+
+        float fallbackMin = lo - margin;
+        float fallbackMax = hi + margin;
+
+        if (maxX <= minX)   // rail 没有 collider 或算出来是空的
+        {
+            minX = fallbackMin;
+            maxX = fallbackMax;
         }
         else
         {
-            float home = slider != null ? slider.position.x : 0f;
-            minX = home - 8f;
-            maxX = home + 8f;
+            // 有 collider 也要保证能到水晶
+            minX = Mathf.Min(minX, fallbackMin);
+            maxX = Mathf.Max(maxX, fallbackMax);
         }
 
         if (beam != null)
