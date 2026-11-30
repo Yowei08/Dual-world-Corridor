@@ -155,6 +155,7 @@ public class MechanismPlate : MonoBehaviour
 
         IsPressed = now;
         Paint(now ? pressedColor : idleColor);
+        Debug.Log("[Plate] " + name + (now ? " 已压下" : " 抬起") + "（总重 " + sum.ToString("F1") + " / 需要 " + requiredWeight + "）");
 
         if (now) { if (onPressed != null) onPressed.Invoke(); }
         else { if (onReleased != null) onReleased.Invoke(); }

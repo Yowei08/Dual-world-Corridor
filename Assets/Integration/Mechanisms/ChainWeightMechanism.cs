@@ -101,20 +101,43 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
 
     private Collider weightCollider;
     private float landedTime = -1f;
+    private float dbgTimer;
+    private float stillTimer;
 
     private void Update()
     {
         if (!IsCut || weight == null) return;
 
-        // 1) 落地检测（用碰撞体底边，配重体积大，中心点够不到平台面）
-        if (!HasLanded && plateTop != null)
-        {
-            if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
+        if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
+        float bottom = weightCollider != null ? weightCollider.bounds.min.y : weight.position.y;
+        float threshold = PlateSurfaceY() + landTolerance;
 
-            float bottom = weightCollider != null ? weightCollider.bounds.min.y : weight.position.y;
-            if (bottom <= PlateSurfaceY() + landTolerance)
+        // 1) 落地检测
+        if (!HasLanded)
+        {
+            if (bottom <= threshold)
             {
-                Land();
+                Land(bottom, threshold, "底边触面");
+            }
+            else
+            {
+                // 兜底：速度接近 0 且持续 1 秒，也视为已落地（防止卡在别的几何上）
+                float speed = weight.velocity.magnitude;
+                stillTimer = speed < 0.05f ? stillTimer + Time.deltaTime : 0f;
+                if (stillTimer >= 1f)
+                {
+                    Land(bottom, threshold, "静止 1s 兜底");
+                }
+
+                // 诊断：每秒打一次数值，便于从 Editor.log 定位
+                dbgTimer += Time.deltaTime;
+                if (dbgTimer >= 1f)
+                {
+                    dbgTimer = 0f;
+                    Debug.Log(string.Format(
+                        "[ChainWeight] 下落中 pos={0} 底边={1:F2} 阈值={2:F2} 速度={3:F2} 底面物体={4}",
+                        weight.position.ToString("F2"), bottom, threshold, speed, HitNameBelow()));
+                }
             }
         }
 
@@ -125,7 +148,7 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             return;
         }
 
-        // 3) 兜底：已经落地但压板一直没判定（触发体尺寸/层不匹配等），1 秒后仍视为砸中
+        // 3) 兜底：已经落地但压板一直没判定
         if (!IsSolved && HasLanded)
         {
             if (landedTime < 0f) landedTime = Time.time;
@@ -135,6 +158,14 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
                 Solve();
             }
         }
+    }
+
+    private string HitNameBelow()
+    {
+        RaycastHit h;
+        if (Physics.Raycast(weight.position, Vector3.down, out h, 30f, ~0, QueryTriggerInteraction.Ignore))
+            return h.collider.name + "(y=" + h.point.y.ToString("F2") + ")";
+        return "下方无碰撞体";
     }
 
     private void Solve()
@@ -152,9 +183,10 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     }
 
     /// <summary>落地：停住、贴到平台面上，保证一定落在压板触发区内。</summary>
-    private void Land()
+    private void Land(float bottom, float threshold, string reason)
     {
         HasLanded = true;
+        landedTime = Time.time;
 
         weight.velocity = Vector3.zero;
         weight.angularVelocity = Vector3.zero;
@@ -168,7 +200,9 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             weight.position = new Vector3(p.x, PlateSurfaceY() + halfH + 0.05f, p.z);
         }
 
-        Debug.Log("[ChainWeight] 配重已落到底（y=" + weight.position.y.ToString("F2") + "）");
+        Debug.Log(string.Format("[ChainWeight] 配重落地（{0}）底边 {1:F2} ≤ 阈值 {2:F2} → 贴到 y={3:F2}",
+            reason, bottom, threshold, weight.position.y));
+
         if (onLanded != null) onLanded.Invoke();
     }
 
