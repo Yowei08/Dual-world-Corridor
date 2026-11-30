@@ -588,15 +588,29 @@ public static class V2Act1Setup
 
         Report.AppendLine("  链条 " + Pos(chain) + "（左键砍，3D 才断）");
 
-        // 可砍点代理：放在玩家胸口高度，避免攻击扇区角度算不过
+        // 可砍点代理：链条在高处（离地 8 m），3D 里够不到；
+        // 这里把可砍点下放到地面高度，并补一根"垂下来的链子"，看起来就是链子的下垂端。
+        float floorY2 = catchY;                                   // 承接平台顶面 6.0
+        Vector3 cutPos = new Vector3(chain.position.x, floorY2 + 1.75f, chain.position.z - 1.7f);
+
         GameObject proxy = new GameObject("Chain_CutPoint");
         proxy.transform.SetParent(chain, false);
-        proxy.transform.position = new Vector3(chain.position.x, chain.position.y - 1.6f, chain.position.z);
+        proxy.transform.position = cutPos;
         SphereCollider sc = proxy.AddComponent<SphereCollider>();
         sc.radius = 0.9f;
         ChainCutProxy cp = proxy.AddComponent<ChainCutProxy>();
         cp.target = cm;
-        Report.AppendLine("  可砍点代理: " + proxy.transform.position.ToString("F2") + "（半径 0.9）");
+
+        // 下垂的链子（视觉），从地面一直到主链底部
+        GameObject pull = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pull.name = "Chain_PullEnd";
+        pull.transform.SetParent(null, false);
+        pull.transform.position = new Vector3(cutPos.x, (floorY2 + chain.position.y - 2f) * 0.5f, cutPos.z);
+        pull.transform.localScale = new Vector3(0.18f, Mathf.Max(0.5f, (chain.position.y - 2f - floorY2) * 0.5f), 0.18f);
+        foreach (Collider c in pull.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+
+        Report.AppendLine("  可砍点: " + cutPos.ToString("F2") + "（离地 " + (cutPos.y - floorY2).ToString("F2")
+            + " m，半径 0.9）+ 下垂链子");
 
         Report.AppendLine("  配重 " + Pos(weight) + " / 原压板 " + Pos(plate));
 
