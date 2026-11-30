@@ -41,6 +41,19 @@ public class Act1Hud : MonoBehaviour
     {
         if (label == null) return;
         ResolvePlayers();
+
+        // 调试键：G 强制开 2.01 的门，H 关门（用于区分"门坏了"还是"谜题没解"）
+        if (Input.GetKeyDown(KeyCode.G) && gate201 != null)
+        {
+            gate201.Open();
+            Debug.Log("[Debug] 强制打开 2.01 中门");
+        }
+        if (Input.GetKeyDown(KeyCode.H) && gate201 != null)
+        {
+            gate201.Close();
+            Debug.Log("[Debug] 强制关闭 2.01 中门");
+        }
+
         label.text = Build();
     }
 
@@ -51,7 +64,7 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("当前世界: " + (DimensionState.Is2D ? "2D（过去）" : "3D（现在）"));
         if (p3 != null) sb.AppendLine("玩家3D 位置: " + p3.position.ToString("F2"));
         if (p2 != null) sb.AppendLine("玩家2D 位置: " + p2.position.ToString("F2"));
-        sb.AppendLine("操作: Q 切维度 / E 浇水 / 左键砍 / 数字键 1-2 传送");
+        sb.AppendLine("操作: Q 切维度 / E 浇水·拾取·拉杆 / 左键砍 / 1~9 传送 / G 强制开门");
 
         sb.AppendLine("--- 1.03 十年树木 ---");
         if (growth == null) sb.AppendLine("  未接 GrowthBridgeMechanism");
@@ -168,14 +181,14 @@ public class Act1Hud : MonoBehaviour
         bgRt.anchorMin = new Vector2(0f, 1f);
         bgRt.anchorMax = new Vector2(0f, 1f);
         bgRt.pivot = new Vector2(0f, 1f);
-        bgRt.sizeDelta = new Vector2(720f, 330f);
+        bgRt.sizeDelta = new Vector2(820f, 470f);
         bgRt.anchoredPosition = new Vector2(12f, -12f);
 
         GameObject textGo = new GameObject("Text");
         textGo.transform.SetParent(bg.transform, false);
         label = textGo.AddComponent<Text>();
-        label.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 17);
-        label.fontSize = 17;
+        label.font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 15);
+        label.fontSize = 15;
         label.alignment = TextAnchor.UpperLeft;
         label.color = Color.white;
         label.raycastTarget = false;
