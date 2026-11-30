@@ -13,7 +13,7 @@ public class Act1Hud : MonoBehaviour
     public MechanismPlate plate201;
     public MechanismGate gate201;
     public ChainWeightMechanism chain;
-    public PrismMechanism prism;
+    public MirrorSliderMechanism prism;
 
     private Text label;
     private Transform p3, p2;
@@ -142,8 +142,10 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("--- 2.03 聚光棱镜 ---");
         if (prism != null)
         {
-            sb.AppendLine("  对准: " + (prism.IsAligned ? "✅" : "✗") + "   导通: " + (prism.IsSolved ? "✅" : "✗")
-                + (prism.requirePastToSolve && prism.IsAligned && !prism.IsSolved ? "  ← 需在 2D 下才算导通" : ""));
+            sb.AppendLine("  镜子y=" + (prism.slider != null ? prism.slider.position.y.ToString("F2") : "?")
+                + " / 水晶y=" + (prism.receiver != null ? prism.receiver.position.y.ToString("F2") : "?")
+                + "   对准: " + (prism.IsAligned ? "✅" : "✗") + "   导通: " + (prism.IsSolved ? "✅" : "✗")
+                + (prism.requirePastToSolve && prism.IsAligned && !prism.IsSolved ? "  ← 切 2D 导通" : ""));
         }
         else sb.AppendLine("  —");
 

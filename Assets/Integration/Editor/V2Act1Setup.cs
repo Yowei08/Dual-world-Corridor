@@ -75,7 +75,7 @@ public static class V2Act1Setup
         MechanismGate gate201 = BuildChain(out MechanismPlate plate201, out ChainWeightMechanism chain201);   // 2.01 砍链配重
         BuildShieldGuard();                                                // 2.02 正面盾巡卫
         BuildPrism2(rigRoot.transform);                                    // 2.03 聚光棱镜 + 碎片二
-        PrismMechanism prism203 = FindPrism();
+        MirrorSliderMechanism prism203 = FindPrism();
 
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
         BuildFragment(rigRoot.transform);   // 1.06 碎片一：拾取后解锁二段跳
@@ -913,59 +913,44 @@ public static class V2Act1Setup
     }
 
     // ---------------- 2.03 聚光棱镜 + 碎片二 ----------------
-    private static PrismMechanism BuildPrism2(Transform parent)
+    // 按策划案重做：3D 摇手轮 → 聚光镜沿竖轨逐档下降 → 与右墙水晶同高
+    // → 切 2D 阳光束直射水晶导通 → 碎片二出现 → 拾取解锁【过去残影】
+    private static MirrorSliderMechanism BuildPrism2(Transform parent)
     {
         Report.AppendLine("--- 2.03 聚光棱镜 ---");
 
         Transform wheel = Find3D("Prism_Wheel");
         Transform crystal = Find3D("Receiver_Crystal");
         Transform frag = Find3D("Fragment_02");
+        Transform slider = Find3D("A2_3D_Prism_Slider_03");
+        Transform rail = Find3D("Prism_Rail");
 
-        if (wheel == null || crystal == null)
+        if (wheel == null || crystal == null || slider == null)
         {
-            Report.AppendLine("  锚点缺失: Prism_Wheel / Receiver_Crystal");
+            Report.AppendLine("  锚点缺失: Prism_Wheel / Receiver_Crystal / A2_3D_Prism_Slider_03");
             problems++;
             return null;
         }
 
-        Vector3 pivotPos = wheel.position;
         GameObject rig = new GameObject("Mech_203_Prism");
         rig.transform.SetParent(parent, false);
-        rig.transform.position = pivotPos;
+        rig.transform.position = slider.position;
 
-        GameObject pivot = new GameObject("Prism_Pivot");
-        pivot.transform.SetParent(rig.transform, false);
-        pivot.transform.position = pivotPos;
+        MirrorSliderMechanism mm = rig.AddComponent<MirrorSliderMechanism>();
+        mm.slider = slider;
+        mm.rail = rail;
+        mm.receiver = crystal;
+        mm.wheelVisual = wheel;
+        mm.player = player3D;
+        mm.stepY = 0.5f;
+        mm.alignTolerance = 0.3f;
+        mm.holdTime = 0.25f;
+        mm.requirePastToSolve = true;        // 必须在 2D 里才算导通
+        mm.interactRadius = 6f;
+        mm.beamLength = 20f;
 
-        // 水平朝向水晶，再压低 30°：按两次 E（每次 -15°）正好回到 0°
-        Vector3 aim = crystal.position - pivotPos;
-        aim.y = 0f;
-        Quaternion baseRot = aim.sqrMagnitude > 0.01f
-            ? Quaternion.LookRotation(aim.normalized, Vector3.up) : Quaternion.identity;
-        pivot.transform.rotation = baseRot * Quaternion.Euler(-30f, 0f, 0f);
-
-        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        body.name = "Prism_Body";
-        body.transform.SetParent(pivot.transform, false);
-        body.transform.localPosition = Vector3.zero;
-        body.transform.localScale = new Vector3(0.7f, 0.7f, 0.7f);
-
-        PrismMechanism pm = rig.AddComponent<PrismMechanism>();
-        pm.pivot = pivot.transform;
-        pm.beamOrigin = pivot.transform;
-        pm.receiver = crystal;
-        pm.wheelVisual = wheel;
-        pm.player = player3D;
-        pm.operateIn = DimensionMode.Present3D;
-        pm.stepAngle = -15f;                 // 每次 E 抬高 15°
-        pm.alignTolerance = 6f;
-        pm.holdTime = 0.25f;
-        pm.requirePastToSolve = true;        // 必须在 2D 里对齐才算导通
-        pm.interactRadius = 5f;
-        pm.beamLength = 18f;
-
-        Report.AppendLine("  手轮 " + Pos(wheel) + " / 水晶 " + Pos(crystal));
-        Report.AppendLine("  枢轴初始俯角 -30°，每次 E +15°（两次归零）");
+        Report.AppendLine("  聚光镜(滑块) " + Pos(slider) + " / 水晶 " + Pos(crystal));
+        Report.AppendLine("  每次 E 下降 0.5 m，容差 ±0.3 m；导通必须切 2D");
 
         // 碎片二：初始隐藏，棱镜导通后出现
         if (frag != null)
@@ -1000,13 +985,35 @@ public static class V2Act1Setup
             aoe.target = frag.gameObject;
             aoe.setActive = true;
 
-            if (pm.onSolved == null) pm.onSolved = new UnityEvent();
-            UnityEventTools.AddPersistentListener(pm.onSolved, aoe.Activate);
+            if (mm.onSolved == null) mm.onSolved = new UnityEvent();
+            UnityEventTools.AddPersistentListener(mm.onSolved, aoe.Activate);
 
             Report.AppendLine("  碎片二 " + Pos(frag) + "（初始隐藏，导通后出现，拾取解锁【过去残影】）");
         }
 
-        return pm;
+        // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
+        Transform guard2DAnchor = Find2D("Shield_Sentinel_2D_Projection");
+        if (guard2DAnchor != null && world2D != null)
+        {
+            GameObject statue = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            statue.name = "Shield_Sentinel_Statue_2D";
+            statue.transform.SetParent(world2D, false);
+            statue.transform.position = new Vector3(guard2DAnchor.position.x, guard2DAnchor.position.y + 0.6f, 200f);
+            statue.transform.localScale = new Vector3(1.2f, 2.2f, 1.2f);
+
+            Collider b3 = statue.GetComponent<Collider>();
+            if (b3 != null) Object.DestroyImmediate(b3);
+            BoxCollider2D bc = statue.AddComponent<BoxCollider2D>();
+            bc.isTrigger = false;
+
+            int wall = LayerMask.NameToLayer("Wall");
+            if (wall < 0) wall = 8;
+            foreach (Transform t in statue.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = wall;
+
+            Report.AppendLine("  2D 雕像占位: " + statue.transform.position.ToString("F2") + "（Wall 层，绕行经过）");
+        }
+
+        return mm;
     }
 
     // ---------------- 工具 ----------------
@@ -1021,10 +1028,10 @@ public static class V2Act1Setup
     }
 
     /// <summary>刚建的棱镜组件不在 all 列表里，按名字找回来给 HUD 用。</summary>
-    private static PrismMechanism FindPrism()
+    private static MirrorSliderMechanism FindPrism()
     {
         GameObject go = GameObject.Find("Mech_203_Prism");
-        return go != null ? go.GetComponent<PrismMechanism>() : null;
+        return go != null ? go.GetComponent<MirrorSliderMechanism>() : null;
     }
 
     private static float RaycastFloor(Vector3 from)

@@ -141,7 +141,7 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             else
             {
                 // 兜底：速度接近 0 且持续 1 秒，也视为已落地（防止卡在别的几何上）
-                float speed = weight.velocity.magnitude;
+                float speed = weight.linearVelocity.magnitude;
                 stillTimer = speed < 0.05f ? stillTimer + Time.deltaTime : 0f;
                 if (stillTimer >= 1f)
                 {
@@ -200,7 +200,7 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
         HasLanded = true;
         landedTime = Time.time;
 
-        weight.velocity = Vector3.zero;
+        weight.linearVelocity = Vector3.zero;
         weight.angularVelocity = Vector3.zero;
         weight.isKinematic = true;
 
