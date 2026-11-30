@@ -12,6 +12,7 @@ public class Act1Hud : MonoBehaviour
     public MechanismGate gate;
     public MechanismPlate plate201;
     public MechanismGate gate201;
+    public ChainWeightMechanism chain;
 
     private Text label;
     private Transform p3, p2;
@@ -89,6 +90,17 @@ public class Act1Hud : MonoBehaviour
             + "   二段跳: " + (dj ? "✅ 已解锁" : "未解锁"));
 
         sb.AppendLine("--- 2.01 砍链配重 ---");
+        if (chain != null)
+        {
+            sb.AppendLine("  砍断: " + (chain.IsCut ? "✅" : "未砍") + "   落地: " + (chain.HasLanded ? "✅" : "未落")
+                + "   解题: " + (chain.IsSolved ? "✅" : "未"));
+            if (chain.weight != null)
+            {
+                Collider wc = chain.weight.GetComponentInChildren<Collider>();
+                float bottom = wc != null ? wc.bounds.min.y : chain.weight.position.y;
+                sb.AppendLine("  配重底边 y=" + bottom.ToString("F2") + "（压板触发区 y≈6.0~7.1）");
+            }
+        }
         sb.AppendLine("  压板: " + (plate201 == null ? "—" : (plate201.IsPressed ? "✅ 已压下" : "未压下")));
         sb.AppendLine("  中门: " + (gate201 == null ? "—" : (gate201.IsOpen ? "✅ 已开" : "关闭")));
 

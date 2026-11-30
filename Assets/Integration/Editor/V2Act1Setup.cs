@@ -72,7 +72,7 @@ public static class V2Act1Setup
         FlattenPastMidCross();
         BuildTierSteps();
         FixPastToRealityMappings();
-        MechanismGate gate201 = BuildChain(out MechanismPlate plate201);   // 2.01 砍链配重
+        MechanismGate gate201 = BuildChain(out MechanismPlate plate201, out ChainWeightMechanism chain201);   // 2.01 砍链配重
         BuildShieldGuard();                                                // 2.02 正面盾巡卫
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
         BuildFragment(rigRoot.transform);   // 1.06 碎片一：拾取后解锁二段跳
@@ -87,12 +87,32 @@ public static class V2Act1Setup
         hud.gate = gate;
         hud.plate201 = plate201;
         hud.gate201 = gate201;
+        hud.chain = chain201;
 
         Act1Teleport tp = hudGo.AddComponent<Act1Teleport>();
         tp.player3D = player3D;
         tp.player2D = player2D;
-        tp.spotTree = treeSpot;
-        tp.spotLever = leverSpot;
+
+        // 按机关分站的传送点（数字键 1~9）
+        List<string> spotNames = new List<string>();
+        List<Vector3> spotPos = new List<Vector3>();
+        AddSpot(spotNames, spotPos, "1.03 树苗", "Sprout_And_Stump");
+        AddSpot(spotNames, spotPos, "1.04 静滞巡卫", "Sentinel_A");
+        AddSpot(spotNames, spotPos, "1.05 拉杆/齿轮", "Central_Lever");
+        AddSpot(spotNames, spotPos, "1.06 碎片一", "Fragment_01");
+        AddSpot(spotNames, spotPos, "2.01 砍链配重", "Workshop_Cuttable_Chain_3D");
+        AddSpot(spotNames, spotPos, "2.02 盾巡卫", "Shield_Sentinel_Staging");
+        AddSpot(spotNames, spotPos, "2.03 棱镜手轮", "Prism_Wheel");
+        AddSpot(spotNames, spotPos, "2.03 碎片二", "Fragment_02");
+        AddSpot(spotNames, spotPos, "2.05 残影出口", "B_Reality_Exit_Plate");
+
+        tp.spotNames = spotNames.ToArray();
+        tp.spots = spotPos.ToArray();
+        Report.AppendLine("传送点: " + spotPos.Count + " 个（数字键 1~" + spotPos.Count + "）");
+        for (int i = 0; i < spotNames.Count; i++)
+        {
+            Report.AppendLine("  " + (i + 1) + " " + spotNames[i] + "  " + spotPos[i].ToString("F1"));
+        }
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -458,9 +478,10 @@ public static class V2Act1Setup
     // ---------------- 2.01 砍链配重 ----------------
     // 链条必须实现 GetHit（你们的 PlayerAttack 打 TakeDamage），且碰撞体挂在同一 GameObject 上，
     // 否则左键打过去什么都拿不到 —— 这就是"砍不断"的原因。
-    private static MechanismGate BuildChain(out MechanismPlate plateOut)
+    private static MechanismGate BuildChain(out MechanismPlate plateOut, out ChainWeightMechanism chainOut)
     {
         plateOut = null;
+        chainOut = null;
         Report.AppendLine("--- 2.01 砍链配重 ---");
 
         Transform chain = Find3D("Workshop_Cuttable_Chain_3D");
@@ -591,6 +612,7 @@ public static class V2Act1Setup
         }
 
         plateOut = mp;
+        chainOut = cm;
         return gate201;
     }
 
@@ -822,6 +844,14 @@ public static class V2Act1Setup
     }
 
     // ---------------- 工具 ----------------
+
+    private static void AddSpot(List<string> names, List<Vector3> positions, string label, string anchor)
+    {
+        Transform t = Find3D(anchor) ?? Find2D(anchor);
+        if (t == null) return;
+        names.Add(label);
+        positions.Add(t.position);
+    }
 
     private static float RaycastFloor(Vector3 from)
     {

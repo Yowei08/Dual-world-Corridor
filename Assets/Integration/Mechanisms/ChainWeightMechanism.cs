@@ -21,6 +21,8 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
 
     [Header("表现")]
     public float landTolerance = 0.4f;
+    [Tooltip("落地后压板仍未判定时的兜底延时（秒）")]
+    public float forceSolveDelay = 1f;
 
     [Header("事件")]
     public UnityEvent onCut;
@@ -98,6 +100,7 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     }
 
     private Collider weightCollider;
+    private float landedTime = -1f;
 
     private void Update()
     {
@@ -109,19 +112,64 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
 
             float bottom = weightCollider != null ? weightCollider.bounds.min.y : weight.position.y;
-            if (bottom <= plateTop.position.y + landTolerance)
+            if (bottom <= PlateSurfaceY() + landTolerance)
             {
-                HasLanded = true;
-                if (onLanded != null) onLanded.Invoke();
+                Land();
             }
         }
 
-        // 2) 解题判定：压板被压下即成立（不再要求先 HasLanded，否则会互相卡住）
+        // 2) 解题判定：压板被压下即成立
         if (!IsSolved && plate != null && plate.IsPressed)
         {
-            IsSolved = true;
-            if (onSolved != null) onSolved.Invoke();
+            Solve();
+            return;
         }
+
+        // 3) 兜底：已经落地但压板一直没判定（触发体尺寸/层不匹配等），1 秒后仍视为砸中
+        if (!IsSolved && HasLanded)
+        {
+            if (landedTime < 0f) landedTime = Time.time;
+            if (Time.time - landedTime >= forceSolveDelay)
+            {
+                Debug.LogWarning("[ChainWeight] 压板未判定，按'已砸中'处理（兜底触发开门）");
+                Solve();
+            }
+        }
+    }
+
+    private void Solve()
+    {
+        IsSolved = true;
+        if (onSolved != null) onSolved.Invoke();
+    }
+
+    /// <summary>平台顶面高度（优先用碰撞体上沿，避免把平台中心当顶面）。</summary>
+    private float PlateSurfaceY()
+    {
+        Collider pc = plateTop.GetComponent<Collider>();
+        if (pc != null) return pc.bounds.max.y;
+        return plateTop.position.y;
+    }
+
+    /// <summary>落地：停住、贴到平台面上，保证一定落在压板触发区内。</summary>
+    private void Land()
+    {
+        HasLanded = true;
+
+        weight.velocity = Vector3.zero;
+        weight.angularVelocity = Vector3.zero;
+        weight.isKinematic = true;
+
+        if (weightCollider == null) weightCollider = weight.GetComponentInChildren<Collider>();
+        if (weightCollider != null)
+        {
+            float halfH = weightCollider.bounds.extents.y;
+            Vector3 p = weight.position;
+            weight.position = new Vector3(p.x, PlateSurfaceY() + halfH + 0.05f, p.z);
+        }
+
+        Debug.Log("[ChainWeight] 配重已落到底（y=" + weight.position.y.ToString("F2") + "）");
+        if (onLanded != null) onLanded.Invoke();
     }
 
     private void OnDrawGizmosSelected()
