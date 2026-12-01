@@ -1193,19 +1193,19 @@ public static class V2Act1Setup
         lm.hitCooldown = 1.2f;
         lm.invulnerableTime = 1f;
 
-        // 扫到人 = 回退到本关起点（柱影回廊入口）
+        // 扫到人 = 回退到本关起点。起点必须在整个扇形范围之外（门槛 X=538 在扇面夹角外）
         lm.respawnToCheckpointOnHit = true;
-        Transform entry = Find3D("Sanctum_Entry");
-        if (entry != null)
+        Transform threshold = Find3D("Sanctum_Threshold_Lintel");
+        if (threshold != null)
         {
-            float entryFloor = RaycastFloor(entry.position);
+            float entryFloor = RaycastFloor(threshold.position);
             GameObject cp = new GameObject("Act3_Checkpoint");
             cp.transform.SetParent(parent, false);
-            cp.transform.position = new Vector3(entry.position.x, entryFloor + 1.2f, entry.position.z);
+            cp.transform.position = new Vector3(threshold.position.x, entryFloor + 1.2f, 0f);
             lm.respawnPoint = cp.transform;
-            Report.AppendLine("  回退点: " + cp.transform.position.ToString("F1") + "（Sanctum_Entry 地面 +1.2m）");
+            Report.AppendLine("  回退点: " + cp.transform.position.ToString("F1") + "（Sanctum_Threshold 门槛处，扇形外）");
         }
-        else Report.AppendLine("  ⚠ 缺 Sanctum_Entry，回退点没建");
+        else Report.AppendLine("  ⚠ 缺 Sanctum_Threshold_Lintel，回退点没建");
 
         int added = 0;
         foreach (Transform c in covers)
@@ -1230,6 +1230,44 @@ public static class V2Act1Setup
         }
 
         Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根（各带 3×6×3 遮光盒）");
+
+        // 2D 投影封锁：扇形落地区间在 2D 世界里用高墙封住（切 2D 也过不去，逼玩家 3D 走柱后）
+        Vector3 apex = eyeAnchor.position;
+        Vector3 baseDir = (focus - apex);
+        baseDir.y = 0f;
+        if (baseDir.sqrMagnitude > 0.001f)
+        {
+            baseDir.Normalize();
+
+            float minX = apex.x, maxX = apex.x;
+            for (int i = 0; i <= 20; i++)
+            {
+                float a = Mathf.Lerp(-20f, 20f, (float)i / 20f);
+                Vector3 d = Quaternion.AngleAxis(a, Vector3.up) * baseDir;
+                Vector3 p = apex + d * 24f;
+                minX = Mathf.Min(minX, p.x);
+                maxX = Mathf.Max(maxX, p.x);
+            }
+
+            float midX = (minX + maxX) * 0.5f;
+            float width = maxX - minX;
+
+            Transform entry2D = Find2D("Sanctum_Entry");
+            float floor2D = entry2D != null ? entry2D.position.y : 14.4f;
+
+            GameObject wall2D = new GameObject("Laser_Fan_Block_2D");
+            wall2D.transform.SetParent(world2D, false);
+            wall2D.transform.position = new Vector3(midX, floor2D + 3f, 200f);
+            BoxCollider2D wbc = wall2D.AddComponent<BoxCollider2D>();
+            wbc.size = new Vector2(width, 6f);
+
+            int wallLayer = LayerMask.NameToLayer("Wall");
+            if (wallLayer < 0) wallLayer = 8;
+            wall2D.layer = wallLayer;
+
+            Report.AppendLine("  2D 投影封锁: X [" + minX.ToString("F1") + ", " + maxX.ToString("F1")
+                + "] 高 6 m（Wall 层，切 2D 无法穿过）");
+        }
         Report.AppendLine("  掩体: " + string.Join(", ", covers.ConvertAll(t => Pos(t)).ToArray()));
 
         // 传送点由调用方统一填，这里先记下推荐站位（第一根柱子）

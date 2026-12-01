@@ -199,39 +199,72 @@ public class LaserCoverMechanism : MonoBehaviour
 
     private void Sweep()
     {
-        if (eye == null) return;
+        if (eye == null || player == null) return;
 
         Vector3 origin = eye.position;
-        Vector3 direction = eye.forward;
-        Vector3 end = origin + direction * beamLength;
-        bool hitPlayer = false;
+        Vector3 baseDir = eye.parent != null ? eye.parent.forward : eye.forward;
+        baseDir.y = 0f;
+        if (baseDir.sqrMagnitude < 0.001f) baseDir = Vector3.forward;
+        baseDir.Normalize();
 
-        RaycastHit hit;
-        if (Physics.Raycast(origin, direction, out hit, beamLength, blockMask, QueryTriggerInteraction.Ignore))
+        // ── 判定：整个扇面都是危险区（策划口径）──
+        // 玩家在扇形夹角内 + 射程内，且眼到玩家连线没被掩体/墙挡住 → 被扫中
+        Vector3 toPlayer = player.position - origin;
+        float dist = toPlayer.magnitude;
+
+        bool inFan = false;
+        if (dist > 0.2f && dist <= beamLength)
         {
-            end = hit.point;
+            float angle = Vector3.SignedAngle(baseDir, toPlayer, Vector3.up);
+            inFan = Mathf.Abs(angle) <= sweepDegrees;
+        }
 
-            if (IsPlayer(hit.collider.transform))
+        bool hitPlayer = false;
+        if (inFan)
+        {
+            Vector3 dirTo = toPlayer.normalized;
+            RaycastHit blockHit;
+            if (Physics.Raycast(origin, dirTo, out blockHit, dist, blockMask, QueryTriggerInteraction.Ignore))
+            {
+                // 先打到别的东西（柱子遮光盒/墙）= 玩家在阴影里，安全
+                hitPlayer = IsPlayer(blockHit.collider.transform);
+            }
+            else
             {
                 hitPlayer = true;
             }
         }
 
-        if (beam != null)
+        // ── 表现：亮线在扇面内来回扫（装饰，判定不依赖它）──
+        if (eye != null)
         {
-            beam.SetPosition(0, origin);
-            beam.SetPosition(1, end);
-            Color c = hitPlayer ? hitColor : safeColor;
-            beam.startColor = c;
-            beam.endColor = c;
+            float phase = period > 0.01f ? (Time.time / period) * Mathf.PI * 2f : 0f;
+            float yaw = Mathf.Sin(phase) * sweepDegrees;
+            eye.localRotation = Quaternion.Euler(0f, yaw, 0f);
+
+            Vector3 lineEnd = origin + eye.forward * beamLength;
+            RaycastHit lineHit;
+            if (Physics.Raycast(origin, eye.forward, out lineHit, beamLength, blockMask, QueryTriggerInteraction.Ignore))
+            {
+                lineEnd = lineHit.point;
+            }
+
+            if (beam != null)
+            {
+                beam.SetPosition(0, origin);
+                beam.SetPosition(1, lineEnd);
+                Color c = hitPlayer ? hitColor : safeColor;
+                beam.startColor = c;
+                beam.endColor = c;
+            }
         }
 
         SetInBeam(hitPlayer);
 
         if (hitPlayer && Time.time >= nextHitTime)
         {
-            ApplyHit(direction);
-            Debug.Log("[LaserCover] 玩家被扫描激光击中");
+            ApplyHit(baseDir);
+            Debug.Log("[LaserCover] 玩家在扇形危险区内被扫中");
         }
     }
 
