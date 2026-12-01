@@ -1228,7 +1228,7 @@ public static class V2Act1Setup
             if (hasVisual)
             {
                 col.center = c.InverseTransformPoint(vb.center);
-                col.size = vb.size;
+                Vector3 ls0 = c.lossyScale; col.size = new Vector3(vb.size.x / Mathf.Max(0.01f, ls0.x), vb.size.y / Mathf.Max(0.01f, ls0.y), vb.size.z / Mathf.Max(0.01f, ls0.z));
             }
 
             // 2) 维度开关（2D 里这根柱子交给白模的投影柱表现）
@@ -1241,10 +1241,16 @@ public static class V2Act1Setup
             }
 
             // 3) 柱子碰撞箱钳制到 1.8 m（不再需要 3D 遮挡体，判定走柱影矩形）
-            col.size = new Vector3(Mathf.Min(col.size.x, 1.8f), col.size.y, Mathf.Min(col.size.z, 1.8f));
+            Vector3 ls2 = c.lossyScale;
+            col.size = new Vector3(Mathf.Min(col.size.x * ls2.x, 1.8f) / Mathf.Max(0.01f, ls2.x),
+                                   col.size.y,
+                                   Mathf.Min(col.size.z * ls2.z, 1.8f) / Mathf.Max(0.01f, ls2.z));
             Physics.SyncTransforms();
             // 4) 登记柱子的 XZ 占地（判定"玩家是否在柱影里"用）
-            shadowRects.Add(new Rect(c.position.x - col.size.x * 0.5f, c.position.z - col.size.z * 0.5f, col.size.x, col.size.z));
+            Vector3 ws = c.lossyScale;
+            float wx = col.size.x * ws.x;
+            float wz = col.size.z * ws.z;
+            shadowRects.Add(new Rect(c.position.x - wx * 0.5f, c.position.z - wz * 0.5f, wx, wz));
         }
 
         laser.SetShadowRects(shadowRects.ToArray());
