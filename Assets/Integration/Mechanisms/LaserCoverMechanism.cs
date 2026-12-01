@@ -62,6 +62,31 @@ public class LaserCoverMechanism : MonoBehaviour
             beam.useWorldSpace = true;
             beam.positionCount = 2;
         }
+        else EnsureBeam();
+    }
+
+    /// <summary>没有现成 LineRenderer 时自建一条红色扫描光束（不依赖材质资源）。</summary>
+    private void EnsureBeam()
+    {
+        GameObject go = new GameObject("Laser_Beam");
+        go.transform.SetParent(transform, false);
+        beam = go.AddComponent<LineRenderer>();
+        beam.useWorldSpace = true;
+        beam.positionCount = 2;
+        beam.widthMultiplier = 0.15f;
+        beam.numCapVertices = 2;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null) shader = Shader.Find("Unlit/Color");
+        if (shader != null)
+        {
+            Material m = new Material(shader);
+            m.color = safeColor;
+            beam.material = m;
+        }
+        beam.startColor = safeColor;
+        beam.endColor = safeColor;
+        beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        beam.receiveShadows = false;
     }
 
     private void Update()
@@ -120,6 +145,7 @@ public class LaserCoverMechanism : MonoBehaviour
         if (hitPlayer && Time.time >= nextHitTime)
         {
             ApplyHit(direction);
+            Debug.Log("[LaserCover] 玩家被扫描激光击中，击退 " + knockback + " m");
         }
     }
 
