@@ -48,6 +48,12 @@ public class PastEchoMechanism : MonoBehaviour
     /// <summary>残影是否正替本体踩着 A 板（跨维度维持）。</summary>
     public bool IsHoldingPlateA { get { return echoHoldingA; } }
 
+    /// <summary>本帧"开门条件 A"是否成立（残影或本体在 A 板上）。</summary>
+    public bool AHeld { get; private set; }
+
+    /// <summary>本帧"开门条件 B"是否成立（本体在 B 板上）。</summary>
+    public bool BHeld { get; private set; }
+
     private void Awake()
     {
         if (onEchoSpawned == null) onEchoSpawned = new UnityEvent();
@@ -84,6 +90,9 @@ public class PastEchoMechanism : MonoBehaviour
                      || (plate2D != null && plate2D.IsPressed)
                      || (echo != null && PlayerOnPlate(plate2D));   // A 只通过残影在 3D 维持
         bool bHeld = PlayerOnPlate(plate3D) || (plate3D != null && plate3D.IsPressed);
+
+        AHeld = aHeld;
+        BHeld = bHeld;
 
         if (gate != null && aHeld && bHeld && !gate.IsOpen)
         {

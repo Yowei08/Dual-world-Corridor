@@ -1093,10 +1093,23 @@ public static class V2Act1Setup
         pa.requiredWeight = 1f;
         pa.plateVisual = aAnchor;
 
-        // B 板（3D 世界）
-        Collider bc3 = bAnchor.GetComponent<Collider>();
-        if (bc3 == null) bc3 = bAnchor.gameObject.AddComponent<BoxCollider>();
-        bc3.isTrigger = true;
+        // A 板可见物件（占位符本身没有渲染器，2D 里看不见）
+        GameObject aVis = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        aVis.name = "Plate_A_Visual_2D";
+        aVis.transform.SetParent(aAnchor, false);
+        aVis.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+        aVis.transform.localScale = new Vector3(3.2f, 0.22f, 3.2f);
+        Renderer ar = aVis.GetComponent<Renderer>();
+        if (ar != null) ar.material.color = new Color(0.98f, 0.82f, 0.35f);
+        Collider aVisCol = aVis.GetComponent<Collider>();
+        if (aVisCol != null) Object.DestroyImmediate(aVisCol);
+
+        // B 板（3D 世界）：显式 4×2×4 判定盒，确保包得住站在上面的玩家
+        BoxCollider bc = bAnchor.gameObject.GetComponent<BoxCollider>();
+        if (bc == null) bc = bAnchor.gameObject.AddComponent<BoxCollider>();
+        bc.isTrigger = true;
+        bc.center = new Vector3(0f, 1f, 0f);
+        bc.size = new Vector3(4f, 2f, 4f);
 
         MechanismPlate pb = bAnchor.GetComponent<MechanismPlate>();
         if (pb == null) pb = bAnchor.gameObject.AddComponent<MechanismPlate>();
@@ -1104,7 +1117,7 @@ public static class V2Act1Setup
         pb.requiredWeight = 1f;
         pb.plateVisual = bAnchor;
 
-        Report.AppendLine("  A 板(2D) " + Pos(aAnchor) + " / B 板(3D) " + Pos(bAnchor));
+        Report.AppendLine("  A 板(2D) " + Pos(aAnchor) + "（已补可见物件）/ B 板(3D) " + Pos(bAnchor) + "（判定盒 4×2×4）");
 
         // 残影组件
         GameObject rig = new GameObject("Mech_205_PastEcho");

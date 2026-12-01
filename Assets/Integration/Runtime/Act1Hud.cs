@@ -158,8 +158,9 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("--- 2.05 残影双开 ---");
         if (echo != null)
         {
+            sb.AppendLine("  A板(2D): " + (echo.AHeld ? "✅ 被踩住" : "✗ 未踩") + "   B板(3D): " + (echo.BHeld ? "✅ 被踩住" : "✗ 未踩"));
             sb.AppendLine("  残影: " + (echo.HasEcho ? ("在场，剩 " + echo.RemainingLife.ToString("F0") + "s，替踩A=" + (echo.IsHoldingPlateA ? "✅" : "✗")) : "无（2D 站上 A 板按右键）")
-                + "   开门: " + (echo.gate != null && echo.gate.IsOpen ? "✅ 已开" : (echo.gate != null && echo.gate.IsOpen == false ? "关闭" : "—")));
+                + "   出口门: " + (echo.gate != null && echo.gate.IsOpen ? "✅ 已开" : "关闭"));
         }
         else sb.AppendLine("  —");
 
