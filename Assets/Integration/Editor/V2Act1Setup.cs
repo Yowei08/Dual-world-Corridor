@@ -1181,17 +1181,17 @@ public static class V2Act1Setup
         GameObject sweepEye = new GameObject("Laser_Eye_Sweep");
         sweepEye.transform.SetParent(rig.transform, false);
 
-        LaserCoverMechanism lm = rig.AddComponent<LaserCoverMechanism>();
-        lm.eye = sweepEye.transform;
-        lm.player = player3D;
-        lm.player2D = player2D;
-        lm.beamIn = DimensionMode.Present3D;
-        lm.beamLength = 30f;
-        lm.sweepDegrees = 20f;
-        lm.period = 5f;
-        lm.knockback = 3f;
-        lm.hitCooldown = 1.2f;
-        lm.invulnerableTime = 1f;
+        LaserCoverMechanism laser = rig.AddComponent<LaserCoverMechanism>();
+        laser.eye = sweepEye.transform;
+        laser.player = player3D;
+        laser.player2D = player2D;
+        laser.beamIn = DimensionMode.Present3D;
+        laser.beamLength = 30f;
+        laser.sweepDegrees = 20f;
+        laser.period = 5f;
+        laser.knockback = 3f;
+        laser.hitCooldown = 1.2f;
+        laser.invulnerableTime = 1f;
 
         // 扫到人 = 回退到本关起点。起点必须在整个扇形范围之外（门槛 X=538 在扇面夹角外）
         lm.respawnToCheckpointOnHit = true;
@@ -1208,8 +1208,30 @@ public static class V2Act1Setup
         else Report.AppendLine("  ⚠ 缺 Sanctum_Threshold_Lintel，回退点没建");
 
         int added = 0;
+        List<Rect> shadowRects = new List<Rect>();
+
         foreach (Transform c in covers)
         {
+            // 1) 碰撞箱对齐视觉（之前碰撞箱比柱子大很多，挡路又挡不准）
+            Physics.SyncTransforms();
+            Bounds vb = new Bounds(c.position, Vector3.zero);
+            bool hasVisual = false;
+            foreach (Renderer rr in c.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!hasVisual) { vb = rr.bounds; hasVisual = true; }
+                else vb.Encapsulate(rr.bounds);
+            }
+
+            BoxCollider col = c.GetComponent<BoxCollider>();
+            if (col == null) col = c.gameObject.AddComponent<BoxCollider>();
+            col.isTrigger = false;
+            if (hasVisual)
+            {
+                col.center = c.InverseTransformPoint(vb.center);
+                col.size = vb.size;
+            }
+
+            // 2) 维度开关（2D 里这根柱子交给白模的投影柱表现）
             if (c.GetComponent<DimensionCover>() == null)
             {
                 DimensionCover dc = c.gameObject.AddComponent<DimensionCover>();
@@ -1218,24 +1240,33 @@ public static class V2Act1Setup
                 added++;
             }
 
-            // 遮光盒：跟随柱子自身碰撞体的占地（之前 3×3 太大挡路），高度 8 m 盖住光束
+            // 3) 遮光盒：占地与柱子视觉一致，高度 8 m 盖住光束
+            Physics.SyncTransforms();
+            float bx = Mathf.Clamp(col.size.x, 0.6f, 2.5f);
+            float bz = Mathf.Clamp(col.size.z, 0.6f, 2.5f);
+            float by = Mathf.Clamp(col.size.y, 6f, 12f);
+
             if (c.Find("Laser_Blocker") == null)
             {
-                Collider covCol = c.GetComponent<Collider>();
-                Vector3 footprint = covCol != null ? covCol.bounds.size : new Vector3(1.5f, 1f, 1.5f);
-                float bx = Mathf.Clamp(footprint.x, 0.8f, 2.5f);
-                float bz = Mathf.Clamp(footprint.z, 0.8f, 2.5f);
-
                 GameObject blk = new GameObject("Laser_Blocker");
                 blk.transform.SetParent(c, false);
                 BoxCollider bbc = blk.AddComponent<BoxCollider>();
                 bbc.center = new Vector3(0f, 0f, 0f);
-                bbc.size = new Vector3(bx, 8f, bz);
-                Report.AppendLine("  遮光盒 " + Pos(c) + " 占地 " + bx.ToString("F2") + "×" + bz.ToString("F2") + "（柱子自身尺寸）");
+                bbc.size = new Vector3(bx, by, bz);
             }
+
+            // 4) 登记柱子的 XZ 占地（判定"玩家是否在柱影里"用）
+            shadowRects.Add(new Rect(c.position.x - bx * 0.5f, c.position.z - bz * 0.5f, bx, bz));
         }
 
-        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根");
+        laser.SetShadowRects(shadowRects.ToArray());
+
+        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根（碰撞箱已对齐视觉）");
+        foreach (Rect r in shadowRects)
+        {
+            Report.AppendLine("  柱影占地: 中心(" + (r.center.x).ToString("F1") + ", " + (r.center.y).ToString("F1")
+                + ") 尺寸 " + r.width.ToString("F2") + "×" + r.height.ToString("F2"));
+        }
 
         // 2D 投影封锁：扇形落地区间在 2D 世界里用高墙封住（切 2D 也过不去，逼玩家 3D 走柱后）
         Vector3 apex = eyeAnchor.position;

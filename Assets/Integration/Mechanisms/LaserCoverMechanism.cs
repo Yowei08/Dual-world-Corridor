@@ -6,6 +6,7 @@
 //   - 先打到玩家 -> 命中，交给 onPlayerHit（扣血/重置）
 // 所以「躲在柱子后面」不是 if 判断出来的，是物理学出来的。
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -60,6 +61,36 @@ public class LaserCoverMechanism : MonoBehaviour
     private bool wasInBeam;
     private GameObject fan;
     private bool fanBuilt;
+    private Rect[] shadowRects;
+
+    /// <summary>登记掩体柱的 XZ 占地（玩家视线被柱子挡住 = 在阴影里 = 安全）。</summary>
+    public void SetShadowRects(Rect[] rects) { shadowRects = rects; }
+
+    /// <summary>线段是否与矩形相交（顶视图：眼→玩家的视线是否穿过柱子）。</summary>
+    private static bool SegmentHitsRect(Vector2 a, Vector2 b, Rect r)
+    {
+        if (r.Contains(a) || r.Contains(b)) return true;
+
+        Vector2 c1 = new Vector2(r.xMin, r.yMin);
+        Vector2 c2 = new Vector2(r.xMax, r.yMin);
+        Vector2 c3 = new Vector2(r.xMax, r.yMax);
+        Vector2 c4 = new Vector2(r.xMin, r.yMax);
+        return SegSeg(a, b, c1, c2) || SegSeg(a, b, c2, c3)
+            || SegSeg(a, b, c3, c4) || SegSeg(a, b, c4, c1);
+    }
+
+    private static bool SegSeg(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4)
+    {
+        Vector2 d1 = p2 - p1;
+        Vector2 d2 = p4 - p3;
+        float denom = d1.x * d2.y - d1.y * d2.x;
+        if (Mathf.Abs(denom) < 1e-6f) return false;
+
+        Vector2 diff = p3 - p1;
+        float t = (diff.x * d2.y - diff.y * d2.x) / denom;
+        float u = (diff.x * d1.y - diff.y * d1.x) / denom;
+        return t >= 0f && t <= 1f && u >= 0f && u <= 1f;
+    }
 
     private void Start()
     {
@@ -138,6 +169,89 @@ public class LaserCoverMechanism : MonoBehaviour
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         mf.sharedMesh = mesh;
+
+        // ── 柱影：在地面上画出"光照不到"的区域（暗色，压在红色扇面上）──
+        if (shadowRects != null && shadowRects.Length > 0)
+        {
+            Vector2 e2 = new Vector2(apex.x, apex.z);
+            List<Vector3> sVerts = new List<Vector3>();
+            List<int> sTris = new List<int>();
+
+            foreach (Rect r in shadowRects)
+            {
+                // 柱子四个角，取相对眼张角最小/最大的两个 = 剪影边
+                Vector2[] corners =
+                {
+                    new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin),
+                    new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax),
+                };
+
+                float minA = float.MaxValue, maxA = float.MinValue;
+                Vector2 s1 = corners[0], s2 = corners[3];
+                foreach (Vector2 c in corners)
+                {
+                    float a = Mathf.Atan2(c.y - e2.y, c.x - e2.x);
+                    if (a < minA) { minA = a; s1 = c; }
+                    if (a > maxA) { maxA = a; s2 = c; }
+                }
+
+                float L = beamLength * 1.5f;
+                Vector2 d1 = ((Vector2)(s1 - e2)).normalized;
+                Vector2 d2 = ((Vector2)(s2 - e2)).normalized;
+                Vector2 f1 = s1 + d1 * L;
+                Vector2 f2 = s2 + d2 * L;
+
+                Vector3[] quad =
+                {
+                    new Vector3(s1.x, 0f, s1.y),
+                    new Vector3(s2.x, 0f, s2.y),
+                    new Vector3(f2.x, 0f, f2.y),
+                    new Vector3(f1.x, 0f, f1.y),
+                };
+
+                // 每个顶点贴地面
+                int baseIdx = sVerts.Count;
+                foreach (Vector3 qv in quad)
+                {
+                    RaycastHit h;
+                    Vector3 from = new Vector3(qv.x, apex.y + 10f, qv.z);
+                    Vector3 q = qv;
+                    if (Physics.Raycast(from, Vector3.down, out h, 120f, groundMask, QueryTriggerInteraction.Ignore))
+                    {
+                        q.y = h.point.y + 0.06f;   // 比红扇面略高，压在上面
+                    }
+                    sVerts.Add(q);
+                }
+
+                sTris.Add(baseIdx); sTris.Add(baseIdx + 1); sTris.Add(baseIdx + 2);
+                sTris.Add(baseIdx); sTris.Add(baseIdx + 2); sTris.Add(baseIdx + 3);
+            }
+
+            if (sVerts.Count > 0)
+            {
+                GameObject shadowGo = new GameObject("Laser_Shadows");
+                shadowGo.transform.SetParent(null, false);
+                MeshFilter smf = shadowGo.AddComponent<MeshFilter>();
+                MeshRenderer smr = shadowGo.AddComponent<MeshRenderer>();
+                smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                smr.receiveShadows = false;
+
+                Shader sshader = Shader.Find("Sprites/Default");
+                if (sshader != null)
+                {
+                    Material sm = new Material(sshader);
+                    sm.color = new Color(0.05f, 0f, 0f, 0.75f);   // 暗色压在红扇面上 = 影子
+                    smr.material = sm;
+                }
+
+                Mesh smesh = new Mesh();
+                smesh.vertices = sVerts.ToArray();
+                smesh.triangles = sTris.ToArray();
+                smesh.RecalculateNormals();
+                smesh.RecalculateBounds();
+                smf.sharedMesh = smesh;
+            }
+        }
     }
 
     private void Awake()
@@ -226,17 +340,20 @@ public class LaserCoverMechanism : MonoBehaviour
         bool hitPlayer = false;
         if (inFan)
         {
-            Vector3 dirTo = toPlayer.normalized;
-            RaycastHit blockHit;
-            if (Physics.Raycast(origin, dirTo, out blockHit, dist, blockMask, QueryTriggerInteraction.Ignore))
+            // 地面投影口径：眼→玩家的顶视图线被柱子挡住 = 玩家站在柱影里 = 安全
+            Vector2 e2 = new Vector2(origin.x, origin.z);
+            Vector2 p2 = new Vector2(player.position.x, player.position.z);
+
+            bool shadowed = false;
+            if (shadowRects != null)
             {
-                // 先打到别的东西（柱子遮光盒/墙）= 玩家在阴影里，安全
-                hitPlayer = IsPlayer(blockHit.collider.transform);
+                foreach (Rect r in shadowRects)
+                {
+                    if (SegmentHitsRect(e2, p2, r)) { shadowed = true; break; }
+                }
             }
-            else
-            {
-                hitPlayer = true;
-            }
+
+            hitPlayer = !shadowed;
         }
 
         // ── 表现：亮线在扇面内来回扫（装饰，判定不依赖它）──
