@@ -700,7 +700,8 @@ public static class V2Act1Setup
     /// 全部放 Wall 层 —— 玩家的撞墙检测只认 Wall；放 Ground 会被当成可以站的平台。
     /// MechanismGate 会关闭 doorPanel 子物体上的所有碰撞体，所以空气墙跟着门一起开。
     /// </summary>
-    private static GameObject BuildGate(Transform parent, string name, Transform lintel, float floorY)
+    private static GameObject BuildGate(Transform parent, string name, Transform lintel, float floorY,
+        Vector3? panelScale = null)
     {
         const float height = 6f;
         const float width = 8f;
@@ -709,12 +710,36 @@ public static class V2Act1Setup
         root.transform.SetParent(parent, false);
         root.transform.position = new Vector3(lintel.position.x, floorY, lintel.position.z);
 
-        // 可见门板
-        GameObject panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        panel.name = "Panel";
-        panel.transform.SetParent(root.transform, false);
-        panel.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
-        panel.transform.localScale = new Vector3(0.4f, height, width);
+        // 可见门板：优先复用白模现成的门模型（和 1.05/2.01 的门同一套美术），没有才退回方块
+        Transform doorModel = Find3D("A2_3D_Echo_Double_Lock_Door_Lift_05");
+        GameObject panel;
+
+        if (doorModel != null)
+        {
+            panel = Object.Instantiate(doorModel.gameObject, root.transform);
+            panel.name = "Panel";
+            panel.transform.position = root.transform.position + new Vector3(0f, height * 0.5f, 0f);
+            panel.transform.rotation = Quaternion.identity;
+            panel.transform.localScale = panelScale ?? Vector3.one;
+
+            // 门模型自带的美术组织（父级可能带缩放），用世界包围盒校正到门洞尺寸
+            PanelFit(panel, height, width, root.transform.position + Vector3.up * (height * 0.5f));
+
+            // 保证有碰撞体（没有就补一个贴合网格的 Box）
+            if (panel.GetComponentsInChildren<Collider>(true).Length == 0)
+            {
+                BoxCollider bc = panel.AddComponent<BoxCollider>();
+                bc.size = Vector3.one;
+            }
+        }
+        else
+        {
+            panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panel.name = "Panel";
+            panel.transform.SetParent(root.transform, false);
+            panel.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
+            panel.transform.localScale = panelScale ?? new Vector3(0.4f, height, width);
+        }
 
         // 空气墙：堵住整条走廊，防止绕开门框
         GameObject air = new GameObject("AirWall");
@@ -731,6 +756,29 @@ public static class V2Act1Setup
         mg.doorPanel = root.transform;
         mg.openOffset = new Vector3(0f, height + 1f, 0f);
         return root;
+    }
+
+    /// <summary>把复制来的门模型缩放/对齐到目标门洞（高 h、宽 w），保持它以自身中心为基准。</summary>
+    private static void PanelFit(GameObject panel, float h, float w, Vector3 targetCenter)
+    {
+        Renderer[] rs = panel.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length == 0) return;
+
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+
+        float sy = b.size.y > 0.01f ? h / b.size.y : 1f;
+        float sz = b.size.z > 0.01f ? w / b.size.z : 1f;
+        float s = Mathf.Min(sy, sz);
+
+        panel.transform.localScale = panel.transform.localScale * s;
+        Physics.SyncTransforms();
+
+        rs = panel.GetComponentsInChildren<Renderer>(true);
+        Bounds b2 = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b2.Encapsulate(rs[i].bounds);
+
+        panel.transform.position += targetCenter - b2.center;
     }
 
     /// <summary>2D 玻璃墙要放到 Wall 层，否则玩家的撞墙检测（只认 Wall）会直接穿过去。</summary>
@@ -1457,23 +1505,44 @@ public static class V2Act1Setup
 
         if (prismSpot != null && scope != null)
         {
-            // 可见棱镜（沿 X 滑动）
-            GameObject prismGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            prismGo.name = "Seal3_Prism";
-            prismGo.transform.SetParent(parent, false);
-            prismGo.transform.position = prismSpot.position;
-            prismGo.transform.localScale = new Vector3(1.2f, 1.6f, 1.2f);
-            Renderer pr = prismGo.GetComponent<Renderer>();
-            if (pr != null) pr.material.color = new Color(0.55f, 0.85f, 1f);
+            // 棱镜：复制白模 2.03 的棱镜模型（A2_3D_Prism_Slider_03），不再用方块
+            Transform prismModel = Find3D("A2_3D_Prism_Slider_03");
+            GameObject prismGo;
+            if (prismModel != null)
+            {
+                prismGo = Object.Instantiate(prismModel.gameObject, parent);
+                prismGo.name = "Seal3_Prism";
+                prismGo.transform.position = prismSpot.position;
+                prismGo.transform.rotation = prismModel.rotation;
+            }
+            else
+            {
+                prismGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                prismGo.name = "Seal3_Prism";
+                prismGo.transform.SetParent(parent, false);
+                prismGo.transform.position = prismSpot.position;
+                prismGo.transform.localScale = new Vector3(1.2f, 1.6f, 1.2f);
+            }
 
             GameObject rig = new GameObject("Mech_303_Seal3_Prism");
             rig.transform.SetParent(parent, false);
             rig.transform.position = prismSpot.position;
 
+            // 接收镜：复制白模 2.03 的水晶模型（Receiver_Crystal）放到接收位
+            Transform crystalModel = Find3D("Receiver_Crystal");
+            GameObject receiverGo = null;
+            if (crystalModel != null)
+            {
+                receiverGo = Object.Instantiate(crystalModel.gameObject, parent);
+                receiverGo.name = "Seal3_Receiver_Crystal";
+                receiverGo.transform.position = scope.position;
+                receiverGo.transform.rotation = crystalModel.rotation;
+            }
+
             MirrorSliderMechanism mm = rig.AddComponent<MirrorSliderMechanism>();
             mm.slider = prismGo.transform;
             mm.rail = null;
-            mm.receiver = scope;
+            mm.receiver = receiverGo != null ? receiverGo.transform : scope;
             mm.player = player3D;
             mm.stepX = 0.5f;
             mm.alignTolerance = 2.5f;
@@ -1482,7 +1551,7 @@ public static class V2Act1Setup
             mm.interactRadius = 10f;
             mm.beamLength = 40f;
 
-            // 接收镜位置发光球
+            // 接收镜状态球（金色=待导通 / 绿色=已导通）
             GameObject glow = new GameObject("Seal3_Crystal_Beacon");
             glow.transform.SetParent(parent, false);
             glow.transform.position = scope.position;
