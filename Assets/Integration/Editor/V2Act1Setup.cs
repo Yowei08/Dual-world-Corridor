@@ -1712,7 +1712,7 @@ public static class V2Act1Setup
             cp.label = cpLabels[i];
             cp.player3D = player3D;
             cp.player2D = player2D;
-            cp.radius = 4.5f;
+            cp.radius = 6f;   // 走进去自动存档
 
             Report.AppendLine("  存档点 " + cpLabels[i] + " @ " + pos.ToString("F1"));
         }

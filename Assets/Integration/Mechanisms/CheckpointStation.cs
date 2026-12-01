@@ -1,18 +1,43 @@
 // CheckpointStation.cs
-// 每个大场景一个存档点（对应第一/二/三/四展厅入口）
+// 存档 / 回溯（服务玩家的自动检查点）
 //
-// 玩家走到存档点旁按 E → 记录当前位置（3D + 2D 两个世界）
-// 之后按 F9 → 两个玩家一起回到最后记录的存档点（方便回溯/试错）
+// 规则（策划口径）：
+//   1) 自动存档：走到存档点附近自动记录；捡到手稿也自动记录一次
+//   2) 掉落回退：玩家掉到虚空（比存档点低太多）→ 自动送回最近存档点
+//   3) 不能跳关：存档点只在"玩家已经走过的地方"，回退永远往回送，不会往前
 //
-// 视觉：存档点上方一根青色半透明光柱 + 地面圆环，未激活时暗色，激活后变亮。
+// 组成：
+//   CheckpointSystem    —— 静态存档数据（位置/名称）
+//   CheckpointStation   —— 场景里的存档点（走进去自动激活，光柱变色）
+//   CheckpointRestore   —— 掉落自动回退 + F9 手动回退
 
 using UnityEngine;
+
+/// <summary>存档数据（静态，跨组件共享）。</summary>
+public static class CheckpointSystem
+{
+    public static Vector3 Saved3D { get; private set; }
+    public static Vector3 Saved2D { get; private set; }
+    public static string Label { get; private set; } = "（未存档）";
+    public static bool HasSave { get; private set; }
+
+    public static void Save(Vector3 pos3D, Vector3 pos2D, string label)
+    {
+        Saved3D = pos3D;
+        Saved2D = pos2D;
+        Label = label;
+        HasSave = true;
+
+        Debug.Log("[Checkpoint] 自动存档：" + label + "  " + pos3D.ToString("F1"));
+    }
+}
 
 public class CheckpointStation : MonoBehaviour
 {
     [Header("配置")]
     public string label = "存档点";
-    public float radius = 4f;
+    [Tooltip("走进去就自动存档，不用按 E")]
+    public float radius = 6f;
     public Transform player3D;
     public Transform player2D;
 
@@ -21,11 +46,6 @@ public class CheckpointStation : MonoBehaviour
     public Color activeColor = new Color(0.3f, 1f, 0.75f, 0.55f);
 
     public bool IsCurrent { get; private set; }
-    public static CheckpointStation Current { get; private set; }
-
-    public static Vector3 Saved3D { get; private set; }
-    public static Vector3 Saved2D { get; private set; }
-    public static string SavedLabel { get; private set; } = "（未存档）";
 
     private Renderer[] renderers;
 
@@ -41,27 +61,27 @@ public class CheckpointStation : MonoBehaviour
 
     private void Update()
     {
-        if (player3D == null) return;
+        if (player3D == null || IsCurrent) return;
 
         float sqr = (player3D.position - transform.position).sqrMagnitude;
         if (sqr > radius * radius) return;
 
-        if (MechanismInput.InteractDown) Activate();
+        Activate();
     }
 
+    /// <summary>玩家进入范围 → 自动存档。</summary>
     public void Activate()
     {
-        if (Current != null && Current != this) Current.SetCurrent(false);
+        foreach (CheckpointStation other in FindObjectsByType<CheckpointStation>(FindObjectsSortMode.None))
+        {
+            if (other != this) other.SetCurrent(false);
+        }
 
         SetCurrent(true);
-        Current = this;
 
-        Saved3D = player3D != null ? player3D.position : transform.position;
-        Saved2D = player2D != null ? new Vector3(Saved3D.x, Saved3D.y, 200f) : Saved3D;
-        SavedLabel = label;
-
-        Debug.Log("[Checkpoint] 已存档：" + label + "  位置 " + Saved3D.ToString("F1")
-            + "（按 F9 回到这里）");
+        Vector3 p3 = player3D != null ? player3D.position : transform.position;
+        Vector3 p2 = new Vector3(p3.x, p3.y, 200f);
+        CheckpointSystem.Save(p3, p2, label);
     }
 
     private void SetCurrent(bool value)
@@ -81,29 +101,66 @@ public class CheckpointStation : MonoBehaviour
     }
 }
 
-/// <summary>F9 回溯：把两个玩家送回最后激活的存档点。</summary>
+/// <summary>掉落虚空自动回退 + F9 手动回退。</summary>
 public class CheckpointRestore : MonoBehaviour
 {
     public Transform player3D;
     public Transform player2D;
 
+    [Header("掉落判定")]
+    [Tooltip("比存档点低多少米算掉进虚空")]
+    public float fallBelowCheckpoint = 14f;
+    [Tooltip("绝对下限（低于这个高度一定算掉落）")]
+    public float absoluteFloor = -25f;
+
+    private float cooldownUntil;
+    private float lastLogTime;
+
     private void Update()
     {
-        if (!Input.GetKeyDown(KeyCode.F9)) return;
-        if (CheckpointStation.Current == null)
+        if (player3D == null) return;
+
+        // 手动回退（调试用）
+        if (Input.GetKeyDown(KeyCode.F9))
         {
-            Debug.Log("[Checkpoint] 还没有存档点（走到存档点旁按 E）");
+            Restore("手动按 F9");
             return;
         }
 
-        Vector3 p = CheckpointStation.Saved3D;
+        if (!CheckpointSystem.HasSave) return;
+        if (Time.time < cooldownUntil) return;
 
-        if (player3D != null)
+        float y = player3D.position.y;
+        bool fell = y < CheckpointSystem.Saved3D.y - fallBelowCheckpoint || y < absoluteFloor;
+
+        if (fell)
         {
-            CharacterController cc = player3D.GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;
-            player3D.position = p;
-            if (cc != null) cc.enabled = true;
+            Restore("掉落虚空");
+        }
+    }
+
+    public void Restore(string reason)
+    {
+        if (!CheckpointSystem.HasSave)
+        {
+            if (Time.time - lastLogTime > 3f)
+            {
+                lastLogTime = Time.time;
+                Debug.Log("[Checkpoint] 还没有存档点（先走过任意大场景入口）");
+            }
+            return;
+        }
+
+        Vector3 p = CheckpointSystem.Saved3D;
+
+        CharacterController cc = player3D.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+        player3D.position = p;
+        if (cc != null) cc.enabled = true;
+
+        if (player3D.TryGetComponent(out Rigidbody rb))
+        {
+            rb.linearVelocity = Vector3.zero;
         }
 
         if (player2D != null)
@@ -111,6 +168,9 @@ public class CheckpointRestore : MonoBehaviour
             player2D.position = new Vector3(p.x, p.y, 200f);
         }
 
-        Debug.Log("[Checkpoint] 已回到存档点：" + CheckpointStation.SavedLabel + " " + p.ToString("F1"));
+        // 给一点缓冲，避免刚回去又被判定为掉落
+        cooldownUntil = Time.time + 1.2f;
+
+        Debug.Log("[Checkpoint] " + reason + " → 回到存档点：" + CheckpointSystem.Label + " " + p.ToString("F1"));
     }
 }
