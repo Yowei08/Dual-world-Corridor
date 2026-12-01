@@ -1218,18 +1218,24 @@ public static class V2Act1Setup
                 added++;
             }
 
-            // 遮光保证：光束在柱子区间必被挡（自带碰撞体高度未知，可能从柱顶掠过）
+            // 遮光盒：跟随柱子自身碰撞体的占地（之前 3×3 太大挡路），高度 8 m 盖住光束
             if (c.Find("Laser_Blocker") == null)
             {
+                Collider covCol = c.GetComponent<Collider>();
+                Vector3 footprint = covCol != null ? covCol.bounds.size : new Vector3(1.5f, 1f, 1.5f);
+                float bx = Mathf.Clamp(footprint.x, 0.8f, 2.5f);
+                float bz = Mathf.Clamp(footprint.z, 0.8f, 2.5f);
+
                 GameObject blk = new GameObject("Laser_Blocker");
                 blk.transform.SetParent(c, false);
                 BoxCollider bbc = blk.AddComponent<BoxCollider>();
                 bbc.center = new Vector3(0f, 0f, 0f);
-                bbc.size = new Vector3(3f, 6f, 3f);
+                bbc.size = new Vector3(bx, 8f, bz);
+                Report.AppendLine("  遮光盒 " + Pos(c) + " 占地 " + bx.ToString("F2") + "×" + bz.ToString("F2") + "（柱子自身尺寸）");
             }
         }
 
-        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根（各带 3×6×3 遮光盒）");
+        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根");
 
         // 2D 投影封锁：扇形落地区间在 2D 世界里用高墙封住（切 2D 也过不去，逼玩家 3D 走柱后）
         Vector3 apex = eyeAnchor.position;

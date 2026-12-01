@@ -76,7 +76,7 @@ public class LaserCoverMechanism : MonoBehaviour
         fanBuilt = true;
 
         fan = new GameObject("Laser_Fan");
-        fan.transform.SetParent(transform, false);
+        fan.transform.SetParent(null, false);   // 挂场景根：Mesh 顶点是世界坐标，不能继承 rig 的旋转
         MeshFilter mf = fan.AddComponent<MeshFilter>();
         MeshRenderer mr = fan.AddComponent<MeshRenderer>();
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -86,7 +86,9 @@ public class LaserCoverMechanism : MonoBehaviour
         if (shader != null)
         {
             Material m = new Material(shader);
-            m.color = fanColor;
+            Color c = fanColor;
+            c.a = Mathf.Max(fanColor.a, 0.25f);   // 太淡看不见
+            m.color = c;
             mr.material = m;
         }
 
@@ -103,6 +105,8 @@ public class LaserCoverMechanism : MonoBehaviour
         verts[0] = apex;
         int[] tris = new int[steps * 3];
 
+        int groundMask = LayerMask.GetMask("Ground");   // 弧底贴地面（避开遮光盒/墙）
+
         for (int i = 0; i <= steps; i++)
         {
             float a = Mathf.Lerp(-sweepDegrees, sweepDegrees, (float)i / steps);
@@ -110,7 +114,7 @@ public class LaserCoverMechanism : MonoBehaviour
             Vector3 p = apex + d * beamLength;
 
             RaycastHit h;
-            if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out h, 120f, blockMask, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out h, 120f, groundMask, QueryTriggerInteraction.Ignore))
             {
                 p = h.point + Vector3.up * 0.05f;
             }
