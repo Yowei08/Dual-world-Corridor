@@ -63,8 +63,8 @@ public class LaserCoverMechanism : MonoBehaviour
     private GameObject safeRoot;
     private bool built;
 
-    /// <summary>安全区（世界 XZ 矩形）。站进去就不会被扫到。</summary>
-    private Rect[] safeZones;
+    /// <summary>安全区（世界 XZ 矩形）。必须是 public 才会被场景序列化！</summary>
+    public Rect[] safeZones;
 
     private float nextHitTime;
     private float invulnerableUntil;
@@ -83,6 +83,9 @@ public class LaserCoverMechanism : MonoBehaviour
     private void Start()
     {
         if (showBand) BuildVisuals();
+
+        Debug.Log("[LaserCover] 安全区 " + (safeZones == null ? 0 : safeZones.Length) + " 个"
+            + (safeZones != null && safeZones.Length > 0 ? "，第一个中心 (" + safeZones[0].center.x.ToString("F1") + ", " + safeZones[0].center.y.ToString("F1") + ")" : "（没读到数据！）"));
     }
 
     private void Update()
