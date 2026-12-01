@@ -65,6 +65,7 @@ public static class V2Act1Setup
         GameObject rigRoot = new GameObject("MechanismRigs_Act1");
 
         GrowthBridgeMechanism growth = BuildTree(rigRoot.transform, out Vector3 treeSpot);
+        GrowthBridgeMechanism growth302 = BuildTree3(rigRoot.transform, out Vector3 treeSpot302);
         GearPairMechanism gear = BuildGears(rigRoot.transform, out MechanismGate gate, out Vector3 leverSpot);
 
         // 白模缺口补丁（只在副本里加，不改原场景）
@@ -88,6 +89,7 @@ public static class V2Act1Setup
         GameObject hudGo = new GameObject("Act1Hud");
         Act1Hud hud = hudGo.AddComponent<Act1Hud>();
         hud.growth = growth;
+        hud.growth302 = growth302;
         hud.gear = gear;
         hud.gate = gate;
         hud.plate201 = plate201;
@@ -115,6 +117,7 @@ public static class V2Act1Setup
         AddSpot(spotNames, spotPos, "2.05 A板(2D)", "A_Past_Clone_Plate");
         AddSpot(spotNames, spotPos, "2.05 B板(3D)", "B_Reality_Exit_Plate");
         AddSpot(spotNames, spotPos, "3.01 躲激光掩体", "Laser_Cover_Left_Column");
+        AddSpot(spotNames, spotPos, "3.02 浇水树苗", "Watering_Can_And_Sprout");
 
         tp.spotNames = spotNames.ToArray();
         tp.spots = spotPos.ToArray();
@@ -1312,6 +1315,10 @@ public static class V2Act1Setup
                 maxX = Mathf.Max(maxX, p.x);
             }
 
+
+            // 右边界收到树苗左侧：留出 X=560 的浇水树苗可站（否则 2D 走不到树苗）
+            Transform sprout2D = Find2D("Watering_Can_And_Sprout");
+            if (sprout2D != null) maxX = Mathf.Min(maxX, sprout2D.position.x - 2f);
             float midX = (minX + maxX) * 0.5f;
             float width = maxX - minX;
 
@@ -1331,6 +1338,60 @@ public static class V2Act1Setup
         Report.AppendLine("  眼 " + Pos(eyeAnchor) + "，光斑 ±8°/±20° 扫描，周期 5 s，射程 26 m");
     }
 
+    // ---------------- 3.02 浇水生成树桥 ----------------
+    // 复用第一幕 1.03 的 GrowthBridgeMechanism：
+    //   2D 走到树苗 (560) 按 E 浇水 → 切回 3D，三柱之后那座桥才从无到有长出来。
+    // 桥的白模实体是 Sanctum_Tree_Ramp_Reality（MeshCollider 就是可走面），
+    // 7 块装饰树台 Tree_Deck_01..07 跟着一起隐藏/出现。
+    private static GrowthBridgeMechanism BuildTree3(Transform parent, out Vector3 spot)
+    {
+        spot = Vector3.zero;
+        Report.AppendLine("--- 3.02 浇水生成树桥 ---");
+
+        Transform sprout = Find2D("Watering_Can_And_Sprout");
+        Transform bridge = Find3D("Sanctum_Tree_Ramp_Reality");
+
+        if (sprout == null || bridge == null)
+        {
+            Report.AppendLine("  锚点缺失: sprout=" + NameOf(sprout) + " bridge=" + NameOf(bridge));
+            problems++;
+            return null;
+        }
+
+        spot = sprout.position;
+
+        GameObject rig = new GameObject("Mech_302_TreeBridge");
+        rig.transform.SetParent(parent, false);
+        rig.transform.position = sprout.position;
+
+        GrowthBridgeMechanism gb = rig.AddComponent<GrowthBridgeMechanism>();
+        gb.player = player3D;
+        gb.player2D = player2D;
+        gb.sapling = sprout;
+        gb.wateringCan = FindDeep(sprout, "Can");
+        gb.bridge3D = bridge;
+        gb.bridgeCollider = bridge.GetComponent<Collider>();
+        gb.extraBridgeColliders = bridge.GetComponentsInChildren<Collider>(true);
+        gb.growDuration = 1.4f;
+        gb.interactRadius = 4.5f;
+
+        // 三柱之后那座桥的装饰树台，跟桥一起藏/长
+        List<Transform> deco = new List<Transform>();
+        for (int i = 1; i <= 7; i++)
+        {
+            Transform d = Find3D("Tree_Deck_0" + i);
+            if (d != null) deco.Add(d);
+            Transform dc = Find3D("Tree_Deck_Crown_0" + i);
+            if (dc != null) deco.Add(dc);
+        }
+        gb.extraVisuals = deco.ToArray();
+
+        Report.AppendLine("  树苗(2D) " + Pos(sprout) + "（2D 按 E 浇水）");
+        Report.AppendLine("  树桥(3D) " + Pos(bridge) + "  可走面前，桥不存在");
+        Report.AppendLine("  装饰树台 " + deco.Count + " 块，一起隐藏");
+        return gb;
+    }
+
     // ---------------- 工具 ----------------
 
     private static ActivateOnEvent MakeRevealer(GameObject target, Transform parent)
@@ -1341,6 +1402,17 @@ public static class V2Act1Setup
         aoe.target = target;
         aoe.setActive = true;
         return aoe;
+    }
+
+    /// <summary>在子树里找名字包含关键字的第一个变换。</summary>
+    private static Transform FindDeep(Transform root, string contains)
+    {
+        if (root == null) return null;
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+        {
+            if (t != root && t.name.Contains(contains)) return t;
+        }
+        return null;
     }
 
     private static List<Transform> FindAll3D(string name)

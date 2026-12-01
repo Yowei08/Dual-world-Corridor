@@ -38,6 +38,8 @@ public class GrowthBridgeMechanism : MonoBehaviour
     public Collider bridgeCollider;
     [Tooltip("3D 树桥的 MeshCollider 可能挂在子物体上，这里可留空自动找")]
     public Collider[] extraBridgeColliders;
+    [Tooltip("跟着树桥一起隐藏/出现的装饰件（例如白模里的树台、栏杆）")]
+    public Transform[] extraVisuals;
 
     [Header("事件")]
     public UnityEvent onWatered;
@@ -76,6 +78,18 @@ public class GrowthBridgeMechanism : MonoBehaviour
         if (extraBridgeColliders != null)
         {
             foreach (Collider c in extraBridgeColliders) if (c != null) c.enabled = false;
+        }
+
+        // 装饰件一起藏起来（树桥没长出来时不该有树台悬在空中）
+        if (extraVisuals != null)
+        {
+            foreach (Transform t in extraVisuals)
+            {
+                if (t == null) continue;
+                foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+                foreach (Collider c in t.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+                t.gameObject.SetActive(false);
+            }
         }
 
         // 一开始 2D 玻璃是挡路的
@@ -123,6 +137,16 @@ public class GrowthBridgeMechanism : MonoBehaviour
             {
                 bridge3D.gameObject.SetActive(true);
                 foreach (Renderer r in bridge3D.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
+            }
+
+            if (extraVisuals != null)
+            {
+                foreach (Transform deco in extraVisuals)
+                {
+                    if (deco == null || deco.gameObject.activeSelf) continue;
+                    deco.gameObject.SetActive(true);
+                    foreach (Renderer dr in deco.GetComponentsInChildren<Renderer>(true)) dr.enabled = true;
+                }
             }
 
             grown = Mathf.Min(growDuration, grown + Time.deltaTime);

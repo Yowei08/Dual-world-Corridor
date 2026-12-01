@@ -15,6 +15,7 @@ public class Act1Hud : MonoBehaviour
     public ChainWeightMechanism chain;
     public MirrorSliderMechanism prism;
     public PastEchoMechanism echo;
+    public GrowthBridgeMechanism growth302;
 
     private Text label;
     private Transform p3, p2;
@@ -154,6 +155,11 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("--- 2.03 碎片二【刻度之心】---   "
             + (frag2 == null ? "已拾取" : (frag2.activeInHierarchy ? "已出现（走过去按 E）" : "隐藏（棱镜未导通）"))
             + "   残影: " + (AbilityState.Echo ? "✅ 已解锁" : "未解锁"));
+
+        sb.AppendLine("--- 3.02 浇水树桥 ---   "
+            + (growth302 == null ? "—"
+               : (growth302.IsGrown ? "✅ 树桥已长成（可以过）"
+                  : (growth302.IsWatered ? "已浇水，切回 3D 看桥长出来" : "未浇水（2D 走到树苗按 E）"))));
 
         sb.AppendLine("--- 2.05 残影双开 ---");
         if (echo != null)
