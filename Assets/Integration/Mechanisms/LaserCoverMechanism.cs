@@ -31,6 +31,9 @@ public class LaserCoverMechanism : MonoBehaviour
     [Header("表现")]
     public Color safeColor = new Color(0.95f, 0.25f, 0.25f, 0.75f);
     public Color hitColor = new Color(1f, 0.1f, 0.1f, 1f);
+    [Tooltip("扫掠范围扇面（预警区，半透明红）")]
+    public Color fanColor = new Color(1f, 0.15f, 0.15f, 0.16f);
+    public bool showFan = true;
 
     [Header("命中反馈")]
     [Tooltip("被扫到时沿光束反方向击退的距离（米）")]
@@ -55,6 +58,83 @@ public class LaserCoverMechanism : MonoBehaviour
     private float nextHitTime;
     private float invulnerableUntil;
     private bool wasInBeam;
+    private GameObject fan;
+    private bool fanBuilt;
+
+    private void Start()
+    {
+        if (showFan) BuildFan();
+    }
+
+    /// <summary>
+    /// 扫掠扇面：从眼到地面的半透明扇形（±sweepDegrees），让玩家一眼看清危险区。
+    /// 光束线在其中来回扫；扇面只是预警显示，判定仍是光束线。
+    /// </summary>
+    private void BuildFan()
+    {
+        if (eye == null || fanBuilt) return;
+        fanBuilt = true;
+
+        fan = new GameObject("Laser_Fan");
+        fan.transform.SetParent(transform, false);
+        MeshFilter mf = fan.AddComponent<MeshFilter>();
+        MeshRenderer mr = fan.AddComponent<MeshRenderer>();
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader != null)
+        {
+            Material m = new Material(shader);
+            m.color = fanColor;
+            mr.material = m;
+        }
+
+        Physics.SyncTransforms();
+
+        Vector3 apex = eye.position;
+        Vector3 baseDir = eye.parent != null ? eye.parent.forward : eye.forward;
+        baseDir.y = 0f;
+        if (baseDir.sqrMagnitude < 0.001f) baseDir = Vector3.forward;
+        baseDir.Normalize();
+
+        int steps = 20;
+        Vector3[] verts = new Vector3[steps + 1];
+        verts[0] = apex;
+        int[] tris = new int[steps * 3];
+
+        for (int i = 0; i <= steps; i++)
+        {
+            float a = Mathf.Lerp(-sweepDegrees, sweepDegrees, (float)i / steps);
+            Vector3 d = Quaternion.AngleAxis(a, Vector3.up) * baseDir;
+            Vector3 p = apex + d * beamLength;
+
+            RaycastHit h;
+            if (Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out h, 120f, blockMask, QueryTriggerInteraction.Ignore))
+            {
+                p = h.point + Vector3.up * 0.05f;
+            }
+            else
+            {
+                p = new Vector3(p.x, apex.y, p.z);
+            }
+            verts[i + 1] = p;
+        }
+
+        for (int i = 0; i < steps; i++)
+        {
+            tris[i * 3] = 0;
+            tris[i * 3 + 1] = i + 1;
+            tris[i * 3 + 2] = i + 2;
+        }
+
+        Mesh mesh = new Mesh();
+        mesh.vertices = verts;
+        mesh.triangles = tris;
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        mf.sharedMesh = mesh;
+    }
 
     private void Awake()
     {
