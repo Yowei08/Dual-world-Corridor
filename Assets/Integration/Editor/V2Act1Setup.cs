@@ -75,6 +75,7 @@ public static class V2Act1Setup
         MechanismGate gate201 = BuildChain(out MechanismPlate plate201, out ChainWeightMechanism chain201);   // 2.01 砍链配重
         BuildShieldGuard();                                                // 2.02 正面盾巡卫
         BuildPrism2(rigRoot.transform);                                    // 2.03 聚光棱镜 + 碎片二
+        BuildEcho2(rigRoot.transform);                                     // 2.05 残影双开 + 出口门
         MirrorSliderMechanism prism203 = FindPrism();
 
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
@@ -110,7 +111,8 @@ public static class V2Act1Setup
         AddSpot(spotNames, spotPos, "2.02 盾巡卫", "Shield_Sentinel_Staging");
         AddSpot(spotNames, spotPos, "2.03 棱镜手轮", "Prism_Wheel");
         AddSpot(spotNames, spotPos, "2.03 碎片二", "Fragment_02");
-        AddSpot(spotNames, spotPos, "2.05 残影出口", "B_Reality_Exit_Plate");
+        AddSpot(spotNames, spotPos, "2.05 A板(2D)", "A_Past_Clone_Plate");
+        AddSpot(spotNames, spotPos, "2.05 B板(3D)", "B_Reality_Exit_Plate");
 
         tp.spotNames = spotNames.ToArray();
         tp.spots = spotPos.ToArray();
@@ -961,8 +963,9 @@ public static class V2Act1Setup
         cb.prism = mm;
 
         // 碎片二：按白模导航，在 3D 与 2D 两个占位符上生成（位置不动）
-        // 初始隐藏，棱镜导通后同时出现；任意一个被拾取即解锁【过去残影】
-        List<ActivateOnEvent> revealers = new List<ActivateOnEvent>();
+        // 链条：棱镜导通 → 只出现 2D 碎片 → 2D 拾取 → 出现 3D 碎片 → 3D 拾取 → 解锁【过去残影】
+        ActivateOnEvent reveal2D = null, reveal3D = null, beacon2D = null, beacon3D = null;
+        FragmentDoubleJump fdj2D = null, fdj3D = null;
 
         foreach (bool fragIs2D in new[] { false, true })
         {
@@ -999,7 +1002,7 @@ public static class V2Act1Setup
             fdj.player3D = player3D;
             fdj.player2D = player2D;
             fdj.displayName = "刻度之心";
-            fdj.unlockEcho = true;
+            fdj.unlockEcho = !fragIs2D;          // 只有 3D 那颗才解锁残影
             fdj.hideOnPickup = false;
 
             GameObject activator = new GameObject("Prism_RevealFragment" + (fragIs2D ? "_2D" : "_3D"));
@@ -1007,9 +1010,8 @@ public static class V2Act1Setup
             ActivateOnEvent aoe = activator.AddComponent<ActivateOnEvent>();
             aoe.target = f.gameObject;
             aoe.setActive = true;
-            revealers.Add(aoe);
 
-            // 碎片位置立光柱（随导通一起出现，隔着半个地图都能看见）
+            // 碎片位置立光柱（与碎片一起出现）
             GameObject beaconGo = new GameObject("Fragment_Beacon" + (fragIs2D ? "_2D" : "_3D"));
             beaconGo.transform.SetParent(parent, false);
             beaconGo.transform.position = f.position;
@@ -1017,16 +1019,27 @@ public static class V2Act1Setup
             SolvedBeacon beacon = beaconGo.AddComponent<SolvedBeacon>();
             beacon.asFragmentBeacon = true;
             beacon.prism = mm;
-            revealers.Add(MakeRevealer(beaconGo, rig.transform));
+            ActivateOnEvent beaconRev = MakeRevealer(beaconGo, rig.transform);
 
-            Report.AppendLine("  碎片二 " + (fragIs2D ? "[2D] " : "[3D] ") + Pos(f)
-                + "（初始隐藏，导通后出现，拾取解锁【过去残影】）");
+            if (fragIs2D) { fdj2D = fdj; reveal2D = aoe; beacon2D = beaconRev; }
+            else { fdj3D = fdj; reveal3D = aoe; beacon3D = beaconRev; }
+
+            Report.AppendLine("  碎片二 " + (fragIs2D ? "[2D] " : "[3D] ") + Pos(f) + "（初始隐藏）");
         }
 
+        // 棱镜导通 → 2D 碎片出现
         if (mm.onSolved == null) mm.onSolved = new UnityEvent();
-        foreach (ActivateOnEvent aoe in revealers)
+        if (reveal2D != null) UnityEventTools.AddPersistentListener(mm.onSolved, reveal2D.Activate);
+        if (beacon2D != null) UnityEventTools.AddPersistentListener(mm.onSolved, beacon2D.Activate);
+
+        // 2D 拾取 → 3D 碎片出现
+        if (fdj2D != null && reveal3D != null)
         {
-            UnityEventTools.AddPersistentListener(mm.onSolved, aoe.Activate);
+            fdj2D.unlockEcho = false;
+            if (fdj2D.onPickedUp == null) fdj2D.onPickedUp = new UnityEvent();
+            UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, reveal3D.Activate);
+            if (beacon3D != null) UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, beacon3D.Activate);
+            Report.AppendLine("  链条: 棱镜导通→2D碎片出现→拾取→3D碎片出现→拾取→解锁【过去残影】");
         }
 
         // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
@@ -1047,6 +1060,75 @@ public static class V2Act1Setup
         }
 
         return mm;
+    }
+
+    // ---------------- 2.05 残影双开 + 出口门 ----------------
+    // A 板在 2D（X=436），B 板在 3D（X=449）；两个同时被踩住 → 出口门（X=465）开。
+    // 门在谜题解开前由门板+空气墙封住。
+    private static void BuildEcho2(Transform parent)
+    {
+        Report.AppendLine("--- 2.05 残影双开 ---");
+
+        Transform aAnchor = Find2D("A_Past_Clone_Plate");
+        Transform bAnchor = Find3D("B_Reality_Exit_Plate");
+        Transform lintel = Find3D("Echo_Double_Lock_Lintel");
+
+        if (aAnchor == null || bAnchor == null)
+        {
+            Report.AppendLine("  锚点缺失: A_Past_Clone_Plate / B_Reality_Exit_Plate");
+            problems++;
+            return;
+        }
+
+        // A 板（2D 世界）：用 3D trigger 让残影（也是 3D 胶囊）能压住；玩家用位置兜底判定
+        BoxCollider ac = aAnchor.gameObject.GetComponent<BoxCollider>();
+        if (ac == null) ac = aAnchor.gameObject.AddComponent<BoxCollider>();
+        ac.isTrigger = true;
+        ac.center = new Vector3(0f, 1f, 0f);
+        ac.size = new Vector3(4f, 2f, 4f);
+
+        MechanismPlate pa = aAnchor.GetComponent<MechanismPlate>();
+        if (pa == null) pa = aAnchor.gameObject.AddComponent<MechanismPlate>();
+        pa.activeIn = DimensionMode.Past2D;
+        pa.requiredWeight = 1f;
+        pa.plateVisual = aAnchor;
+
+        // B 板（3D 世界）
+        Collider bc3 = bAnchor.GetComponent<Collider>();
+        if (bc3 == null) bc3 = bAnchor.gameObject.AddComponent<BoxCollider>();
+        bc3.isTrigger = true;
+
+        MechanismPlate pb = bAnchor.GetComponent<MechanismPlate>();
+        if (pb == null) pb = bAnchor.gameObject.AddComponent<MechanismPlate>();
+        pb.activeIn = DimensionMode.Present3D;
+        pb.requiredWeight = 1f;
+        pb.plateVisual = bAnchor;
+
+        Report.AppendLine("  A 板(2D) " + Pos(aAnchor) + " / B 板(3D) " + Pos(bAnchor));
+
+        // 残影组件
+        GameObject rig = new GameObject("Mech_205_PastEcho");
+        rig.transform.SetParent(parent, false);
+        rig.transform.position = bAnchor.position;
+
+        PastEchoMechanism pe = rig.AddComponent<PastEchoMechanism>();
+        pe.player = player3D;
+        pe.player2D = player2D;
+        pe.plate2D = pa;
+        pe.plate3D = pb;
+        pe.echoLife = 15f;
+        pe.requiresUnlock = true;
+        pe.debugState = true;
+
+        // 出口门：门板 + 空气墙，谜题解开才升起
+        if (lintel != null)
+        {
+            float floorY = RaycastFloor(lintel.position);
+            MechanismGate mg = BuildGate(null, "Gate_205_Echo", lintel, floorY).GetComponent<MechanismGate>();
+            pe.gate = mg;
+            Report.AppendLine("  出口门 底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，残影双开才升）");
+        }
+        else Report.AppendLine("  ⚠ 缺 Echo_Double_Lock_Lintel，出口门没建");
     }
 
     // ---------------- 工具 ----------------

@@ -14,6 +14,7 @@ public class Act1Hud : MonoBehaviour
     public MechanismGate gate201;
     public ChainWeightMechanism chain;
     public MirrorSliderMechanism prism;
+    public PastEchoMechanism echo;
 
     private Text label;
     private Transform p3, p2;
@@ -153,6 +154,14 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("--- 2.03 碎片二【刻度之心】---   "
             + (frag2 == null ? "已拾取" : (frag2.activeInHierarchy ? "已出现（走过去按 E）" : "隐藏（棱镜未导通）"))
             + "   残影: " + (AbilityState.Echo ? "✅ 已解锁" : "未解锁"));
+
+        sb.AppendLine("--- 2.05 残影双开 ---");
+        if (echo != null)
+        {
+            sb.AppendLine("  残影: " + (echo.HasEcho ? ("在场，剩 " + echo.RemainingLife.ToString("F0") + "s，替踩A=" + (echo.IsHoldingPlateA ? "✅" : "✗")) : "无（2D 站上 A 板按右键）")
+                + "   开门: " + (echo.gate != null && echo.gate.IsOpen ? "✅ 已开" : (echo.gate != null && echo.gate.IsOpen == false ? "关闭" : "—")));
+        }
+        else sb.AppendLine("  —");
 
         AppendSwitchHint(sb);
         return sb.ToString();
