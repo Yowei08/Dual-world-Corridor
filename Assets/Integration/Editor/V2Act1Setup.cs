@@ -1184,6 +1184,7 @@ public static class V2Act1Setup
         LaserCoverMechanism lm = rig.AddComponent<LaserCoverMechanism>();
         lm.eye = sweepEye.transform;
         lm.player = player3D;
+        lm.player2D = player2D;
         lm.beamIn = DimensionMode.Present3D;
         lm.beamLength = 30f;
         lm.sweepDegrees = 20f;
@@ -1191,6 +1192,20 @@ public static class V2Act1Setup
         lm.knockback = 3f;
         lm.hitCooldown = 1.2f;
         lm.invulnerableTime = 1f;
+
+        // 扫到人 = 回退到本关起点（柱影回廊入口）
+        lm.respawnToCheckpointOnHit = true;
+        Transform entry = Find3D("Sanctum_Entry");
+        if (entry != null)
+        {
+            float entryFloor = RaycastFloor(entry.position);
+            GameObject cp = new GameObject("Act3_Checkpoint");
+            cp.transform.SetParent(parent, false);
+            cp.transform.position = new Vector3(entry.position.x, entryFloor + 1.2f, entry.position.z);
+            lm.respawnPoint = cp.transform;
+            Report.AppendLine("  回退点: " + cp.transform.position.ToString("F1") + "（Sanctum_Entry 地面 +1.2m）");
+        }
+        else Report.AppendLine("  ⚠ 缺 Sanctum_Entry，回退点没建");
 
         int added = 0;
         foreach (Transform c in covers)
@@ -1202,9 +1217,19 @@ public static class V2Act1Setup
                 dc.toggleRenderers = false;
                 added++;
             }
+
+            // 遮光保证：光束在柱子区间必被挡（自带碰撞体高度未知，可能从柱顶掠过）
+            if (c.Find("Laser_Blocker") == null)
+            {
+                GameObject blk = new GameObject("Laser_Blocker");
+                blk.transform.SetParent(c, false);
+                BoxCollider bbc = blk.AddComponent<BoxCollider>();
+                bbc.center = new Vector3(0f, 0f, 0f);
+                bbc.size = new Vector3(3f, 6f, 3f);
+            }
         }
 
-        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根");
+        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根（各带 3×6×3 遮光盒）");
         Report.AppendLine("  掩体: " + string.Join(", ", covers.ConvertAll(t => Pos(t)).ToArray()));
 
         // 传送点由调用方统一填，这里先记下推荐站位（第一根柱子）

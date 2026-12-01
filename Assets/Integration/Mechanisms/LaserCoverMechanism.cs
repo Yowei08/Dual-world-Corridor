@@ -40,6 +40,12 @@ public class LaserCoverMechanism : MonoBehaviour
     [Tooltip("可选：击退失败时的兜底回位点")]
     public Transform respawnPoint;
 
+    [Header("重置")]
+    [Tooltip("命中后直接把玩家送回本关起点（respawnPoint），不再只击退")]
+    public bool respawnToCheckpointOnHit = false;
+    [Tooltip("2D 玩家（回退时一起挪，保持两个世界一致）")]
+    public Transform player2D;
+
     [Header("事件")]
     public UnityEvent onPlayerHit;
     public UnityEvent onPlayerSafe;
@@ -145,7 +151,7 @@ public class LaserCoverMechanism : MonoBehaviour
         if (hitPlayer && Time.time >= nextHitTime)
         {
             ApplyHit(direction);
-            Debug.Log("[LaserCover] 玩家被扫描激光击中，击退 " + knockback + " m");
+            Debug.Log("[LaserCover] 玩家被扫描激光击中");
         }
     }
 
@@ -169,9 +175,21 @@ public class LaserCoverMechanism : MonoBehaviour
             Vector3 target = player.position + dir * knockback;
             target.y = Mathf.Max(target.y, 0.05f);
 
-            if (knockback <= 0f && respawnPoint != null) target = respawnPoint.position;
+            if (respawnToCheckpointOnHit && respawnPoint != null)
+            {
+                // 策划要求：扫到人 = 回退到本关起点
+                target = respawnPoint.position;
+                Debug.Log("[LaserCover] 被扫中 → 玩家回退到本关起点 " + target.ToString("F1"));
+            }
+            else if (knockback <= 0f && respawnPoint != null) target = respawnPoint.position;
 
             player.position = target;
+
+            // 回退时把 2D 玩家也挪过去，两个世界的 X 保持一致
+            if (player2D != null)
+            {
+                player2D.position = new Vector3(target.x, target.y, 200f);
+            }
 
             if (cc != null) cc.enabled = true;
         }
