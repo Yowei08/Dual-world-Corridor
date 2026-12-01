@@ -29,7 +29,8 @@ public class MechanismGate : MonoBehaviour
 
         if (doorPanel == null) doorPanel = transform;
         closedPosition = doorPanel.localPosition;
-        blockers = doorPanel.GetComponentsInChildren<Collider>();
+        blockers = doorPanel.GetComponentsInChildren<Collider>(true);
+        blockers2D = doorPanel.GetComponentsInChildren<Collider2D>(true);
     }
 
     public void Open()

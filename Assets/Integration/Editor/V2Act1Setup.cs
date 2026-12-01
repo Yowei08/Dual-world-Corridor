@@ -750,6 +750,22 @@ public static class V2Act1Setup
         BoxCollider ac = air.AddComponent<BoxCollider>();
         ac.size = new Vector3(0.6f, height + 4f, 44f);
 
+        // 2D 世界同位置也要封住：否则切 2D 能直接从门里走过去
+        GameObject air2D = new GameObject("AirWall2D");
+        air2D.transform.SetParent(root.transform, false);
+
+        float floor2D = floorY;
+        RaycastHit h2;
+        if (Physics.Raycast(new Vector3(root.transform.position.x, floorY + 14f, 200f), Vector3.down,
+                            out h2, 80f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore))
+        {
+            floor2D = h2.point.y;
+        }
+
+        air2D.transform.localPosition = new Vector3(0f, (floor2D - floorY) + height * 0.5f, 200f);
+        BoxCollider2D bc2 = air2D.AddComponent<BoxCollider2D>();
+        bc2.size = new Vector2(1.2f, height);
+
         int wall = LayerMask.NameToLayer("Wall");
         if (wall < 0) wall = 8;
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = wall;
