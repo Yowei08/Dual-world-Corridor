@@ -1496,15 +1496,20 @@ public static class V2Act1Setup
         Transform seal2Spot = Find3D("Seal_2_Prism_And_Gears");
         Vector3 base2 = seal2Spot != null ? seal2Spot.position : new Vector3(638f, floorY, -6.4f);
 
-        // 齿轮挂墙：从站点向 -Z 打射线找墙面，齿轮贴墙、离地约 3 m
-        // 大厅是开放结构、射线打不到墙：直接用白模那面挂载墙（Armillary_Left 就在左墙上 Z=-23）
-        Transform wallRef = Find3D("Armillary_Left");
-        float wallPlaneZ = wallRef != null ? wallRef.position.z : base2.z - 8f;
-        float gearZ = wallPlaneZ + 2.0f;   // 贴墙面前方 2 m
-        float gearY = floorY + 3.0f;   // 挂墙高度：离地 3 m
-        GameObject gearA = CopyModel("Gear_Left", parent, new Vector3(base2.x - 1.7f, gearY, gearZ), 0.5f);
-        GameObject gearB = CopyModel("Gear_Right", parent, new Vector3(base2.x + 1.7f, gearY, gearZ), 0.5f);
-        GameObject leverGo = CopyModel("Central_Lever", parent, new Vector3(base2.x, floorY + 0.05f, gearZ + 3.2f), 1f);
+        // 两块齿轮分别挂在左右两面墙上（和 1.05 双墙齿轮同一套做法）：
+        //   3D 两墙相距 W 米，永远咬不上；切 2D 后由 2D 副本间距判定才咬合。
+        Transform gLeftWall = Find3D("Armillary_Left");    // 左墙 (640, 24, -23)
+        Transform gRightWall = Find3D("Armillary_Right");  // 右墙 (644, 24, +24)
+        Transform gLeftWall2D = Find2D("Armillary_Left");  // 2D 副本 (640, 24, 202.1)
+        Transform gRightWall2D = Find2D("Armillary_Right");// 2D 副本 (644, 24, 202.1)
+
+        float leftWallZ = gLeftWall != null ? gLeftWall.position.z + 2f : base2.z - 12f;
+        float rightWallZ = gRightWall != null ? gRightWall.position.z - 2f : base2.z + 12f;
+        float gearY = floorY + 3.5f;
+
+        GameObject gearA = CopyModel("Gear_Left", parent, new Vector3(base2.x - 3f, gearY, leftWallZ), 0.55f);
+        GameObject gearB = CopyModel("Gear_Right", parent, new Vector3(base2.x + 3f, gearY, rightWallZ), 0.55f);
+        GameObject leverGo = CopyModel("Central_Lever", parent, new Vector3(base2.x, floorY + 0.05f, base2.z + 2.0f), 1f);
         if (gearA != null && gearB != null)
         {
             GameObject rig = new GameObject("Mech_303_Seal2_Gears");
@@ -1514,12 +1519,11 @@ public static class V2Act1Setup
             GearPairMechanism gp = rig.AddComponent<GearPairMechanism>();
             gp.driverGear = gearA.transform;
             gp.drivenGear = gearB.transform;
-            gp.driver2D = null;
-            gp.driven2D = null;
-            gp.autoFitRadiusFrom2D = false;
-            gp.driverRadius = 1.7f;
-            gp.drivenRadius = 1.7f;
-            gp.autoAxisFromBounds = true;
+            gp.driver2D = gLeftWall2D;      // 2D 副本相距 4 m → 半径 2 m，切 2D 才咬合
+            gp.driven2D = gRightWall2D;
+            gp.autoFitRadiusFrom2D = true;
+            gp.driverRadius = 2f;          // 2D 副本相距 4 m → 各 2 m，正好相切
+            gp.drivenRadius = 2f;
             gp.toothGap = 0.15f;
             gp.requiredTurns = 1f;
 
@@ -1535,7 +1539,14 @@ public static class V2Act1Setup
             }
 
             seal2 = gp;
-            Report.AppendLine("  第二封印 @ Seal_2 (638)：齿轮A " + Pos(gearA.transform) + " / 齿轮B " + Pos(gearB.transform));
+            Report.AppendLine("  第二封印 @ Seal_2：齿轮A(左墙) " + Pos(gearA.transform) + " / 齿轮B(右墙) " + Pos(gearB.transform));
+            Report.AppendLine("  3D 两墙相距 " + Vector3.Distance(gearA.transform.position, gearB.transform.position).ToString("F1")
+                + " m（咬不上）；2D 副本相距 "
+                + (gLeftWall2D != null && gRightWall2D != null
+                    ? Vector2.Distance(new Vector2(gLeftWall2D.position.x, gLeftWall2D.position.y),
+                                       new Vector2(gRightWall2D.position.x, gRightWall2D.position.y)).ToString("F2")
+                    : "无")
+                + " m → 切 2D 才咬合");
             Report.AppendLine("  拉杆 " + Pos(leverGo != null ? leverGo.transform : null) + "（3D 按 E，5 m 内）");
         }
         else Report.AppendLine("  ⚠ 第二封印模型缺失（Gear_Left / Gear_Right）");
@@ -1693,31 +1704,35 @@ public static class V2Act1Setup
                 out fh, 200f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore) ? fh.point.y : a.position.y - 8f;
             Vector3 pos = new Vector3(a.position.x + cpOffsets[i], floorY, 0f);
 
-            // 光柱
+            // 视觉：地面一个特殊的圆圈（不需要立柱，避免丑）
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             go.name = "Checkpoint_" + (i + 1);
             go.transform.SetParent(parent, false);
-            go.transform.position = pos + Vector3.up * 2.5f;
-            go.transform.localScale = new Vector3(1.6f, 2.5f, 1.6f);
+            go.transform.position = pos + Vector3.up * 0.03f;
+            go.transform.localScale = new Vector3(3.4f, 0.02f, 3.4f);   // 半径 1.7 m 的薄圆盘
             Collider cc = go.GetComponent<Collider>();
             if (cc != null) Object.DestroyImmediate(cc);
             Renderer r = go.GetComponent<Renderer>();
             if (r != null)
             {
-                r.material.color = new Color(0.4f, 0.7f, 0.9f, 0.25f);
+                r.material.color = new Color(0.35f, 0.75f, 1f, 0.75f);
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
 
-            // 地面圆环
-            GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            ring.name = "Checkpoint_Ring_" + (i + 1);
-            ring.transform.SetParent(go.transform, false);
-            ring.transform.localPosition = new Vector3(0f, -0.98f, 0f);
-            ring.transform.localScale = new Vector3(1.3f, 0.02f, 1.3f);
-            Collider rc = ring.GetComponent<Collider>();
-            if (rc != null) Object.DestroyImmediate(rc);
-            Renderer rr = ring.GetComponent<Renderer>();
-            if (rr != null) rr.material.color = new Color(0.5f, 0.9f, 1f, 0.6f);
+            // 内圈（小一号，深色，做出"圆环"观感）
+            GameObject inner = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            inner.name = "Checkpoint_Inner_" + (i + 1);
+            inner.transform.SetParent(go.transform, false);
+            inner.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+            inner.transform.localScale = new Vector3(0.62f, 1.2f, 0.62f);
+            Collider ic = inner.GetComponent<Collider>();
+            if (ic != null) Object.DestroyImmediate(ic);
+            Renderer ir = inner.GetComponent<Renderer>();
+            if (ir != null)
+            {
+                ir.material.color = new Color(0.08f, 0.2f, 0.28f, 0.9f);
+                ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
 
             CheckpointStation cp = go.AddComponent<CheckpointStation>();
             cp.label = cpLabels[i];

@@ -86,9 +86,18 @@ public static class SelfTest_Act3
                 Check(y > 20f, "齿轮离地挂起", "y=" + y.ToString("F1"));
                 Check(seal2.driverGear.name.StartsWith("Copy_"), "齿轮用的是复制模型", seal2.driverGear.name);
             }
-            float d = seal2.driverGear != null && seal2.drivenGear != null
+            float d3 = seal2.driverGear != null && seal2.drivenGear != null
                 ? Vector3.Distance(seal2.driverGear.position, seal2.drivenGear.position) : -1f;
-            Check(Mathf.Abs(d - 3.4f) < 0.6f, "两齿轮间距可咬合", "d=" + d.ToString("F2"));
+            Check(d3 > 20f, "两齿轮分挂左右两墙（3D 咬不上）", "3D 间距=" + d3.ToString("F1") + " m");
+            Check(seal2.driver2D != null && seal2.driven2D != null, "2D 副本已接（咬合靠 2D）");
+            if (seal2.driver2D != null && seal2.driven2D != null)
+            {
+                float d2 = Vector2.Distance(new Vector2(seal2.driver2D.position.x, seal2.driver2D.position.y),
+                    new Vector2(seal2.driven2D.position.x, seal2.driven2D.position.y));
+                float need = seal2.driverRadius + seal2.drivenRadius;
+                Check(Mathf.Abs(d2 - need) < 0.5f, "2D 副本间距 = 半径和（切 2D 即咬合）",
+                    "2D 间距=" + d2.ToString("F2") + " 半径和=" + need.ToString("F2"));
+            }
         }
 
         GameObject lever = FindByName("Copy_Central_Lever");
