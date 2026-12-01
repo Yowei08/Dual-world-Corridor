@@ -1194,7 +1194,7 @@ public static class V2Act1Setup
         laser.invulnerableTime = 1f;
 
         // 扫到人 = 回退到本关起点。起点必须在整个扇形范围之外（门槛 X=538 在扇面夹角外）
-        lm.respawnToCheckpointOnHit = true;
+        laser.respawnToCheckpointOnHit = true;
         Transform threshold = Find3D("Sanctum_Threshold_Lintel");
         if (threshold != null)
         {
@@ -1202,7 +1202,7 @@ public static class V2Act1Setup
             GameObject cp = new GameObject("Act3_Checkpoint");
             cp.transform.SetParent(parent, false);
             cp.transform.position = new Vector3(threshold.position.x, entryFloor + 1.2f, 0f);
-            lm.respawnPoint = cp.transform;
+            laser.respawnPoint = cp.transform;
             Report.AppendLine("  回退点: " + cp.transform.position.ToString("F1") + "（Sanctum_Threshold 门槛处，扇形外）");
         }
         else Report.AppendLine("  ⚠ 缺 Sanctum_Threshold_Lintel，回退点没建");
