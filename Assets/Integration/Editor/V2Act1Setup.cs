@@ -20,8 +20,10 @@ using UnityEngine.SceneManagement;
 
 public static class V2Act1Setup
 {
-    private const string SrcPath = "Assets/Scenes/Map1_Whitebox_Flow_v2.unity";
-    private const string DstPath = "Assets/Scenes/Map1_Whitebox_Flow_v2_第一幕机关版.unity";
+    // 生成源永远是"白模原版"（干净白盒）；输出覆盖 Map1_Whitebox_Flow_v2 本身 →
+    // 反复重建不会叠加物体，且场景 GUID 不变（Build Settings 引用不受影响）。
+    private const string SrcPath = "Assets/Scenes/Map1_Whitebox_Flow_v2_白模原版.unity";
+    private const string DstPath = "Assets/Scenes/Map1_Whitebox_Flow_v2.unity";
 
     private static readonly StringBuilder Report = new StringBuilder();
     private static List<Transform> all = new List<Transform>();
@@ -124,7 +126,8 @@ public static class V2Act1Setup
         AddSpot(spotNames, spotPos, "3.01 躲激光掩体", "Laser_Cover_Left_Column");
         AddSpot(spotNames, spotPos, "3.02 浇水树苗", "Watering_Can_And_Sprout");
         AddSpot(spotNames, spotPos, "3.03 第二封印拉杆齿轮", "Seal_2_Prism_And_Gears");
-        AddSpot(spotNames, spotPos, "3.03 第三封印棱镜", "Seal_3_Past_Clone_Plate");
+        spotNames.Add("3.03 第三封印棱镜");
+        spotPos.Add(new Vector3(650f, 19f, -6.4f));   // 大厅内 3D 棱镜位置（Seal_3 占位符只在 2D 世界）
 
         tp.spotNames = spotNames.ToArray();
         tp.spots = spotPos.ToArray();

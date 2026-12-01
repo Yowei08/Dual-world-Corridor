@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 
 public static class SelfTest_Act3
 {
-    private const string ScenePath = "Assets/Scenes/Map1_Whitebox_Flow_v2_第一幕机关版.unity";
+    private const string ScenePath = "Assets/Scenes/Map1_Whitebox_Flow_v2.unity";
 
     private static int pass;
     private static int fail;
