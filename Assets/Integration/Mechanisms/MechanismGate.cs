@@ -21,6 +21,7 @@ public class MechanismGate : MonoBehaviour
 
     private Vector3 closedPosition;
     private Collider[] blockers;
+    private Collider2D[] blockers2D;
     private bool verified;
 
     private void Awake()
