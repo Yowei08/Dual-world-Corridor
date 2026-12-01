@@ -86,6 +86,8 @@ public static class V2Act1Setup
         EnsurePlayerAttack();  // 白模的 Player3D 上没挂 PlayerAttack，左键根本不攻击
         VerifyReachability();
 
+        BuildCollectiblesAndCheckpoints(rigRoot.transform);   // 手稿收集 + 每场景存档点
+
         // HUD + 传送
         GameObject hudGo = new GameObject("Act1Hud");
         Act1Hud hud = hudGo.AddComponent<Act1Hud>();
@@ -1597,6 +1599,107 @@ public static class V2Act1Setup
         foreach (Collider2D c2 in go.GetComponentsInChildren<Collider2D>(true)) Object.DestroyImmediate(c2);
 
         return go;
+    }
+
+    // ---------------- 手稿收集 + 每个大场景一个存档点 ----------------
+    // 手稿：直接挂在白模现成的 *Manuscript* 占位物上（不改模型），走近按 E 收集
+    // 存档点：第一/二/三/四场景入口各一个，走近按 E 存档，F9 回溯
+    private static void BuildCollectiblesAndCheckpoints(Transform parent)
+    {
+        Report.AppendLine("--- 手稿收集 ---");
+
+        ManuscriptRegistry.ResetCounters();
+
+        string[] manuscriptNames =
+        {
+            "Manuscript_Vista",
+            "Left_Manuscript_Lookout",
+            "Manuscript_02_Pedestal",
+            "Manuscript_Winch_Wing",
+            "Cliff_Manuscript",
+            "Echo_Manuscript",
+        };
+
+        int added = 0;
+        foreach (string n in manuscriptNames)
+        {
+            bool used2D = false;
+            Transform t = Find3D(n);
+            if (t == null) { t = Find2D(n); used2D = t != null; }
+            if (t == null) { Report.AppendLine("  ⚠ 缺手稿占位: " + n); continue; }
+
+            if (t.GetComponent<ManuscriptItem>() == null)
+            {
+                ManuscriptItem mi = t.gameObject.AddComponent<ManuscriptItem>();
+                mi.displayName = n;
+                mi.player = player3D;
+                mi.radius = 3.5f;
+                mi.spotHint = "(" + t.position.ToString("F1") + ")";
+                added++;
+            }
+
+            Report.AppendLine("  手稿 " + n + (used2D ? " [2D] " : " [3D] ") + Pos(t));
+        }
+        Report.AppendLine("  共 " + added + " 份手稿（走近按 E 收集）");
+
+        // ── 存档点 ──
+        Report.AppendLine("--- 存档点 ---");
+
+        GameObject restoreGo = new GameObject("CheckpointRestore");
+        CheckpointRestore cr = restoreGo.AddComponent<CheckpointRestore>();
+        cr.player3D = player3D;
+        cr.player2D = player2D;
+
+        string[] cpLabels = { "第一展厅入口", "第二展厅入口", "第三展厅入口", "第四场景入口" };
+        string[] cpAnchors = { "Sprout_And_Stump", "A2_3D_Counterweight_Gate_Door_Lift_01", "Sanctum_Threshold_Lintel", "Seal_Gate_Lintel" };
+        float[] cpOffsets = { -6f, -8f, -6f, 6f };
+
+        for (int i = 0; i < cpAnchors.Length; i++)
+        {
+            Transform a = Find3D(cpAnchors[i]);
+            if (a == null) { Report.AppendLine("  ⚠ 缺存档点锚点: " + cpAnchors[i]); continue; }
+
+            // 从门梁下方开始打射线，避免命中门梁/拱顶本身
+            float startY = Mathf.Min(a.position.y, 20f) + 2f;
+            RaycastHit fh;
+            float floorY = Physics.Raycast(new Vector3(a.position.x + cpOffsets[i], startY, 0f), Vector3.down,
+                out fh, 200f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore) ? fh.point.y : a.position.y - 8f;
+            Vector3 pos = new Vector3(a.position.x + cpOffsets[i], floorY, 0f);
+
+            // 光柱
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = "Checkpoint_" + (i + 1);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos + Vector3.up * 2.5f;
+            go.transform.localScale = new Vector3(1.6f, 2.5f, 1.6f);
+            Collider cc = go.GetComponent<Collider>();
+            if (cc != null) Object.DestroyImmediate(cc);
+            Renderer r = go.GetComponent<Renderer>();
+            if (r != null)
+            {
+                r.material.color = new Color(0.4f, 0.7f, 0.9f, 0.25f);
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            // 地面圆环
+            GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ring.name = "Checkpoint_Ring_" + (i + 1);
+            ring.transform.SetParent(go.transform, false);
+            ring.transform.localPosition = new Vector3(0f, -0.98f, 0f);
+            ring.transform.localScale = new Vector3(1.3f, 0.02f, 1.3f);
+            Collider rc = ring.GetComponent<Collider>();
+            if (rc != null) Object.DestroyImmediate(rc);
+            Renderer rr = ring.GetComponent<Renderer>();
+            if (rr != null) rr.material.color = new Color(0.5f, 0.9f, 1f, 0.6f);
+
+            CheckpointStation cp = go.AddComponent<CheckpointStation>();
+            cp.label = cpLabels[i];
+            cp.player3D = player3D;
+            cp.player2D = player2D;
+            cp.radius = 4.5f;
+
+            Report.AppendLine("  存档点 " + cpLabels[i] + " @ " + pos.ToString("F1"));
+        }
     }
 
     // ---------------- 工具 ----------------

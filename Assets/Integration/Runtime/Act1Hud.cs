@@ -158,6 +158,9 @@ public class Act1Hud : MonoBehaviour
             + (frag2 == null ? "已拾取" : (frag2.activeInHierarchy ? "已出现（走过去按 E）" : "隐藏（棱镜未导通）"))
             + "   残影: " + (AbilityState.Echo ? "✅ 已解锁" : "未解锁"));
 
+        sb.AppendLine("--- 手稿 / 存档点 ---   手稿: " + ManuscriptRegistry.Collected + " / " + ManuscriptRegistry.Total
+            + "   存档点: " + CheckpointStation.SavedLabel + "（按 F9 回溯）");
+
         sb.AppendLine("--- 3.03 三封印 → 天象厅巨门 ---");
         if (seals != null)
         {
