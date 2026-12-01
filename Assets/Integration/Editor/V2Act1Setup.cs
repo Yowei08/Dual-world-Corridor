@@ -76,6 +76,7 @@ public static class V2Act1Setup
         BuildShieldGuard();                                                // 2.02 正面盾巡卫
         BuildPrism2(rigRoot.transform);                                    // 2.03 聚光棱镜 + 碎片二
         BuildEcho2(rigRoot.transform);                                     // 2.05 残影双开 + 出口门
+        BuildLaser3(rigRoot.transform);                                    // 3.01 异面立柱躲扫描
         MirrorSliderMechanism prism203 = FindPrism();
 
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
@@ -113,6 +114,7 @@ public static class V2Act1Setup
         AddSpot(spotNames, spotPos, "2.03 碎片二", "Fragment_02");
         AddSpot(spotNames, spotPos, "2.05 A板(2D)", "A_Past_Clone_Plate");
         AddSpot(spotNames, spotPos, "2.05 B板(3D)", "B_Reality_Exit_Plate");
+        AddSpot(spotNames, spotPos, "3.01 躲激光掩体", "Laser_Cover_Left_Column");
 
         tp.spotNames = spotNames.ToArray();
         tp.spots = spotPos.ToArray();
@@ -1144,6 +1146,75 @@ public static class V2Act1Setup
         else Report.AppendLine("  ⚠ 缺 Echo_Double_Lock_Lintel，出口门没建");
     }
 
+    // ---------------- 3.01 异面立柱躲扫描 ----------------
+    // 策划案 5.3-1：走廊右半边无遮挡，高处慢速激光眼锁定 2.5s；左墙 3 根大理石柱，
+    // 进入柱子 Z 区间按 Q 切 2D，柱子投影挡住激光，扫过后再切回 3D 前进。
+    private static void BuildLaser3(Transform parent)
+    {
+        Report.AppendLine("--- 3.01 异面立柱躲扫描 ---");
+
+        Transform eyeAnchor = Find3D("Laser_Eye");
+        List<Transform> covers = FindAll3D("Laser_Cover_Left_Column");
+
+        if (eyeAnchor == null || covers.Count == 0)
+        {
+            Report.AppendLine("  锚点缺失: Laser_Eye / Laser_Cover_Left_Column");
+            problems++;
+            return;
+        }
+
+        GameObject rig = new GameObject("Mech_301_Laser");
+        rig.transform.SetParent(parent, false);
+        rig.transform.position = eyeAnchor.position;
+
+        // 扫描眼挂在 rig 下：rig 负责初始俯角（朝掩体质心），子眼负责左右摆
+        Vector3 focus = Vector3.zero;
+        foreach (Transform c in covers) focus += c.position;
+        focus /= covers.Count;
+
+        Vector3 dir = focus - eyeAnchor.position;
+        if (dir.sqrMagnitude > 0.01f)
+        {
+            rig.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+        }
+
+        GameObject sweepEye = new GameObject("Laser_Eye_Sweep");
+        sweepEye.transform.SetParent(rig.transform, false);
+
+        LaserCoverMechanism lm = rig.AddComponent<LaserCoverMechanism>();
+        lm.eye = sweepEye.transform;
+        lm.player = player3D;
+        lm.beamIn = DimensionMode.Present3D;
+        lm.beamLength = 30f;
+        lm.sweepDegrees = 20f;
+        lm.period = 5f;
+        lm.knockback = 3f;
+        lm.hitCooldown = 1.2f;
+        lm.invulnerableTime = 1f;
+
+        int added = 0;
+        foreach (Transform c in covers)
+        {
+            if (c.GetComponent<DimensionCover>() == null)
+            {
+                DimensionCover dc = c.gameObject.AddComponent<DimensionCover>();
+                dc.existsIn = DimensionMode.Present3D;
+                dc.toggleRenderers = false;
+                added++;
+            }
+        }
+
+        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根");
+        Report.AppendLine("  掩体: " + string.Join(", ", covers.ConvertAll(t => Pos(t)).ToArray()));
+
+        // 传送点由调用方统一填，这里先记下推荐站位（第一根柱子）
+        Transform firstCover = covers[0];
+        if (firstCover != null)
+        {
+            Report.AppendLine("  推荐站位（掩体后）: " + Pos(firstCover));
+        }
+    }
+
     // ---------------- 工具 ----------------
 
     private static ActivateOnEvent MakeRevealer(GameObject target, Transform parent)
@@ -1154,6 +1225,18 @@ public static class V2Act1Setup
         aoe.target = target;
         aoe.setActive = true;
         return aoe;
+    }
+
+    private static List<Transform> FindAll3D(string name)
+    {
+        List<Transform> list = new List<Transform>();
+        foreach (Transform t in all)
+        {
+            if (t.name != name) continue;
+            if (world2D != null && t.IsChildOf(world2D)) continue;
+            list.Add(t);
+        }
+        return list;
     }
 
     private static void AddSpot(List<string> names, List<Vector3> positions, string label, string anchor)
