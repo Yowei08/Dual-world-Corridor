@@ -67,6 +67,8 @@ Shader "Timeworn/Reality Stone"
             #pragma fragment Fragment
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_instancing
@@ -230,6 +232,23 @@ Shader "Timeworn/Reality Stone"
                 }
 
                 half3 color = albedo * lit;
+
+                // URP Additional Point Lights (Forward+ Cluster Light Loop) for warm/cyan room atmosphere
+                #if defined(_ADDITIONAL_LIGHTS)
+                {
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = p;
+                    inputData.normalizedScreenSpaceUV = screenUV;
+                    uint pixelLightCount = GetAdditionalLightsCount();
+                    half3 addLightAccum = half3(0.0h, 0.0h, 0.0h);
+                    LIGHT_LOOP_BEGIN(pixelLightCount)
+                        Light addLight = GetAdditionalLight(lightIndex, p);
+                        half addNdotL = saturate(dot(n, addLight.direction) * 0.72h + 0.28h);
+                        addLightAccum += addLight.color * (addLight.distanceAttenuation * addNdotL);
+                    LIGHT_LOOP_END
+                    color += albedo * addLightAccum * (1.0h - _Cloud * 0.75h) * 0.72h;
+                }
+                #endif
 
                 // Soft pearl top-edge sheen for clean miniature readability
                 half fresnel = pow(1.0h - saturate(dot(n, view)), 3.0h);

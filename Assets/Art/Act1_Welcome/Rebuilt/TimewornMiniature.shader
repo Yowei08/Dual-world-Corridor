@@ -51,6 +51,8 @@ Shader "Timeworn/Act1 Miniature"
             #pragma fragment Frag
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_instancing
@@ -198,6 +200,22 @@ Shader "Timeworn/Act1 Miniature"
 
                     half3 pastelShadow = lerp(half3(0.90h, 0.94h, 1.02h), half3(1.04h, 1.02h, 0.98h), litFactor);
                     half3 realCol = realAlbedo * shade * pastelShadow * lerp(half3(0.84h, 0.89h, 0.97h), half3(1.0h, 1.0h, 1.0h), ssao3D);
+
+                    #if defined(_ADDITIONAL_LIGHTS)
+                    {
+                        InputData inputData = (InputData)0;
+                        inputData.positionWS = p;
+                        inputData.normalizedScreenSpaceUV = screenUV;
+                        uint pixelLightCount = GetAdditionalLightsCount();
+                        half3 addLightAccum = half3(0.0h, 0.0h, 0.0h);
+                        LIGHT_LOOP_BEGIN(pixelLightCount)
+                            Light addLight = GetAdditionalLight(lightIndex, p);
+                            half addNdotL = saturate(dot(n, addLight.direction) * 0.72h + 0.28h);
+                            addLightAccum += addLight.color * (addLight.distanceAttenuation * addNdotL);
+                        LIGHT_LOOP_END
+                        realCol += realAlbedo * addLightAccum * (1.0h - isCloud3D * 0.8h) * 0.65h;
+                    }
+                    #endif
 
                     albedo = lerp(realCol, albedo, isPast2D);
                 }
