@@ -15,7 +15,7 @@ public class MirrorSliderMechanism : MonoBehaviour
     [Tooltip("每次摇手轮，棱镜沿 X 移动多少")]
     public float stepX = 2.5f;
     [Tooltip("激光命中水晶的判定范围（|ΔX|）")]
-    public float alignTolerance = 2f;
+    public float alignTolerance = 2.5f;
     [Tooltip("对准后需要保持多久才算导通")]
     public float holdTime = 0.25f;
     [Tooltip("必须在 2D 才能导通")]

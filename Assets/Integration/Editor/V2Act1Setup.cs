@@ -942,10 +942,10 @@ public static class V2Act1Setup
         mm.receiver = crystal;
         mm.player = player3D;
         mm.stepX = 0.5f;
-        mm.alignTolerance = 2f;
+        mm.alignTolerance = 2.5f;
         mm.holdTime = 0.25f;
         mm.requirePastToSolve = true;        // 必须在 2D 里才算导通
-        mm.interactRadius = 6f;
+        mm.interactRadius = 10f;
         mm.beamLength = 24f;
 
         // 锚点位置一律以白模导航为准，不做任何调整
