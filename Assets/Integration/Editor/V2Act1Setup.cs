@@ -1149,6 +1149,11 @@ public static class V2Act1Setup
     // ---------------- 3.01 异面立柱躲扫描 ----------------
     // 策划案 5.3-1：走廊右半边无遮挡，高处慢速激光眼锁定 2.5s；左墙 3 根大理石柱，
     // 进入柱子 Z 区间按 Q 切 2D，柱子投影挡住激光，扫过后再切回 3D 前进。
+    // ---------------- 3.01 异面立柱躲扫描 ----------------
+    // 策划案 5.3-1 + 定稿口径：
+    //   激光眼在地面打出左右扫动的红色光斑，站进红色 = 被扫中 → 回退本关起点；
+    //   每根柱子【背离机械眼的一侧】有一个 3×3 方形安全区（绿色地面块），站进去绝对安全。
+    //   判定是区域判定，不做实时遮挡计算（避免边界抖动）。
     private static void BuildLaser3(Transform parent)
     {
         Report.AppendLine("--- 3.01 异面立柱躲扫描 ---");
@@ -1167,15 +1172,15 @@ public static class V2Act1Setup
         rig.transform.SetParent(parent, false);
         rig.transform.position = eyeAnchor.position;
 
-        // 扫描眼挂在 rig 下：rig 负责初始俯角（朝掩体质心），子眼负责左右摆
+        // 扫描基准朝向：朝掩体质心（带俯角）
         Vector3 focus = Vector3.zero;
         foreach (Transform c in covers) focus += c.position;
         focus /= covers.Count;
 
-        Vector3 dir = focus - eyeAnchor.position;
-        if (dir.sqrMagnitude > 0.01f)
+        Vector3 toFocus = focus - eyeAnchor.position;
+        if (toFocus.sqrMagnitude > 0.01f)
         {
-            rig.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            rig.transform.rotation = Quaternion.LookRotation(toFocus.normalized, Vector3.up);
         }
 
         GameObject sweepEye = new GameObject("Laser_Eye_Sweep");
@@ -1186,34 +1191,40 @@ public static class V2Act1Setup
         laser.player = player3D;
         laser.player2D = player2D;
         laser.beamIn = DimensionMode.Present3D;
-        laser.beamLength = 30f;
+        laser.beamLength = 26f;
         laser.sweepDegrees = 20f;
         laser.period = 5f;
+        laser.bandHalfAngle = 8f;
         laser.knockback = 3f;
         laser.hitCooldown = 1.2f;
-        laser.invulnerableTime = 1f;
+        laser.invulnerableTime = 1.5f;
 
-        // 扫到人 = 回退到本关起点。起点必须在整个扇形范围之外（门槛 X=538 在扇面夹角外）
+        // 回退点：门槛（扇面夹角外，回退后不会被立刻再抓）
         laser.respawnToCheckpointOnHit = true;
         Transform threshold = Find3D("Sanctum_Threshold_Lintel");
         if (threshold != null)
         {
-            float entryFloor = RaycastFloor(threshold.position);
+            float tFloor = RaycastFloor(threshold.position);
             GameObject cp = new GameObject("Act3_Checkpoint");
             cp.transform.SetParent(parent, false);
-            cp.transform.position = new Vector3(threshold.position.x, entryFloor + 1.2f, 0f);
+            cp.transform.position = new Vector3(threshold.position.x, tFloor + 1.2f, 0f);
             laser.respawnPoint = cp.transform;
-            Report.AppendLine("  回退点: " + cp.transform.position.ToString("F1") + "（Sanctum_Threshold 门槛处，扇形外）");
+            Report.AppendLine("  回退点: " + cp.transform.position.ToString("F1") + "（门槛处，光斑夹角外）");
         }
-        else Report.AppendLine("  ⚠ 缺 Sanctum_Threshold_Lintel，回退点没建");
+        else Report.AppendLine("  ⚠ 缺 Sanctum_Threshold_Lintel");
 
-        int added = 0;
-        List<Rect> shadowRects = new List<Rect>();
+        // ── 柱子：碰撞箱对齐视觉并钳制到 1.8 m（修过世界/局部缩放换算）──
+        Vector2 eye2 = new Vector2(eyeAnchor.position.x, eyeAnchor.position.z);
+        int wallLayer = LayerMask.NameToLayer("Wall");
+        if (wallLayer < 0) wallLayer = 8;
+
+        List<Rect> safeZones = new List<Rect>();
+        float zoneSize = 3f;
 
         foreach (Transform c in covers)
         {
-            // 1) 碰撞箱对齐视觉（之前碰撞箱比柱子大很多，挡路又挡不准）
             Physics.SyncTransforms();
+
             Bounds vb = new Bounds(c.position, Vector3.zero);
             bool hasVisual = false;
             foreach (Renderer rr in c.GetComponentsInChildren<Renderer>(true))
@@ -1225,57 +1236,78 @@ public static class V2Act1Setup
             BoxCollider col = c.GetComponent<BoxCollider>();
             if (col == null) col = c.gameObject.AddComponent<BoxCollider>();
             col.isTrigger = false;
+
             if (hasVisual)
             {
+                Vector3 ls0 = c.lossyScale;
                 col.center = c.InverseTransformPoint(vb.center);
-                Vector3 ls0 = c.lossyScale; col.size = new Vector3(vb.size.x / Mathf.Max(0.01f, ls0.x), vb.size.y / Mathf.Max(0.01f, ls0.y), vb.size.z / Mathf.Max(0.01f, ls0.z));
+                col.size = new Vector3(vb.size.x / Mathf.Max(0.01f, ls0.x),
+                                       vb.size.y / Mathf.Max(0.01f, ls0.y),
+                                       vb.size.z / Mathf.Max(0.01f, ls0.z));
             }
 
-            // 2) 维度开关（2D 里这根柱子交给白模的投影柱表现）
-            if (c.GetComponent<DimensionCover>() == null)
-            {
-                DimensionCover dc = c.gameObject.AddComponent<DimensionCover>();
-                dc.existsIn = DimensionMode.Present3D;
-                dc.toggleRenderers = false;
-                added++;
-            }
-
-            // 3) 柱子碰撞箱钳制到 1.8 m（不再需要 3D 遮挡体，判定走柱影矩形）
             Vector3 ls2 = c.lossyScale;
             col.size = new Vector3(Mathf.Min(col.size.x * ls2.x, 1.8f) / Mathf.Max(0.01f, ls2.x),
                                    col.size.y,
                                    Mathf.Min(col.size.z * ls2.z, 1.8f) / Mathf.Max(0.01f, ls2.z));
             Physics.SyncTransforms();
-            // 4) 登记柱子的 XZ 占地（判定"玩家是否在柱影里"用）
-            Vector3 ws = c.lossyScale;
-            float wx = col.size.x * ws.x;
-            float wz = col.size.z * ws.z;
-            shadowRects.Add(new Rect(c.position.x - wx * 0.5f, c.position.z - wz * 0.5f, wx, wz));
+
+            if (c.GetComponent<DimensionCover>() == null)
+            {
+                DimensionCover dc = c.gameObject.AddComponent<DimensionCover>();
+                dc.existsIn = DimensionMode.Present3D;
+                dc.toggleRenderers = false;
+            }
+
+            // ── 安全区：柱子"背离机械眼"的一侧 ──
+            Vector2 col2 = new Vector2(c.position.x, c.position.z);
+            Vector2 away = (col2 - eye2);
+            if (away.sqrMagnitude < 0.01f) away = new Vector2(0f, -1f);
+            away.Normalize();
+
+            float worldHalfDepth = Mathf.Max(col.size.z * ls2.z, col.size.x * ls2.x) * 0.5f;
+            Vector2 zoneCenter = col2 + away * (worldHalfDepth + zoneSize * 0.5f + 0.2f);
+
+            float zoneY = c.position.y;
+            RaycastHit gh;
+            if (Physics.Raycast(new Vector3(zoneCenter.x, c.position.y + 12f, zoneCenter.y), Vector3.down,
+                                out gh, 60f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore))
+            {
+                zoneY = gh.point.y;
+            }
+
+            safeZones.Add(new Rect(zoneCenter.x - zoneSize * 0.5f, zoneCenter.y - zoneSize * 0.5f, zoneSize, zoneSize));
+
+            // 绿色地面块（可见，告诉玩家可以站这儿）
+            GameObject zoneVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            zoneVisual.name = "SafeZone_3.01";
+            zoneVisual.transform.SetParent(parent, false);
+            zoneVisual.transform.position = new Vector3(zoneCenter.x, zoneY + 0.05f, zoneCenter.y);
+            zoneVisual.transform.localScale = new Vector3(zoneSize, 0.08f, zoneSize);
+            Collider zc = zoneVisual.GetComponent<Collider>();
+            if (zc != null) Object.DestroyImmediate(zc);
+            Renderer zr = zoneVisual.GetComponent<Renderer>();
+            if (zr != null) zr.material.color = new Color(0.25f, 1f, 0.45f);
+
+            Report.AppendLine("  安全区: 中心(" + zoneCenter.x.ToString("F1") + ", " + zoneCenter.y.ToString("F1")
+                + ") 3×3 m，位于柱子背离机械眼一侧");
         }
 
-        laser.SetShadowRects(shadowRects.ToArray());
+        laser.SetSafeZones(safeZones.ToArray());
 
-        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "（俯角朝掩体质心）/ 掩体柱 " + added + " 根（碰撞箱已对齐视觉）");
-        foreach (Rect r in shadowRects)
-        {
-            Report.AppendLine("  柱影占地: 中心(" + (r.center.x).ToString("F1") + ", " + (r.center.y).ToString("F1")
-                + ") 尺寸 " + r.width.ToString("F2") + "×" + r.height.ToString("F2"));
-        }
-
-        // 2D 投影封锁：扇形落地区间在 2D 世界里用高墙封住（切 2D 也过不去，逼玩家 3D 走柱后）
-        Vector3 apex = eyeAnchor.position;
-        Vector3 baseDir = (focus - apex);
+        // ── 2D 投影封锁：切 2D 也过不去，逼玩家在 3D 走安全区 ──
+        Vector3 baseDir = focus - eyeAnchor.position;
         baseDir.y = 0f;
         if (baseDir.sqrMagnitude > 0.001f)
         {
             baseDir.Normalize();
 
-            float minX = apex.x, maxX = apex.x;
+            float minX = eyeAnchor.position.x, maxX = eyeAnchor.position.x;
             for (int i = 0; i <= 20; i++)
             {
                 float a = Mathf.Lerp(-20f, 20f, (float)i / 20f);
                 Vector3 d = Quaternion.AngleAxis(a, Vector3.up) * baseDir;
-                Vector3 p = apex + d * 24f;
+                Vector3 p = eyeAnchor.position + d * 24f;
                 minX = Mathf.Min(minX, p.x);
                 maxX = Mathf.Max(maxX, p.x);
             }
@@ -1291,22 +1323,12 @@ public static class V2Act1Setup
             wall2D.transform.position = new Vector3(midX, floor2D + 3f, 200f);
             BoxCollider2D wbc = wall2D.AddComponent<BoxCollider2D>();
             wbc.size = new Vector2(width, 6f);
-
-            int wallLayer = LayerMask.NameToLayer("Wall");
-            if (wallLayer < 0) wallLayer = 8;
             wall2D.layer = wallLayer;
 
-            Report.AppendLine("  2D 投影封锁: X [" + minX.ToString("F1") + ", " + maxX.ToString("F1")
-                + "] 高 6 m（Wall 层，切 2D 无法穿过）");
+            Report.AppendLine("  2D 投影封锁: X [" + minX.ToString("F1") + ", " + maxX.ToString("F1") + "] 高 6 m");
         }
-        Report.AppendLine("  掩体: " + string.Join(", ", covers.ConvertAll(t => Pos(t)).ToArray()));
 
-        // 传送点由调用方统一填，这里先记下推荐站位（第一根柱子）
-        Transform firstCover = covers[0];
-        if (firstCover != null)
-        {
-            Report.AppendLine("  推荐站位（掩体后）: " + Pos(firstCover));
-        }
+        Report.AppendLine("  眼 " + Pos(eyeAnchor) + "，光斑 ±8°/±20° 扫描，周期 5 s，射程 26 m");
     }
 
     // ---------------- 工具 ----------------

@@ -1,17 +1,11 @@
 // LaserCoverMechanism.cs
 // 异面掩体潜行（对应策划案 5.3-1 / 交接表 3.01）
 //
-// 玩法（策划口径）：
-//   - 激光眼把光打到地面，形成一块【左右扫动的地面光斑】（扇形面，会移动）
-//   - 玩家站在光斑照亮的地面里 = 被扫中 → 回退到本关起点
-//   - 柱子会挡住光：光斑打到柱子就截断，柱子后面没有红色 → 躲那儿安全
-//
-// 关键：光斑不是"整块平移"，而是每帧逐根射线重新算长度（被柱子截断），
-// 所以柱子后面是真的没有投影，不是盖一块深色。
-//
-// 判定（顶视图几何）：
-//   1) 玩家在当前光斑夹角内（相对当前扫描角 ±bandHalfAngle）
-//   2) 眼→玩家连线没有被柱子占地挡住（被挡 = 柱影里 = 安全）
+// 玩法（策划定稿）：
+//   - 激光眼在地面打出【左右扫动的红色光斑】，站进红色 = 被扫中 → 回退到本关起点
+//   - 每根柱子背离机械眼的一侧有一个【方形安全区】（绿色地面块），
+//     站在安全区里绝对不会被扫到
+// 判定特意做成"区域判定"，不做实时遮挡计算，避免边界抖动。
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -32,7 +26,7 @@ public class LaserCoverMechanism : MonoBehaviour
     public float beamLength = 24f;
     [Tooltip("命中冷却")]
     public float hitCooldown = 1.2f;
-    [Tooltip("光斑采样精度（越大越平滑，越费）")]
+    [Tooltip("光斑采样精度")]
     public int bandSamples = 16;
 
     [Header("引用")]
@@ -44,8 +38,9 @@ public class LaserCoverMechanism : MonoBehaviour
 
     [Header("表现")]
     public Color bandColor = new Color(1f, 0.16f, 0.16f, 0.38f);
+    public Color safeColor = new Color(0.2f, 1f, 0.45f, 0.55f);
     public bool showBand = true;
-    [Tooltip("旧的细激光线（已废），默认关掉")]
+    [Tooltip("旧的细激光线（已废）")]
     public bool showBeamLine = false;
 
     [Header("命中反馈")]
@@ -60,19 +55,22 @@ public class LaserCoverMechanism : MonoBehaviour
     public UnityEvent onPlayerSafe;
 
     public bool PlayerInBeam { get; private set; }
+    public bool PlayerInSafeZone { get; private set; }
     public float CurrentYaw { get; private set; }
 
     private GameObject bandGo;
     private Mesh bandMesh;
+    private GameObject safeRoot;
     private bool built;
-    private Rect[] shadowRects;
+
+    /// <summary>安全区（世界 XZ 矩形）。站进去就不会被扫到。</summary>
+    private Rect[] safeZones;
 
     private float nextHitTime;
     private float invulnerableUntil;
     private bool wasInBeam;
 
-    /// <summary>登记掩体柱的世界 XZ 占地（判定柱影 + 光斑截断都用它）。</summary>
-    public void SetShadowRects(Rect[] rects) { shadowRects = rects; }
+    public void SetSafeZones(Rect[] zones) { safeZones = zones; }
 
     private void Awake()
     {
@@ -84,7 +82,7 @@ public class LaserCoverMechanism : MonoBehaviour
 
     private void Start()
     {
-        if (showBand) BuildBandObject();
+        if (showBand) BuildVisuals();
     }
 
     private void Update()
@@ -92,6 +90,7 @@ public class LaserCoverMechanism : MonoBehaviour
         bool active = DimensionState.ActiveIn(beamIn);
 
         if (bandGo != null && bandGo.activeSelf != active) bandGo.SetActive(active);
+        if (safeRoot != null && safeRoot.activeSelf != active) safeRoot.SetActive(active);
 
         if (!active)
         {
@@ -107,131 +106,6 @@ public class LaserCoverMechanism : MonoBehaviour
         Sweep();
     }
 
-    // ---------------- 地面光斑（每帧被柱子截断） ----------------
-
-    private void BuildBandObject()
-    {
-        if (built || eye == null) return;
-        built = true;
-
-        bandGo = new GameObject("Laser_GroundBand");
-        MeshFilter mf = bandGo.AddComponent<MeshFilter>();
-        bandMesh = new Mesh();
-        bandMesh.MarkDynamic();
-        mf.sharedMesh = bandMesh;
-
-        MeshRenderer mr = bandGo.AddComponent<MeshRenderer>();
-        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        mr.receiveShadows = false;
-
-        Shader shader = Shader.Find("Sprites/Default");
-        if (shader != null)
-        {
-            Material m = new Material(shader);
-            m.color = bandColor;
-            mr.material = m;
-        }
-
-        if (!showBeamLine)
-        {
-            foreach (LineRenderer lr in GetComponentsInChildren<LineRenderer>(true)) lr.enabled = false;
-        }
-    }
-
-    /// <summary>按当前扫描角重建光斑：每条采样射线都被柱子截断，柱后无光。</summary>
-    private void RebuildBand()
-    {
-        if (eye == null) return;
-
-        Vector3 origin = eye.position;
-        Vector3 baseDir = BaseDir();
-
-        int steps = Mathf.Max(4, bandSamples);
-        Vector2 eye2 = new Vector2(origin.x, origin.z);
-
-        List<Vector3> verts = new List<Vector3>(steps + 2);
-        List<int> tris = new List<int>(steps * 3);
-        int groundMask = LayerMask.GetMask("Ground");
-
-        verts.Add(origin);   // 0 = 光源
-
-        for (int i = 0; i <= steps; i++)
-        {
-            float offset = Mathf.Lerp(-bandHalfAngle, bandHalfAngle, (float)i / steps);
-            float a = CurrentYaw + offset;
-
-            Vector3 dir3 = Quaternion.AngleAxis(a, Vector3.up) * baseDir;
-            Vector2 dir2 = new Vector2(dir3.x, dir3.z).normalized;
-
-            // 这条射线在顶视图上能被照多远（被柱子截断）
-            float reach = beamLength;
-            if (shadowRects != null)
-            {
-                foreach (Rect r in shadowRects)
-                {
-                    float t = RayRectDistance(eye2, dir2, r, beamLength);
-                    if (t >= 0f && t < reach) reach = t;
-                }
-            }
-
-            Vector3 wp = origin + dir3 * reach;
-
-            // 贴地
-            RaycastHit h;
-            if (Physics.Raycast(wp + Vector3.up * 6f, Vector3.down, out h, 160f, groundMask, QueryTriggerInteraction.Ignore))
-            {
-                wp = h.point + Vector3.up * 0.05f;
-            }
-
-            verts.Add(wp);
-        }
-
-        for (int i = 0; i < steps; i++)
-        {
-            tris.Add(0);
-            tris.Add(i + 1);
-            tris.Add(i + 2);
-        }
-
-        bandMesh.Clear();
-        bandMesh.SetVertices(verts);
-        bandMesh.SetTriangles(tris, 0);
-        bandMesh.RecalculateNormals();
-        bandMesh.RecalculateBounds();
-    }
-
-    /// <summary>2D 射线与矩形最近交点距离（无交返回 -1）。</summary>
-    private static float RayRectDistance(Vector2 o, Vector2 d, Rect r, float maxDist)
-    {
-        float tmin = 0f;
-        float tmax = maxDist;
-
-        for (int axis = 0; axis < 2; axis++)
-        {
-            float oo = axis == 0 ? o.x : o.y;
-            float dd = axis == 0 ? d.x : d.y;
-            float mn = axis == 0 ? r.xMin : r.yMin;
-            float mx = axis == 0 ? r.xMax : r.yMax;
-
-            if (Mathf.Abs(dd) < 1e-6f)
-            {
-                if (oo < mn || oo > mx) return -1f;   // 平行且在板外
-                continue;
-            }
-
-            float t1 = (mn - oo) / dd;
-            float t2 = (mx - oo) / dd;
-            if (t1 > t2) { float tmp = t1; t1 = t2; t2 = tmp; }
-
-            tmin = Mathf.Max(tmin, t1);
-            tmax = Mathf.Min(tmax, t2);
-
-            if (tmin > tmax) return -1f;
-        }
-
-        return tmin;
-    }
-
     // ---------------- 判定 ----------------
 
     private void Sweep()
@@ -244,6 +118,17 @@ public class LaserCoverMechanism : MonoBehaviour
         Vector3 toPlayer = player.position - origin;
         float dist = toPlayer.magnitude;
 
+        Vector2 p2 = new Vector2(player.position.x, player.position.z);
+
+        // ① 安全区：站进去直接安全
+        PlayerInSafeZone = InAnySafeZone(p2);
+        if (PlayerInSafeZone)
+        {
+            SetInBeam(false);
+            return;
+        }
+
+        // ② 是否在光斑夹角内
         bool inBand = false;
         if (dist > 0.2f && dist <= beamLength)
         {
@@ -251,30 +136,23 @@ public class LaserCoverMechanism : MonoBehaviour
             inBand = Mathf.Abs(Mathf.DeltaAngle(angle, CurrentYaw)) <= bandHalfAngle;
         }
 
-        bool hitPlayer = false;
-        if (inBand)
-        {
-            Vector2 e2 = new Vector2(origin.x, origin.z);
-            Vector2 p2 = new Vector2(player.position.x, player.position.z);
+        SetInBeam(inBand);
 
-            bool shadowed = false;
-            if (shadowRects != null)
-            {
-                foreach (Rect r in shadowRects)
-                {
-                    if (SegmentHitsRect(e2, p2, r)) { shadowed = true; break; }
-                }
-            }
-            hitPlayer = !shadowed;
-        }
-
-        SetInBeam(hitPlayer);
-
-        if (hitPlayer && Time.time >= nextHitTime)
+        if (inBand && Time.time >= nextHitTime)
         {
             ApplyHit(baseDir);
-            Debug.Log("[LaserCover] 玩家站在地面光斑里被扫中（光斑角 " + CurrentYaw.ToString("F1") + "°）");
+            Debug.Log("[LaserCover] 玩家站在红色光斑里被扫中（光斑角 " + CurrentYaw.ToString("F1") + "°）");
         }
+    }
+
+    private bool InAnySafeZone(Vector2 p)
+    {
+        if (safeZones == null) return false;
+        foreach (Rect r in safeZones)
+        {
+            if (r.Contains(p)) return true;
+        }
+        return false;
     }
 
     private Vector3 BaseDir()
@@ -283,6 +161,134 @@ public class LaserCoverMechanism : MonoBehaviour
         d.y = 0f;
         if (d.sqrMagnitude < 0.001f) d = Vector3.forward;
         return d.normalized;
+    }
+
+    // ---------------- 可视化 ----------------
+
+    private void BuildVisuals()
+    {
+        if (built || eye == null) return;
+        built = true;
+
+        // 光斑
+        bandGo = new GameObject("Laser_GroundBand");
+        MeshFilter mf = bandGo.AddComponent<MeshFilter>();
+        bandMesh = new Mesh();
+        bandMesh.MarkDynamic();
+        mf.sharedMesh = bandMesh;
+
+        MeshRenderer mr = bandGo.AddComponent<MeshRenderer>();
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader != null)
+        {
+            Material m = new Material(shader);
+            m.color = bandColor;
+            mr.material = m;
+        }
+
+        // 安全区绿色地面块
+        BuildSafeZoneVisuals();
+
+        if (!showBeamLine)
+        {
+            foreach (LineRenderer lr in GetComponentsInChildren<LineRenderer>(true)) lr.enabled = false;
+        }
+    }
+
+    private void BuildSafeZoneVisuals()
+    {
+        if (safeZones == null || safeZones.Length == 0) return;
+
+        safeRoot = new GameObject("Laser_SafeZones");
+        int groundMask = LayerMask.GetMask("Ground");
+
+        List<Vector3> verts = new List<Vector3>();
+        List<int> tris = new List<int>();
+
+        foreach (Rect r in safeZones)
+        {
+            Vector2[] corners =
+            {
+                new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin),
+                new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax),
+            };
+
+            int baseIdx = verts.Count;
+            foreach (Vector2 c in corners)
+            {
+                float y = 0f;
+                RaycastHit h;
+                if (Physics.Raycast(new Vector3(c.x, 60f, c.y), Vector3.down, out h, 200f, groundMask, QueryTriggerInteraction.Ignore))
+                {
+                    y = h.point.y + 0.07f;
+                }
+                verts.Add(new Vector3(c.x, y, c.y));
+            }
+
+            tris.Add(baseIdx); tris.Add(baseIdx + 1); tris.Add(baseIdx + 2);
+            tris.Add(baseIdx); tris.Add(baseIdx + 2); tris.Add(baseIdx + 3);
+        }
+
+        Mesh mesh = new Mesh();
+        mesh.vertices = verts.ToArray();
+        mesh.triangles = tris.ToArray();
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+
+        MeshFilter mf = safeRoot.AddComponent<MeshFilter>();
+        mf.sharedMesh = mesh;
+        MeshRenderer mr = safeRoot.AddComponent<MeshRenderer>();
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.receiveShadows = false;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader != null)
+        {
+            Material m = new Material(shader);
+            m.color = safeColor;
+            mr.material = m;
+        }
+    }
+
+    /// <summary>红色地面光斑：随扫描角左右移动的扇形。</summary>
+    private void RebuildBand()
+    {
+        if (eye == null) return;
+
+        Vector3 origin = eye.position;
+        Vector3 baseDir = BaseDir();
+        int steps = Mathf.Max(4, bandSamples);
+        int groundMask = LayerMask.GetMask("Ground");
+
+        List<Vector3> verts = new List<Vector3>(steps + 2);
+        List<int> tris = new List<int>(steps * 3);
+        verts.Add(origin);
+
+        for (int i = 0; i <= steps; i++)
+        {
+            float a = CurrentYaw + Mathf.Lerp(-bandHalfAngle, bandHalfAngle, (float)i / steps);
+            Vector3 dir3 = Quaternion.AngleAxis(a, Vector3.up) * baseDir;
+            Vector3 wp = origin + dir3 * beamLength;
+
+            RaycastHit h;
+            if (Physics.Raycast(wp + Vector3.up * 6f, Vector3.down, out h, 160f, groundMask, QueryTriggerInteraction.Ignore))
+            {
+                wp = h.point + Vector3.up * 0.05f;
+            }
+            verts.Add(wp);
+        }
+
+        for (int i = 0; i < steps; i++)
+        {
+            tris.Add(0); tris.Add(i + 1); tris.Add(i + 2);
+        }
+
+        bandMesh.Clear();
+        bandMesh.SetVertices(verts);
+        bandMesh.SetTriangles(tris, 0);
+        bandMesh.RecalculateNormals();
+        bandMesh.RecalculateBounds();
     }
 
     // ---------------- 命中 ----------------
@@ -339,38 +345,5 @@ public class LaserCoverMechanism : MonoBehaviour
         PlayerInBeam = value;
 
         if (!value && onPlayerSafe != null) onPlayerSafe.Invoke();
-    }
-
-    private bool IsPlayer(Transform t)
-    {
-        if (player == null || t == null) return false;
-        return t == player || t.IsChildOf(player);
-    }
-
-    // ---------------- 顶视图几何 ----------------
-
-    private static bool SegmentHitsRect(Vector2 a, Vector2 b, Rect r)
-    {
-        if (r.Contains(a) || r.Contains(b)) return true;
-
-        Vector2 c1 = new Vector2(r.xMin, r.yMin);
-        Vector2 c2 = new Vector2(r.xMax, r.yMin);
-        Vector2 c3 = new Vector2(r.xMax, r.yMax);
-        Vector2 c4 = new Vector2(r.xMin, r.yMax);
-        return SegSeg(a, b, c1, c2) || SegSeg(a, b, c2, c3)
-            || SegSeg(a, b, c3, c4) || SegSeg(a, b, c4, c1);
-    }
-
-    private static bool SegSeg(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4)
-    {
-        Vector2 d1 = p2 - p1;
-        Vector2 d2 = p4 - p3;
-        float denom = d1.x * d2.y - d1.y * d2.x;
-        if (Mathf.Abs(denom) < 1e-6f) return false;
-
-        Vector2 diff = p3 - p1;
-        float t = (diff.x * d2.y - diff.y * d2.x) / denom;
-        float u = (diff.x * d1.y - diff.y * d1.x) / denom;
-        return t >= 0f && t <= 1f && u >= 0f && u <= 1f;
     }
 }
