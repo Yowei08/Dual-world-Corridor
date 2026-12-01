@@ -1,0 +1,83 @@
+// SolvedBeacon.cs
+// 状态可视化：
+//   - 挂在接收水晶上：导通后水晶点亮（发光球体常驻显示）
+//   - 挂在碎片占位符上：生成时在碎片位置立一根高 8 m 的光柱，隔着半个地图都能看见
+// 都用自建 GameObject，不依赖材质资源。
+
+using UnityEngine;
+
+public class SolvedBeacon : MonoBehaviour
+{
+    [Header("模式")]
+    public bool asFragmentBeacon = false;
+
+    [Header("引用")]
+    public MirrorSliderMechanism prism;
+
+    [Header("表现")]
+    public Color alignedColor = new Color(0.98f, 0.83f, 0.35f);
+    public Color solvedColor = new Color(0.35f, 0.95f, 0.55f);
+
+    private GameObject glow;
+    private GameObject pillar;
+
+    private void Start()
+    {
+        if (asFragmentBeacon) BuildPillar();
+        else BuildGlow();
+
+        if (prism != null)
+        {
+            if (prism.onSolved == null) prism.onSolved = new UnityEvent();
+            prism.onSolved.AddListener(OnSolved);
+        }
+    }
+
+    private void OnSolved()
+    {
+        if (glow != null) SetColor(glow, solvedColor);
+        Debug.Log("[Beacon] " + name + " 收到导通信号，点亮");
+    }
+
+    private void BuildGlow()
+    {
+        glow = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        glow.name = "Crystal_Glow";
+        glow.transform.SetParent(transform, false);
+        glow.transform.localPosition = Vector3.zero;
+        glow.transform.localScale = new Vector3(0.6f, 0.6f, 0.6f);
+        SetEmissive(glow, alignedColor, 0.6f);
+        Collider c = glow.GetComponent<Collider>();
+        if (c != null) Object.Destroy(c);
+    }
+
+    private void BuildPillar()
+    {
+        pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        pillar.name = "Fragment_Beacon_Pillar";
+        pillar.transform.SetParent(transform, false);
+        pillar.transform.localPosition = new Vector3(0f, 4f, 0f);
+        pillar.transform.localScale = new Vector3(0.5f, 8f, 0.5f);
+        SetEmissive(pillar, alignedColor, 1.2f);
+        Collider c = pillar.GetComponent<Collider>();
+        if (c != null) Object.Destroy(c);
+    }
+
+    private static void SetEmissive(GameObject go, Color c, float intensity)
+    {
+        Renderer r = go.GetComponent<Renderer>();
+        if (r == null) return;
+
+        Shader shader = Shader.Find("Unlit/Color");
+        if (shader != null)
+        {
+            Material m = new Material(shader);
+            m.color = Color.Lerp(c, Color.white, 0.35f) * 1f;
+            r.material = m;
+        }
+        else
+        {
+            r.material.color = c;
+        }
+    }
+}

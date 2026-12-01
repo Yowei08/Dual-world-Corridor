@@ -952,6 +952,14 @@ public static class V2Act1Setup
         Report.AppendLine("  聚光镜(滑块) " + Pos(slider) + " / 水晶 " + Pos(crystal) + "（位置取自白模导航，未做调整）");
         Report.AppendLine("  每次 E 沿 X 前进 0.5 m，命中范围 ±2 m；激光沿 Z 发射；导通必须切 2D");
 
+        // 水晶状态球：对准=金色，导通后=绿色，肉眼可确认
+        GameObject crystalGlow = new GameObject("Crystal_SolvedBeacon");
+        crystalGlow.transform.SetParent(parent, false);
+        crystalGlow.transform.position = crystal.position;
+        SolvedBeacon cb = crystalGlow.AddComponent<SolvedBeacon>();
+        cb.asFragmentBeacon = false;
+        cb.prism = mm;
+
         // 碎片二：按白模导航，在 3D 与 2D 两个占位符上生成（位置不动）
         // 初始隐藏，棱镜导通后同时出现；任意一个被拾取即解锁【过去残影】
         List<ActivateOnEvent> revealers = new List<ActivateOnEvent>();
@@ -1001,6 +1009,16 @@ public static class V2Act1Setup
             aoe.setActive = true;
             revealers.Add(aoe);
 
+            // 碎片位置立光柱（随导通一起出现，隔着半个地图都能看见）
+            GameObject beaconGo = new GameObject("Fragment_Beacon" + (fragIs2D ? "_2D" : "_3D"));
+            beaconGo.transform.SetParent(parent, false);
+            beaconGo.transform.position = f.position;
+            beaconGo.SetActive(false);
+            SolvedBeacon beacon = beaconGo.AddComponent<SolvedBeacon>();
+            beacon.asFragmentBeacon = true;
+            beacon.prism = mm;
+            revealers.Add(MakeRevealer(beaconGo, rig.transform));
+
             Report.AppendLine("  碎片二 " + (fragIs2D ? "[2D] " : "[3D] ") + Pos(f)
                 + "（初始隐藏，导通后出现，拾取解锁【过去残影】）");
         }
@@ -1032,6 +1050,16 @@ public static class V2Act1Setup
     }
 
     // ---------------- 工具 ----------------
+
+    private static ActivateOnEvent MakeRevealer(GameObject target, Transform parent)
+    {
+        GameObject go = new GameObject("Revealer_" + target.name);
+        go.transform.SetParent(parent, false);
+        ActivateOnEvent aoe = go.AddComponent<ActivateOnEvent>();
+        aoe.target = target;
+        aoe.setActive = true;
+        return aoe;
+    }
 
     private static void AddSpot(List<string> names, List<Vector3> positions, string label, string anchor)
     {
