@@ -132,7 +132,7 @@ public class LaserCoverMechanism : MonoBehaviour
         baseDir.Normalize();
 
         int steps = 20;
-        Vector3[] verts = new Vector3[steps + 1];
+        Vector3[] verts = new Vector3[steps + 2];   // 顶点 + 弧上 steps+1 个点（修越界）
         verts[0] = apex;
         int[] tris = new int[steps * 3];
 

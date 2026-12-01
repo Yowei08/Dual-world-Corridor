@@ -1240,23 +1240,11 @@ public static class V2Act1Setup
                 added++;
             }
 
-            // 3) 遮光盒：占地与柱子视觉一致，高度 8 m 盖住光束
+            // 3) 柱子碰撞箱钳制到 1.8 m（不再需要 3D 遮挡体，判定走柱影矩形）
+            col.size = new Vector3(Mathf.Min(col.size.x, 1.8f), col.size.y, Mathf.Min(col.size.z, 1.8f));
             Physics.SyncTransforms();
-            float bx = Mathf.Clamp(col.size.x, 0.6f, 2.5f);
-            float bz = Mathf.Clamp(col.size.z, 0.6f, 2.5f);
-            float by = Mathf.Clamp(col.size.y, 6f, 12f);
-
-            if (c.Find("Laser_Blocker") == null)
-            {
-                GameObject blk = new GameObject("Laser_Blocker");
-                blk.transform.SetParent(c, false);
-                BoxCollider bbc = blk.AddComponent<BoxCollider>();
-                bbc.center = new Vector3(0f, 0f, 0f);
-                bbc.size = new Vector3(bx, by, bz);
-            }
-
             // 4) 登记柱子的 XZ 占地（判定"玩家是否在柱影里"用）
-            shadowRects.Add(new Rect(c.position.x - bx * 0.5f, c.position.z - bz * 0.5f, bx, bz));
+            shadowRects.Add(new Rect(c.position.x - col.size.x * 0.5f, c.position.z - col.size.z * 0.5f, col.size.x, col.size.z));
         }
 
         laser.SetShadowRects(shadowRects.ToArray());
