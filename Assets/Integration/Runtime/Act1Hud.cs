@@ -16,6 +16,8 @@ public class Act1Hud : MonoBehaviour
     public MirrorSliderMechanism prism;
     public PastEchoMechanism echo;
     public GrowthBridgeMechanism growth302;
+    public SealAndGate seals;
+    public MechanismGate gate303;
 
     private Text label;
     private Transform p3, p2;
@@ -155,6 +157,16 @@ public class Act1Hud : MonoBehaviour
         sb.AppendLine("--- 2.03 碎片二【刻度之心】---   "
             + (frag2 == null ? "已拾取" : (frag2.activeInHierarchy ? "已出现（走过去按 E）" : "隐藏（棱镜未导通）"))
             + "   残影: " + (AbilityState.Echo ? "✅ 已解锁" : "未解锁"));
+
+        sb.AppendLine("--- 3.03 三封印 → 天象厅巨门 ---");
+        if (seals != null)
+        {
+            sb.AppendLine("  ①树桥: " + (seals.Seal1Done ? "✅" : "✗")
+                + "   ②拉杆齿轮: " + (seals.Seal2Done ? "✅" : "✗")
+                + "   ③棱镜: " + (seals.Seal3Done ? "✅" : "✗"));
+            sb.AppendLine("  巨门: " + (gate303 != null && gate303.IsOpen ? "✅ 已开（可以去第四场景）" : "关闭"));
+        }
+        else sb.AppendLine("  —");
 
         sb.AppendLine("--- 3.02 浇水树桥 ---   "
             + (growth302 == null ? "—"

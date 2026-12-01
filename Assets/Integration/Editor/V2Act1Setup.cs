@@ -78,6 +78,7 @@ public static class V2Act1Setup
         BuildPrism2(rigRoot.transform);                                    // 2.03 聚光棱镜 + 碎片二
         BuildEcho2(rigRoot.transform);                                     // 2.05 残影双开 + 出口门
         BuildLaser3(rigRoot.transform);                                    // 3.01 异面立柱躲扫描
+        MechanismGate gate303 = BuildSeal23(rigRoot.transform, growth302, out GearPairMechanism seal2, out MirrorSliderMechanism seal3, out SealAndGate seals);
         MirrorSliderMechanism prism203 = FindPrism();
 
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
@@ -96,6 +97,8 @@ public static class V2Act1Setup
         hud.gate201 = gate201;
         hud.chain = chain201;
         hud.prism = prism203;
+        hud.seals = seals;
+        hud.gate303 = gate303;
 
         Act1Teleport tp = hudGo.AddComponent<Act1Teleport>();
         tp.player3D = player3D;
@@ -118,6 +121,8 @@ public static class V2Act1Setup
         AddSpot(spotNames, spotPos, "2.05 B板(3D)", "B_Reality_Exit_Plate");
         AddSpot(spotNames, spotPos, "3.01 躲激光掩体", "Laser_Cover_Left_Column");
         AddSpot(spotNames, spotPos, "3.02 浇水树苗", "Watering_Can_And_Sprout");
+        AddSpot(spotNames, spotPos, "3.03 第二封印拉杆", "Sealing_Lever_And_Prism");
+        AddSpot(spotNames, spotPos, "3.03 第三封印棱镜", "Seal_2_Prism_And_Gears");
 
         tp.spotNames = spotNames.ToArray();
         tp.spots = spotPos.ToArray();
@@ -1390,6 +1395,129 @@ public static class V2Act1Setup
         Report.AppendLine("  树桥(3D) " + Pos(bridge) + "  可走面前，桥不存在");
         Report.AppendLine("  装饰树台 " + deco.Count + " 块，一起隐藏");
         return gb;
+    }
+
+    // ---------------- 3.03 三封印：第二封印（拉杆+齿轮）+ 第三封印（棱镜）----------------
+    // 白模锚点：Sealing_Lever_And_Prism(630,19,-5) 拉杆 / Armillary_Left+Right 双墙齿轮
+    //           Seal_2_Prism_And_Gears(638,19,-6.4) 棱镜位 / Astral_Vista_Scope(646,19,24) 接收镜
+    //           Seal_Gate_Lintel(659,27.3,0) 天象厅巨门
+    // 三封印全完成（树桥+齿轮+棱镜）→ 巨门开
+    private static MechanismGate BuildSeal23(Transform parent, GrowthBridgeMechanism seal1,
+        out GearPairMechanism seal2, out MirrorSliderMechanism seal3, out SealAndGate seals)
+    {
+        seal2 = null;
+        seal3 = null;
+        seals = null;
+        Report.AppendLine("--- 3.03 第二/第三封印 ---");
+
+        // ── 第二封印：拉杆 + 双墙齿轮 ──
+        Transform leverAnchor = Find3D("Sealing_Lever_And_Prism");
+        Transform gL = Find3D("Armillary_Left");
+        Transform gR = Find3D("Armillary_Right");
+        Transform gL2 = Find2D("Armillary_Left");
+        Transform gR2 = Find2D("Armillary_Right");
+
+        if (leverAnchor != null && gL != null && gR != null)
+        {
+            GameObject rig = new GameObject("Mech_303_Seal2_Gears");
+            rig.transform.SetParent(parent, false);
+            rig.transform.position = leverAnchor.position;
+
+            GearPairMechanism gp = rig.AddComponent<GearPairMechanism>();
+            gp.driverGear = gL;
+            gp.drivenGear = gR;
+            gp.driver2D = gL2;
+            gp.driven2D = gR2;
+            gp.autoFitRadiusFrom2D = true;
+            gp.requiredTurns = 1f;
+
+            MechanismLever ml = leverAnchor.gameObject.AddComponent<MechanismLever>();
+            ml.pivot = leverAnchor;
+            ml.player = player3D;
+            ml.player2D = player2D;
+            ml.interactRadius = 5f;
+            if (ml.onPulled == null) ml.onPulled = new UnityEvent();
+            UnityEventTools.AddPersistentListener(ml.onPulled, gp.ToggleDriver);
+
+            seal2 = gp;
+
+            float d3 = Vector3.Distance(gL.position, gR.position);
+            float d2 = (gL2 != null && gR2 != null)
+                ? Vector2.Distance(new Vector2(gL2.position.x, gL2.position.y), new Vector2(gR2.position.x, gR2.position.y))
+                : -1f;
+            Report.AppendLine("  拉杆 " + Pos(leverAnchor) + "（3D 按 E 启动齿轮）");
+            Report.AppendLine("  双墙齿轮 3D 间距 " + d3.ToString("F1") + " m / 2D 间距 "
+                + (d2 < 0 ? "无副本" : d2.ToString("F2") + " m → 半径 " + (d2 * 0.5f).ToString("F2")));
+        }
+        else Report.AppendLine("  ⚠ 第二封印锚点缺失（Sealing_Lever_And_Prism / Armillary_Left / Armillary_Right）");
+
+        // ── 第三封印：聚光棱镜 ──
+        Transform prismSpot = Find3D("Seal_2_Prism_And_Gears");
+        Transform scope = Find3D("Astral_Vista_Scope");
+
+        if (prismSpot != null && scope != null)
+        {
+            // 可见棱镜（沿 X 滑动）
+            GameObject prismGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            prismGo.name = "Seal3_Prism";
+            prismGo.transform.SetParent(parent, false);
+            prismGo.transform.position = prismSpot.position;
+            prismGo.transform.localScale = new Vector3(1.2f, 1.6f, 1.2f);
+            Renderer pr = prismGo.GetComponent<Renderer>();
+            if (pr != null) pr.material.color = new Color(0.55f, 0.85f, 1f);
+
+            GameObject rig = new GameObject("Mech_303_Seal3_Prism");
+            rig.transform.SetParent(parent, false);
+            rig.transform.position = prismSpot.position;
+
+            MirrorSliderMechanism mm = rig.AddComponent<MirrorSliderMechanism>();
+            mm.slider = prismGo.transform;
+            mm.rail = null;
+            mm.receiver = scope;
+            mm.player = player3D;
+            mm.stepX = 0.5f;
+            mm.alignTolerance = 2.5f;
+            mm.holdTime = 0.25f;
+            mm.requirePastToSolve = true;      // 与 2.03 同款：对准后要切 2D 才算导通
+            mm.interactRadius = 10f;
+            mm.beamLength = 40f;
+
+            // 接收镜位置发光球
+            GameObject glow = new GameObject("Seal3_Crystal_Beacon");
+            glow.transform.SetParent(parent, false);
+            glow.transform.position = scope.position;
+            SolvedBeacon sb = glow.AddComponent<SolvedBeacon>();
+            sb.asFragmentBeacon = false;
+            sb.prism = mm;
+
+            seal3 = mm;
+            Report.AppendLine("  棱镜 " + Pos(prismSpot) + "（E 沿 X 步进 0.5 m）/ 接收镜 " + Pos(scope));
+            Report.AppendLine("  对准后需切 2D 才算导通（与 2.03 一致）");
+        }
+        else Report.AppendLine("  ⚠ 第三封印锚点缺失（Seal_2_Prism_And_Gears / Astral_Vista_Scope）");
+
+        // ── 巨门 + 三封印聚合 ──
+        MechanismGate gate = null;
+        Transform lintel = Find3D("Seal_Gate_Lintel");
+        if (lintel != null)
+        {
+            float floorY = RaycastFloor(lintel.position);
+            gate = BuildGate(null, "Gate_303_Seal", lintel, floorY).GetComponent<MechanismGate>();
+            Report.AppendLine("  天象厅巨门 底边 y=" + floorY.ToString("F2") + "（三封印全完成才开）");
+        }
+        else Report.AppendLine("  ⚠ 缺 Seal_Gate_Lintel，巨门没建");
+
+        GameObject sealGo = new GameObject("Mech_303_SealAndGate");
+        sealGo.transform.SetParent(parent, false);
+        SealAndGate agg = sealGo.AddComponent<SealAndGate>();
+        agg.seal1_bridge = seal1;
+        agg.seal2_gears = seal2;
+        agg.seal3_prism = seal3;
+        agg.gate = gate;
+        agg.debugState = false;
+        seals = agg;
+
+        return gate;
     }
 
     // ---------------- 工具 ----------------
