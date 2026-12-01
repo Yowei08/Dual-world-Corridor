@@ -5,6 +5,7 @@
 // 都用自建 GameObject，不依赖材质资源。
 
 using UnityEngine;
+using UnityEngine.Events;
 
 public class SolvedBeacon : MonoBehaviour
 {
@@ -31,11 +32,29 @@ public class SolvedBeacon : MonoBehaviour
             if (prism.onSolved == null) prism.onSolved = new UnityEvent();
             prism.onSolved.AddListener(OnSolved);
         }
+        else if (!asFragmentBeacon)
+        {
+            Debug.LogWarning("[Beacon] " + name + " 没接 prism 引用");
+        }
     }
 
     private void OnSolved()
     {
-        if (glow != null) SetColor(glow, solvedColor);
+        if (glow != null)
+        {
+            Renderer r = glow.GetComponent<Renderer>();
+            if (r != null)
+            {
+                Shader shader = Shader.Find("Unlit/Color");
+                if (shader != null)
+                {
+                    Material m = new Material(shader);
+                    m.color = solvedColor;
+                    r.material = m;
+                }
+                else r.material.color = solvedColor;
+            }
+        }
         Debug.Log("[Beacon] " + name + " 收到导通信号，点亮");
     }
 
