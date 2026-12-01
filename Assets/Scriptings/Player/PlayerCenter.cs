@@ -16,11 +16,6 @@ public class PlayerCenter : MonoBehaviour
     private LayerMask groundMask;
     private LayerMask wallMask;
 
-    private const float SourceGroundTolerance = 0.16f;
-    private const float DestinationGroundTolerance = 0.45f;
-    private const float DestinationSkin = 0.025f;
-    private PlayerBlackboard capsule;
-
     // 针对2D转换到3D的z轴判断额外内容
     // 存储切换前地面
     private GameObject lastGround;
@@ -81,12 +76,44 @@ public class PlayerCenter : MonoBehaviour
         // 2D->3D，检测3D是否有地面
         if (nowWorld == false)
         {
-            if (!TryFindRealityLanding(out Vector3 landing))
-                return false;
+            RaycastHit2D hit = Physics2D.Raycast(player2D.transform.position, Vector3.down, Mathf.Infinity, groundMask);
+            // 如果找到了地面
+            if (hit.collider != null)
+            {
+                GameObject ground = null; // ground代表2D平台指向3D的对应平台
+                GameObject obj = hit.collider.gameObject;
+                if (obj.TryGetComponent<Import3D>(out Import3D component))
+                {
+                    ground = component.object3D;
+                }
 
-            PlayerPositionManage.playerPosition.WritePosition(landing.x, landing.y);
-            PlayerPositionManage.playerPosition.WritePosition(landing.z);
-            return true;
+                // 如果找到的2D平台有指向3D的对应平台
+                if (ground != null)
+                {
+                    // 对比lastGround确定玩家所处平台是否变化
+                    // 如果相同，玩家读取保存的z坐标
+                    if (ground == lastGround)
+                    {
+                        // 确定z轴
+                        PlayerPositionManage.playerPosition.WritePosition(lastPosZ);
+                        // 墙面检测
+                        if (!WallCheck())
+                        {
+                            return false;
+                        }
+                        return true;
+                    }
+                    // 确定在轴
+                    PlayerPositionManage.playerPosition.WritePosition(ground.transform.position.z);
+                    // 墙面检测
+                    if (!WallCheck())
+                    {
+                        return false;
+                    }
+                    return true;
+                }
+            }
+            return false;
         }
         // 3D->2D，检查2D是否有地面
         if (nowWorld == true)
@@ -97,7 +124,7 @@ public class PlayerCenter : MonoBehaviour
             if (hit.collider != null)
             {
                 // 墙面检测
-                if (!IsPastLandingClear(pos))
+                if (!WallCheck())
                 {
                     return false;
                 }
@@ -108,59 +135,6 @@ public class PlayerCenter : MonoBehaviour
             return false;
         }
         return false;
-    }
-
-    internal bool TryFindRealityLanding(out Vector3 landing)
-    {
-        capsule ??= new PlayerBlackboard();
-        landing = default;
-        Vector2 feet = player2D.transform.position;
-        feet.y -= capsule.capsuleHeight * 0.5f;
-        Vector2 probe = feet + Vector2.up * SourceGroundTolerance;
-        var hit = Physics2D.Raycast(probe, Vector2.down, SourceGroundTolerance * 2f, groundMask);
-        if (!hit.collider || hit.collider.isTrigger ||
-            Vector2.Angle(hit.normal, Vector2.up) > capsule.slopeLimit ||
-            !hit.collider.TryGetComponent<Import3D>(out var link))
-            return false;
-
-        if (lastGround && (link.object3D == lastGround ||
-            (link.additionalPlatforms != null && System.Array.IndexOf(link.additionalPlatforms, lastGround) >= 0)) &&
-            TryPlatformLanding(lastGround, hit.point, lastPosZ, out landing))
-            return true;
-
-        if (link.object3D && TryPlatformLanding(link.object3D, hit.point, link.object3D.transform.position.z, out landing))
-            return true;
-
-        if (link.additionalPlatforms != null)
-        {
-            foreach (var platform in link.additionalPlatforms)
-            {
-                if (platform && TryPlatformLanding(platform, hit.point, platform.transform.position.z, out landing))
-                    return true;
-            }
-        }
-        return false;
-    }
-
-    private bool TryPlatformLanding(GameObject platform, Vector2 pastSurface, float z, out Vector3 landing)
-    {
-        landing = default;
-        var probe = new Vector3(pastSurface.x, pastSurface.y + DestinationGroundTolerance, z);
-        if (!Physics.Raycast(probe, Vector3.down, out var hit, DestinationGroundTolerance * 2f,
-                groundMask, QueryTriggerInteraction.Ignore) ||
-            (hit.collider.gameObject != platform && !hit.collider.transform.IsChildOf(platform.transform)) ||
-            Vector3.Angle(hit.normal, Vector3.up) > capsule.slopeLimit)
-            return false;
-
-        float halfHeight = capsule.capsuleHeight * 0.5f;
-        float radius = capsule.capsuleRadius;
-        var center = new Vector3(pastSurface.x, hit.point.y + halfHeight + DestinationSkin, z);
-        var axis = Vector3.up * (halfHeight - radius);
-        if (Physics.CheckCapsule(center - axis, center + axis, radius, wallMask, QueryTriggerInteraction.Ignore))
-            return false;
-
-        landing = center;
-        return true;
     }
 
     // 进入2D前，记录当前3D中的地面
@@ -176,10 +150,35 @@ public class PlayerCenter : MonoBehaviour
         return ground;
     }
 
-    // 从 3D 投影到 2D 时保留原本的阻挡判定。
-    private bool IsPastLandingClear(Vector2 position)
+    // 检测墙面
+    private bool WallCheck()
     {
-        return Physics2D.OverlapBox(position, new Vector2(0.2f, 0.2f), 0f, wallMask) == null;
+        // 直接读取记录的坐标，在目标位置进行碰撞检测
+        Vector3 colliderPos = PlayerPositionManage.playerPosition.GetPosition3D();
+        Vector3 size = new Vector3(0.2f, 0.2f, 0.2f);
+
+        // 当前2D，检测3D
+        if(nowWorld == false)
+        {
+            bool haveOvetlap = Physics.CheckBox(colliderPos, size, player3D.transform.rotation, wallMask);
+            if (haveOvetlap)
+            {
+                return false;
+            }
+            return true;
+        }
+        // 当前3D，检测2D
+        if (nowWorld == true)
+        {
+            colliderPos.z = player2D.transform.position.z;
+            Collider2D hit = Physics2D.OverlapBox(colliderPos, (Vector2)size, 0f, wallMask);
+            if (hit != null)
+            {
+                return false;
+            }
+            return true;
+        }
+        return false;
     }
 
     // 世界切换逻辑

@@ -46,7 +46,7 @@ public class Boss : Monster
     {
         FSM.AddState(E_MonsterStateType.Patrol, new BossPatrol(blackboard));
         FSM.AddState(E_MonsterStateType.Idle, new BossIdle(blackboard));
-        FSM.AddState(E_MonsterStateType.Attack, new BossAttack(blackboard));
+        FSM.AddState(E_MonsterStateType.Attack, new BossAttack(blackboard, damage));
     }
 
     // 添加转换规则
