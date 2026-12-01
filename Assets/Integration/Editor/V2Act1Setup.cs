@@ -1493,10 +1493,15 @@ public static class V2Act1Setup
         Transform seal2Spot = Find3D("Seal_2_Prism_And_Gears");
         Vector3 base2 = seal2Spot != null ? seal2Spot.position : new Vector3(638f, floorY, -6.4f);
 
-        GameObject gearA = CopyModel("Gear_Left", parent, new Vector3(base2.x - 1.7f, floorY + 1.75f, base2.z), 0.5f);
-        GameObject gearB = CopyModel("Gear_Right", parent, new Vector3(base2.x + 1.7f, floorY + 1.75f, base2.z), 0.5f);
-        GameObject leverGo = CopyModel("Central_Lever", parent, new Vector3(base2.x, floorY + 0.05f, base2.z + 3.2f), 1f);
-
+        // 齿轮挂墙：从站点向 -Z 打射线找墙面，齿轮贴墙、离地约 3 m
+        // 大厅是开放结构、射线打不到墙：直接用白模那面挂载墙（Armillary_Left 就在左墙上 Z=-23）
+        Transform wallRef = Find3D("Armillary_Left");
+        float wallPlaneZ = wallRef != null ? wallRef.position.z : base2.z - 8f;
+        float gearZ = wallPlaneZ + 2.0f;   // 贴墙面前方 2 m
+        float gearY = floorY + 3.0f;   // 挂墙高度：离地 3 m
+        GameObject gearA = CopyModel("Gear_Left", parent, new Vector3(base2.x - 1.7f, gearY, gearZ), 0.5f);
+        GameObject gearB = CopyModel("Gear_Right", parent, new Vector3(base2.x + 1.7f, gearY, gearZ), 0.5f);
+        GameObject leverGo = CopyModel("Central_Lever", parent, new Vector3(base2.x, floorY + 0.05f, gearZ + 3.2f), 1f);
         if (gearA != null && gearB != null)
         {
             GameObject rig = new GameObject("Mech_303_Seal2_Gears");
@@ -1613,6 +1618,9 @@ public static class V2Act1Setup
 
         foreach (Collider c in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
         foreach (Collider2D c2 in go.GetComponentsInChildren<Collider2D>(true)) Object.DestroyImmediate(c2);
+
+        // 关键：复制来的模型不能带原机关的脚本（否则拉杆/齿轮事件会串到别的机关）
+        foreach (MonoBehaviour mb in go.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(mb);
 
         return go;
     }

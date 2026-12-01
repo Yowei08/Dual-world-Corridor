@@ -108,13 +108,16 @@ public class CheckpointRestore : MonoBehaviour
     public Transform player2D;
 
     [Header("掉落判定")]
-    [Tooltip("比存档点低多少米算掉进虚空")]
-    public float fallBelowCheckpoint = 14f;
+    [Tooltip("从最后一次站稳的高度往下掉多少米算掉进虚空")]
+    public float fallFromGround = 6f;
     [Tooltip("绝对下限（低于这个高度一定算掉落）")]
     public float absoluteFloor = -25f;
 
     private float cooldownUntil;
     private float lastLogTime;
+
+    private float lastGroundedY = float.NegativeInfinity;
+    private bool wasGrounded;
 
     private void Update()
     {
@@ -127,15 +130,28 @@ public class CheckpointRestore : MonoBehaviour
             return;
         }
 
-        if (!CheckpointSystem.HasSave) return;
         if (Time.time < cooldownUntil) return;
 
-        float y = player3D.position.y;
-        bool fell = y < CheckpointSystem.Saved3D.y - fallBelowCheckpoint || y < absoluteFloor;
+        // 记录"最后一次站稳的高度"：判断掉落用相对高度，不依赖关卡绝对高度
+        CharacterController cc = player3D.GetComponent<CharacterController>();
+        bool grounded = cc != null ? cc.isGrounded : false;
 
-        if (fell)
+        if (grounded)
         {
-            Restore("掉落虚空");
+            lastGroundedY = player3D.position.y;
+            wasGrounded = true;
+        }
+
+        if (!CheckpointSystem.HasSave) return;
+
+        float y = player3D.position.y;
+        bool fellRelatively = wasGrounded && lastGroundedY > float.NegativeInfinity
+                              && y < lastGroundedY - fallFromGround;
+        bool fellAbsolute = y < absoluteFloor;
+
+        if (fellRelatively || fellAbsolute)
+        {
+            Restore(fellAbsolute ? "掉出关卡边界" : "掉落虚空");
         }
     }
 
