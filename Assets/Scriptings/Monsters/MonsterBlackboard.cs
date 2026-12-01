@@ -8,6 +8,8 @@ public class MonsterBlackboard : Blackboard
     public float CD;
     // 攻击是否结束
     public bool attackEnd;
+    // 虚弱时间
+    public float weakTime;
     // 怪物自己
     public GameObject monster2D;
     public GameObject monster3D;

@@ -40,6 +40,11 @@ public class BossWorld : MonoBehaviour
     public Transform attack3D2_3;
     public Transform attack3D2_4;
 
+    // 机关
+    public GameObject machine1;
+    public GameObject machine2;
+    public GameObject machine3;
+
     private void Awake()
     {
         Instance = this;
@@ -83,6 +88,10 @@ public class BossWorld : MonoBehaviour
     public void Build()
     {
         this.gameObject.SetActive(true);
+        // 单独关闭机关
+        machine1.SetActive(false);
+        machine2.SetActive(false);
+        machine3.SetActive(false);
         // 记录原本点位
         player2DPos = player2D.transform.position;
         player3DPos = player3D.transform.position;

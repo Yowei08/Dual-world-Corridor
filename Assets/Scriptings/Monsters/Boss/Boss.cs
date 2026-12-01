@@ -1,6 +1,11 @@
 using System;
 using UnityEngine;
 
+// boss战斗总逻辑：boss初始处于检测阶段，检测到玩家后进入boss空间，同时开始在idle与attack阶段来回切换
+// 阶段时间达到45秒时，会召唤加农炮机关，玩家控制机关击碎boss护盾，boss被攻击开放，同时boss进入虚弱状态10秒，不会恢复护盾
+// boss每次被攻击后，重置阶段时间，新的机关出现计时开始
+// boss总共3生命值
+
 /// <summary>
 /// boss脚本
 /// </summary>
@@ -15,6 +20,9 @@ public class Boss : Monster
     public Transform player3DTransform;
 
     private bool canBeAttack = false; //是否可被攻击
+
+    // 战斗阶段时间
+    private float phaseTime = 0;
 
     private void Awake()
     {
@@ -47,6 +55,7 @@ public class Boss : Monster
         FSM.AddState(E_MonsterStateType.Patrol, new BossPatrol(blackboard));
         FSM.AddState(E_MonsterStateType.Idle, new BossIdle(blackboard));
         FSM.AddState(E_MonsterStateType.Attack, new BossAttack(blackboard, damage));
+        FSM.AddState(E_MonsterStateType.Weak, new BossWeak(blackboard));
     }
 
     // 添加转换规则
@@ -66,6 +75,10 @@ public class Boss : Monster
         {
             return blackboard.attackEnd;
         });
+        FSM.AddTransition(E_MonsterStateType.Weak, E_MonsterStateType.Idle, () =>
+        {
+            return blackboard.weakTime <= 0;
+        });
     }
 
     private void Update()
@@ -75,25 +88,34 @@ public class Boss : Monster
             FSM.OnUpdate();
         }
 
-        // boss3阶段
-        switch (health)
+        // boss阶段
+        if (blackboard.start)
         {
-            case 3:
-                
-                break;
-            case 2:
-
-                break;
-            case 1:
-
-                break;
+            phaseTime += Time.deltaTime;
+            if (phaseTime >= 45)
+            {
+                // 根据生命值判断阶段生成机关
+                switch (health)
+                {
+                    case 3:
+                        BossWorld.Instance.machine1.SetActive(true);
+                        break;
+                    case 2:
+                        BossWorld.Instance.machine2.SetActive(true);
+                        break;
+                    case 1:
+                        BossWorld.Instance.machine3.SetActive(true);
+                        break;
+                }
+            }
         }
     }
 
     // 破除护盾
-    private void CleanProtect()
+    public void CleanProtect()
     {
         canBeAttack = true;
+        FSM.SwitchState(E_MonsterStateType.Weak);
     }
 
     // 敌人受击方法
@@ -105,6 +127,9 @@ public class Boss : Monster
         }
         if (health > 1)
         {
+            // 阶段时间归0
+            phaseTime = 0;
+
             health -= damage;
             canBeAttack = false;
         }
@@ -127,7 +152,9 @@ public class Boss : Monster
     // 重置
     public void Reset()
     {
+        phaseTime = 0;
         health = 3;
+        canBeAttack = false;
         FSM.SwitchState(E_MonsterStateType.Patrol);
         boss2D.SetActive(true);
         boss3D.SetActive(true);
