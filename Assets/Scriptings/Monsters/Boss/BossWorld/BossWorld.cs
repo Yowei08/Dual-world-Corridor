@@ -1,0 +1,157 @@
+using Unity.VisualScripting;
+using UnityEngine;
+
+public class BossWorld : MonoBehaviour
+{
+    public static BossWorld Instance { get; private set; }
+    public Transform limit; // 边界
+    // 玩家和boss
+    public GameObject player2D;
+    public GameObject player3D;
+    public GameObject boss2D;
+    public GameObject boss3D;
+    // 摄像机
+    public Camera camera2D;
+    public Camera camera3D;
+    // 位置初始化点位
+    public Transform player2DPoint;
+    public Transform player3DPoint;
+    public Transform boss2DPoint;
+    public Transform boss3DPoint;
+    // 记录原本点位
+    private Vector3 player2DPos;
+    private Vector3 player3DPos;
+    private Vector3 boss2DPos;
+    private Vector3 boss3DPos;
+
+    // 战斗点位
+    // attack1
+    public Transform attack2D1;
+    public Transform attack3D1_1;
+    public Transform attack3D1_2;
+    public Transform attack3D1_3;
+    // attack2
+    public Transform attack2D2_1;
+    public Transform attack2D2_2;
+    public Transform attack2D2_3;
+    public Transform attack2D2_4;
+    public Transform attack3D2_1;
+    public Transform attack3D2_2;
+    public Transform attack3D2_3;
+    public Transform attack3D2_4;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    private void Start()
+    {
+        this.gameObject.SetActive(false);
+    }
+
+    private void Update()
+    {
+        Fall();
+    }
+
+    // boss世界玩家掉落处理
+    private void Fall()
+    {
+        if (player2D.transform.position.y < limit.position.y || player3D.transform.position.y < limit.position.y)
+        {
+            if (player2D.activeSelf == true)
+            {
+                player2D.SetActive(false);
+                player2D.transform.position = player2DPoint.position;
+                player3D.transform.position = player3DPoint.position;
+                player2D.SetActive(true);
+                player2D.GetComponent<PlayerHealth>().TakeDamage(1);
+            }
+            else
+            {
+                player3D.SetActive(false);
+                player2D.transform.position = player2DPoint.position;
+                player3D.transform.position = player3DPoint.position;
+                player3D.SetActive(true);
+                player3D.GetComponent<PlayerHealth>().TakeDamage(1);
+            }
+        }
+    }
+
+    // 构建bossworld（战斗开始）
+    public void Build()
+    {
+        this.gameObject.SetActive(true);
+        // 记录原本点位
+        player2DPos = player2D.transform.position;
+        player3DPos = player3D.transform.position;
+        boss2DPos = boss2D.transform.position;
+        boss3DPos = boss3D.transform.position;
+        // 位置迁移
+        if (player2D.activeSelf == true)
+        {
+            player2D.SetActive(false);
+            player2D.transform.position = player2DPoint.position;
+            player3D.transform.position = player3DPoint.position;
+            player2D.SetActive(true);
+        }
+        else
+        {
+            player3D.SetActive(false);
+            player2D.transform.position = player2DPoint.position;
+            player3D.transform.position = player3DPoint.position;
+            player3D.SetActive(true);
+        }
+        boss2D.transform.position = boss2DPoint.position;
+        boss3D.transform.position = boss3DPoint.position;
+        // 摄像机视觉调整
+        float targetView2D = 12f;
+        float targetView3D = 80;
+        camera2D.orthographicSize = targetView2D;
+        camera2D.GetComponent<Camera2D>().offsetY = 4;
+        camera3D.fieldOfView = targetView3D;
+    }
+
+    //关闭bossworld（战斗结束）
+    public void Remove(bool isReset)
+    {
+        float lastView2D = 7.2f;
+        float lastView3D = 61f;
+        if (isReset)
+        {
+            boss2D.transform.position = boss2DPos;
+            boss3D.transform.position = boss3DPos;
+            // 摄像机视觉调整
+            camera2D.orthographicSize = lastView2D;
+            camera2D.GetComponent<Camera2D>().offsetY = 2;
+            camera3D.fieldOfView = lastView3D;
+
+            this.gameObject.SetActive(false);
+            return;
+        }
+        // 恢复到原本世界
+        if (player2D.activeSelf == true)
+        {
+            player2D.SetActive(false);
+            player2D.transform.position = player2DPos;
+            player3D.transform.position = player3DPos;
+            player2D.SetActive(true);
+        }
+        else
+        {
+            player3D.SetActive(false);
+            player2D.transform.position = player2DPos;
+            player3D.transform.position = player3DPos;
+            player3D.SetActive(true);
+        }
+        boss2D.transform.position = boss2DPos;
+        boss3D.transform.position = boss3DPos;
+        // 摄像机视觉调整
+        camera2D.orthographicSize = lastView2D;
+        camera2D.GetComponent<Camera2D>().offsetY = 2;
+        camera3D.fieldOfView = lastView3D;
+
+        this.gameObject.SetActive(false);
+    }
+}

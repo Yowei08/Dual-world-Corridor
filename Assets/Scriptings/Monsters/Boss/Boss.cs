@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -5,6 +6,7 @@ using UnityEngine;
 /// </summary>
 public class Boss : Monster
 {
+    // boss对象
     public GameObject boss2D;
     public GameObject boss3D;
 
@@ -12,7 +14,7 @@ public class Boss : Monster
     public Transform player2DTransform;
     public Transform player3DTransform;
 
-    private bool canBeAttack = false;
+    private bool canBeAttack = false; //是否可被攻击
 
     private void Awake()
     {
@@ -27,16 +29,16 @@ public class Boss : Monster
         // 初始化状态机
         blackboard = new MonsterBlackboard();
         FSM = new FSM<E_MonsterStateType, MonsterBlackboard>(blackboard);
-
+        // 初始化blackboard
         blackboard.monster2D = boss2D;
         blackboard.monster3D = boss3D;
         blackboard.player2DTransform = player2DTransform;
         blackboard.player3DTransform = player3DTransform;
-
+        // 添加状态
         AddState();
         AddTransition();
 
-        FSM.SwitchState(E_MonsterStateType.Patrol);
+        FSM.SwitchState(E_MonsterStateType.Patrol); // 初始巡逻状态
     }
 
     // 添加状态
@@ -73,16 +75,17 @@ public class Boss : Monster
             FSM.OnUpdate();
         }
 
-        // 进入 Boss 战场的逻辑在 BossWorld.Update 里
-
         // boss3阶段
         switch (health)
         {
             case 3:
+                
                 break;
             case 2:
+
                 break;
             case 1:
+
                 break;
         }
     }
@@ -110,13 +113,15 @@ public class Boss : Monster
             // 敌人生命值为0执行死亡
             Die();
         }
-        Debug.Log(health);
     }
 
     // 敌人死亡方法
     public override void Die()
     {
-        gameObject.SetActive(false);
+        boss2D.SetActive(false);
+        boss3D.SetActive(false);
+        // 关闭bossworld
+        BossWorld.Instance.Remove(false);
     }
 
     // 重置
@@ -124,6 +129,9 @@ public class Boss : Monster
     {
         health = 3;
         FSM.SwitchState(E_MonsterStateType.Patrol);
-        gameObject.SetActive(true);
+        boss2D.SetActive(true);
+        boss3D.SetActive(true);
+        // 关闭bossworld（重置）
+        BossWorld.Instance.Remove(true);
     }
 }
