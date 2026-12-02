@@ -38,10 +38,13 @@ public class MechanismPlate2D : MonoBehaviour
     public string label = "2D 压力板";
 
     private float lastHintTime;
+    private float weightHalfHeight = 1f;
 
     private void Start()
     {
         if (surfaceY == 0f && transform.position.y != 0f) surfaceY = transform.position.y;
+        MeasureWeight();
+
         Paint(idleColor);
     }
 
@@ -52,7 +55,8 @@ public class MechanismPlate2D : MonoBehaviour
         if (weight != null)
         {
             float dx = Mathf.Abs(weight.position.x - transform.position.x);
-            bool onPlate = dx <= halfWidth && weight.position.y <= surfaceY + tolerance;
+            float weightBottom = weight.position.y - weightHalfHeight;
+            bool onPlate = dx <= halfWidth && weightBottom <= surfaceY + tolerance;
             bool in2D = !require2D || DimensionState.Is2D;
             down = onPlate && in2D;
 
@@ -79,6 +83,22 @@ public class MechanismPlate2D : MonoBehaviour
         }
     }
 
+/// <summary>量出重物投影的半高（只用启用的渲染器，避免占位网格过大）。</summary>
+    private void MeasureWeight()
+    {
+        if (weight == null) return;
+
+        Bounds b = new Bounds(weight.position, Vector3.zero);
+        bool first = true;
+        foreach (Renderer r in weight.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!r.enabled) continue;
+            if (first) { b = r.bounds; first = false; }
+            else b.Encapsulate(r.bounds);
+        }
+
+        if (!first) weightHalfHeight = Mathf.Max(0.2f, b.extents.y);
+    }
     private void Paint(Color c)
     {
         if (plateVisual == null) return;

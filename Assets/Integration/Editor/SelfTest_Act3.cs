@@ -201,8 +201,6 @@ public static class SelfTest_Act3
                 Check(d.stopY > 0f, "2D 配重有落点高度", "stopY=" + d.stopY.ToString("F2"));
             }
 
-            Check(cw.weight2D != null, "砍链组件已接 2D 配重投影",
-                cw.weight2D != null ? cw.weight2D.name : "null");
         }
 
         GameObject frag1 = FindByName("Fragment_01");

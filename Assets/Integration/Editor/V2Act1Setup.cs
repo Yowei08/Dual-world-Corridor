@@ -708,12 +708,15 @@ public static class V2Act1Setup
 
                 Renderer[] w2rs = weight2DAnchor.GetComponentsInChildren<Renderer>(true);
                 float halfH2D = 1f;
-                if (w2rs.Length > 0)
+                bool first2D = true;
+                Bounds b2d = new Bounds(weight2DAnchor.position, Vector3.zero);
+                foreach (Renderer wr in w2rs)
                 {
-                    Bounds b2d = w2rs[0].bounds;
-                    for (int wi = 1; wi < w2rs.Length; wi++) b2d.Encapsulate(w2rs[wi].bounds);
-                    halfH2D = Mathf.Max(0.3f, b2d.extents.y);
+                    if (!wr.enabled) continue;   // 只用可见网格，占位网格太大
+                    if (first2D) { b2d = wr.bounds; first2D = false; }
+                    else b2d.Encapsulate(wr.bounds);
                 }
+                if (!first2D) halfH2D = Mathf.Max(0.3f, b2d.extents.y);
                 drop2D.stopY = mp2.surfaceY + halfH2D;
                 drop2D.speed = 7f;
 
