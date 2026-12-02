@@ -666,9 +666,8 @@ public static class V2Act1Setup
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
             UnityEventTools.AddPersistentListener(cm.onSolved, gate201.Open);
 
-            // 双保险：压板被压下也直接开门，不依赖链条状态
-            if (mp.onPressed == null) mp.onPressed = new UnityEvent();
-            UnityEventTools.AddPersistentListener(mp.onPressed, gate201.Open);
+            // 3D 承接板只做物理承托，不再直接开门：过关必须由 2D 压力板确认
+            mp.onPressed = mp.onPressed ?? new UnityEvent();   // 保留事件，不接门
 
             // ── 2D 世界那套：重物投影落到 2D 压力板才过关（策划口径）──
             Transform plate2DAnchor = Find2D("Weight_Pressure_Plate");

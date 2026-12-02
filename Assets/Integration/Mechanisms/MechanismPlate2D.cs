@@ -17,6 +17,8 @@ public class MechanismPlate2D : MonoBehaviour
     public float halfWidth = 1.5f;
     [Tooltip("高度容差")]
     public float tolerance = 0.25f;
+    [Tooltip("是否要求玩家处在 2D 世界才算压下（策划：必须切 2D 确认）")]
+    public bool require2D = true;
 
     [Header("引用")]
     [Tooltip("要判定落在板上的物体（重物的 2D 投影）")]
@@ -35,6 +37,8 @@ public class MechanismPlate2D : MonoBehaviour
     public bool IsPressed { get; private set; }
     public string label = "2D 压力板";
 
+    private float lastHintTime;
+
     private void Start()
     {
         if (surfaceY == 0f && transform.position.y != 0f) surfaceY = transform.position.y;
@@ -48,7 +52,15 @@ public class MechanismPlate2D : MonoBehaviour
         if (weight != null)
         {
             float dx = Mathf.Abs(weight.position.x - transform.position.x);
-            down = dx <= halfWidth && weight.position.y <= surfaceY + tolerance;
+            bool onPlate = dx <= halfWidth && weight.position.y <= surfaceY + tolerance;
+            bool in2D = !require2D || DimensionState.Is2D;
+            down = onPlate && in2D;
+
+            if (onPlate && !in2D && Time.time - lastHintTime > 3f)
+            {
+                lastHintTime = Time.time;
+                Debug.Log("[Plate2D] " + label + " 重物已落位，切到 2D 才算确认通过");
+            }
         }
 
         if (down == IsPressed) return;

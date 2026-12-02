@@ -134,6 +134,7 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     private float weight2DHalfHeight = 1f;
     private float landedTime = -1f;
     private float dbgTimer;
+    private float last2DHint;
     private float stillTimer;
 
     private void Update()
@@ -180,14 +181,25 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             }
         }
 
-        // 2) 已落地但 2D 板还没压下 → 兜底开门
+        // 2) 落地后：有 2D 板时必须等玩家切 2D 确认；没接 2D 板才用"已落地"兜底
         if (!IsSolved && HasLanded)
         {
-            if (landedTime < 0f) landedTime = Time.time;
-            if (Time.time - landedTime >= forceSolveDelay)
+            if (plate2D != null)
             {
-                Debug.LogWarning("[ChainWeight] 2D 压力板未判定，按已砸中处理（兜底触发开门）");
-                Solve();
+                if (Time.time - last2DHint > 4f)
+                {
+                    last2DHint = Time.time;
+                    Debug.Log("[ChainWeight] 配重已落到承接面，切到 2D 让投影压住二维压力板才能开门");
+                }
+            }
+            else
+            {
+                if (landedTime < 0f) landedTime = Time.time;
+                if (Time.time - landedTime >= forceSolveDelay)
+                {
+                    Debug.LogWarning("[ChainWeight] 已落地，兜底触发开门（没有接 2D 压力板）");
+                    Solve();
+                }
             }
         }
     }
