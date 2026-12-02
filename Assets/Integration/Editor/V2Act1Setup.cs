@@ -669,6 +669,34 @@ public static class V2Act1Setup
             // 双保险：压板被压下也直接开门，不依赖链条状态
             if (mp.onPressed == null) mp.onPressed = new UnityEvent();
             UnityEventTools.AddPersistentListener(mp.onPressed, gate201.Open);
+
+            // ── 2D 世界那套：重物投影落到 2D 压力板才过关（策划口径）──
+            Transform plate2DAnchor = Find2D("Weight_Pressure_Plate");
+            Transform weight2DAnchor = Find2D("Counterweight");
+
+            if (plate2DAnchor != null && weight2DAnchor != null)
+            {
+                MechanismPlate2D mp2 = plate2DAnchor.GetComponent<MechanismPlate2D>();
+                if (mp2 == null) mp2 = plate2DAnchor.gameObject.AddComponent<MechanismPlate2D>();
+                mp2.label = "2.01 二维压力板";
+                mp2.surfaceY = plate2DAnchor.position.y;
+                mp2.halfWidth = 2f;
+                mp2.tolerance = 0.35f;
+                mp2.weight = weight2DAnchor;
+
+                Renderer[] p2rs = plate2DAnchor.GetComponentsInChildren<Renderer>(true);
+                if (p2rs.Length > 0) mp2.plateVisual = p2rs[0];
+
+                cm.weight2D = weight2DAnchor;
+                cm.plate2D = mp2;
+
+                if (mp2.onPressed == null) mp2.onPressed = new UnityEvent();
+                UnityEventTools.AddPersistentListener(mp2.onPressed, gate201.Open);
+
+                Report.AppendLine("  2D 压力板 " + Pos(plate2DAnchor) + " / 2D 配重 " + Pos(weight2DAnchor));
+                Report.AppendLine("  过关条件：3D 砍链 → 2D 配重投影落到 2D 压力板");
+            }
+            else Report.AppendLine("  ⚠ 缺 2D 压力板/配重（Weight_Pressure_Plate / Counterweight）");
             Report.AppendLine("  门底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，Wall 层）");
         }
 
@@ -895,6 +923,10 @@ public static class V2Act1Setup
             frag.position = is2D
                 ? new Vector3(141.5f, fragFloor + 1.2f, 200.58f)
                 : new Vector3(141.5f, fragFloor + 1.2f, 0f);
+
+            // 白模里碎片有 4 个渲染器只启用了 2 个（占位），这里全部打开，否则玩家看不到
+            frag.gameObject.SetActive(true);
+            foreach (Renderer rr in frag.GetComponentsInChildren<Renderer>(true)) rr.enabled = true;
 
             // 拾取判定用的碰撞体（trigger，不影响走路）
             if (is2D)

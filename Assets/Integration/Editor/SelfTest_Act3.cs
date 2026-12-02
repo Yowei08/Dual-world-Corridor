@@ -176,6 +176,36 @@ public static class SelfTest_Act3
             }
         }
 
+        // ── 4.5) 2.01 砍链：2D 压力板 + 碎片可见性 ──
+        Log.AppendLine("--- 2.01 砍链 / 碎片可见 ---");
+        MechanismPlate2D[] plates2D = Object.FindObjectsByType<MechanismPlate2D>(FindObjectsSortMode.None);
+        Check(plates2D.Length >= 1, "存在 2D 压力板组件", "count=" + plates2D.Length);
+        foreach (MechanismPlate2D p2 in plates2D)
+        {
+            Check(p2.weight != null, "2D 压力板[" + p2.label + "] 接了重物投影",
+                p2.weight != null ? p2.weight.name : "null");
+        }
+
+        ChainWeightMechanism[] chains = Object.FindObjectsByType<ChainWeightMechanism>(FindObjectsSortMode.None);
+        Check(chains.Length >= 1, "存在砍链组件", "count=" + chains.Length);
+        foreach (ChainWeightMechanism cw in chains)
+        {
+            Check(cw.plate2D != null, "砍链组件已接 2D 压力板");
+            Check(cw.weight2D != null, "砍链组件已接 2D 配重投影",
+                cw.weight2D != null ? cw.weight2D.name : "null");
+        }
+
+        GameObject frag1 = FindByName("Fragment_01");
+        Check(frag1 != null, "碎片一存在");
+        if (frag1 != null)
+        {
+            Renderer[] fr = frag1.GetComponentsInChildren<Renderer>(true);
+            int on = 0;
+            foreach (Renderer r in fr) if (r.enabled) on++;
+            Check(fr.Length > 0 && on == fr.Length, "碎片一渲染器全部启用（否则看不见）",
+                on + "/" + fr.Length);
+        }
+
         // ── 5) 存档点 ──
         Log.AppendLine("--- 存档点 ---");
         CheckpointStation[] cps = Object.FindObjectsByType<CheckpointStation>(FindObjectsSortMode.None);

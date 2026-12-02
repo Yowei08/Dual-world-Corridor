@@ -17,6 +17,10 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     public Rigidbody weight;
     public Transform plateTop;
     public MechanismPlate plate;
+    [Tooltip("重物在 2D 世界的投影（切 2D 时落到 2D 压力板上）")]
+    public Transform weight2D;
+    [Tooltip("2D 压力板：只有它被压下才算过关")]
+    public MechanismPlate2D plate2D;
     public Transform chainVisual;
     [Tooltip("额外需要一起隐藏的表现物件（例如 A2_3D_Cuttable_Chain_01 这类可见链环）")]
     public Transform[] extraVisuals;
@@ -57,6 +61,20 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
 
         if (weight == null) Debug.LogError("[ChainWeight] weight 没接", this);
         if (plateTop == null) Debug.LogError("[ChainWeight] plateTop 没接", this);
+
+        // 记录起始高度：2D 投影按同一下落量跟随
+        if (weight != null) weightStartY = weight.position.y;
+        if (weight2D != null)
+        {
+            weight2DStartY = weight2D.position.y;
+            Renderer[] rs2 = weight2D.GetComponentsInChildren<Renderer>(true);
+            if (rs2.Length > 0)
+            {
+                Bounds b2 = rs2[0].bounds;
+                for (int k = 1; k < rs2.Length; k++) b2.Encapsulate(rs2[k].bounds);
+                weight2DHalfHeight = Mathf.Max(0.2f, b2.extents.y);
+            }
+        }
     }
 
     /// <summary>被玩家的挥砍命中（本分支的 PlayerAttack 走 GetHit.TakeDamage）。</summary>
@@ -111,15 +129,21 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     }
 
     private Collider weightCollider;
+    private float weightStartY;
+    private float weight2DStartY;
+    private float weight2DHalfHeight = 1f;
     private float landedTime = -1f;
     private float dbgTimer;
     private float stillTimer;
 
     private void Update()
     {
-        // 0) 压板判定最先做：只要板被压下就成立，不依赖"链子是否被砍"
-        //    （重物可能被推上去、或关节自己松脱，这时 IsCut 仍为 false）
-        if (!IsSolved && plate != null && plate.IsPressed)
+        // 每帧把 3D 重物的下落量同步到 2D 投影（落点由 2D 压力板决定）
+        MirrorWeightTo2D();
+
+        // 0) 过关判定：2D 压力板被压下才算（没接 2D 板时才退回 3D 板）
+        bool solvedByPlate = plate2D != null ? plate2D.IsPressed : (plate != null && plate.IsPressed);
+        if (!IsSolved && solvedByPlate)
         {
             Solve();
             return;
@@ -140,15 +164,11 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             }
             else
             {
-                // 兜底：速度接近 0 且持续 1 秒，也视为已落地（防止卡在别的几何上）
+                // 兜底：速度接近 0 且持续 1 秒，也视为已落地
                 float speed = weight.linearVelocity.magnitude;
                 stillTimer = speed < 0.05f ? stillTimer + Time.deltaTime : 0f;
-                if (stillTimer >= 1f)
-                {
-                    Land(bottom, threshold, "静止 1s 兜底");
-                }
+                if (stillTimer >= 1f) Land(bottom, threshold, "静止 1s 兜底");
 
-                // 诊断：每秒打一次数值，便于从 Editor.log 定位
                 dbgTimer += Time.deltaTime;
                 if (dbgTimer >= 1f)
                 {
@@ -160,16 +180,28 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
             }
         }
 
-        // 2) 解题判定已在开头处理
+        // 2) 已落地但 2D 板还没压下 → 兜底开门
         if (!IsSolved && HasLanded)
         {
             if (landedTime < 0f) landedTime = Time.time;
             if (Time.time - landedTime >= forceSolveDelay)
             {
-                Debug.LogWarning("[ChainWeight] 压板未判定，按'已砸中'处理（兜底触发开门）");
+                Debug.LogWarning("[ChainWeight] 2D 压力板未判定，按已砸中处理（兜底触发开门）");
                 Solve();
             }
         }
+    }
+
+    /// <summary>把 3D 重物的下落量同步到 2D 投影，落点在 2D 板面停住。</summary>
+    private void MirrorWeightTo2D()
+    {
+        if (weight == null || weight2D == null) return;
+
+        float targetY = weight2DStartY - (weightStartY - weight.position.y);
+        if (plate2D != null) targetY = Mathf.Max(targetY, plate2D.surfaceY + weight2DHalfHeight);
+
+        Vector3 p2 = weight2D.position;
+        if (Mathf.Abs(p2.y - targetY) > 0.001f) weight2D.position = new Vector3(p2.x, targetY, p2.z);
     }
 
     private string HitNameBelow()

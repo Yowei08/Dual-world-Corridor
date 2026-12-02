@@ -1,0 +1,75 @@
+// MechanismPlate2D.cs
+// 2D 世界里的压力板（对应白模 Weight_Pressure_Plate 等 2D 板）
+//
+// 用途：切断三维的重物后，重物在二维的投影落到这块板上才算过关。
+// 判定纯几何：重物投影是否落在板面范围内，且高度已经落到板面。
+// 不依赖 Physics2D，避免触发器层次/缩放问题。
+
+using UnityEngine;
+using UnityEngine.Events;
+
+public class MechanismPlate2D : MonoBehaviour
+{
+    [Header("判定")]
+    [Tooltip("板面高度（世界 Y）")]
+    public float surfaceY;
+    [Tooltip("板的横向半宽（世界 X）")]
+    public float halfWidth = 1.5f;
+    [Tooltip("高度容差")]
+    public float tolerance = 0.25f;
+
+    [Header("引用")]
+    [Tooltip("要判定落在板上的物体（重物的 2D 投影）")]
+    public Transform weight;
+
+    [Header("表现")]
+    public Color idleColor = new Color(0.75f, 0.7f, 0.5f);
+    public Color pressedColor = new Color(0.35f, 1f, 0.55f);
+    [Tooltip("可选：板面渲染器，压下时变色")]
+    public Renderer plateVisual;
+
+    [Header("事件")]
+    public UnityEvent onPressed;
+    public UnityEvent onReleased;
+
+    public bool IsPressed { get; private set; }
+    public string label = "2D 压力板";
+
+    private void Start()
+    {
+        if (surfaceY == 0f && transform.position.y != 0f) surfaceY = transform.position.y;
+        Paint(idleColor);
+    }
+
+    private void Update()
+    {
+        bool down = false;
+
+        if (weight != null)
+        {
+            float dx = Mathf.Abs(weight.position.x - transform.position.x);
+            down = dx <= halfWidth && weight.position.y <= surfaceY + tolerance;
+        }
+
+        if (down == IsPressed) return;
+
+        IsPressed = down;
+        Paint(down ? pressedColor : idleColor);
+
+        if (down)
+        {
+            Debug.Log("[Plate2D] " + label + " 被压下（重物投影落到二维板上）");
+            if (onPressed != null) onPressed.Invoke();
+        }
+        else
+        {
+            if (onReleased != null) onReleased.Invoke();
+        }
+    }
+
+    private void Paint(Color c)
+    {
+        if (plateVisual == null) return;
+        if (plateVisual.material != null) plateVisual.material.color = c;
+    }
+}
