@@ -65,6 +65,8 @@ public class LaserCoverMechanism : MonoBehaviour
 
     /// <summary>安全区（世界 XZ 矩形）。必须是 public 才会被场景序列化！</summary>
     public Rect[] safeZones;
+    [Tooltip("整段走廊的矩形危险区（XZ）。有值时用矩形判定，不再用夹角，防止贴墙绕过")]
+    public Rect dangerZone;
 
     private float nextHitTime;
     private float invulnerableUntil;
@@ -133,10 +135,18 @@ public class LaserCoverMechanism : MonoBehaviour
 
         // ② 是否在光斑夹角内
         bool inBand = false;
+
+        // ① 扇形光斑判定（原有规则）
         if (dist > 0.2f && dist <= beamLength)
         {
             float angle = Vector3.SignedAngle(baseDir, toPlayer, Vector3.up);
             inBand = Mathf.Abs(Mathf.DeltaAngle(angle, CurrentYaw)) <= bandHalfAngle;
+        }
+
+        // ② 机械眼一侧的条带永远算危险（防止贴着机械眼那侧绕过光斑直接跳关）
+        if (!inBand && dangerZone.width > 0.1f && dangerZone.height > 0.1f)
+        {
+            inBand = dangerZone.Contains(new Vector2(player.position.x, player.position.z));
         }
 
         SetInBeam(inBand);

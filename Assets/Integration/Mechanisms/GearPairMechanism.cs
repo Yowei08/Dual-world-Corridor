@@ -86,12 +86,14 @@ public class GearPairMechanism : MonoBehaviour
         Vector3 axis2 = AxisOf(d2);
 
         if (driverRunning) Spin(d1, axis1, driverSpeed * dt);
+        if (driverRunning && is2D && driver2D != null) Spin(driver2D, AxisOf(driver2D), driverSpeed * dt);
 
         if (!IsMeshed) return;
 
         float ratio = driverRadius / Mathf.Max(0.01f, drivenRadius);
         float drivenSpeed = -driverSpeed * ratio;
         Spin(d2, axis2, drivenSpeed * dt);
+        if (is2D && driven2D != null) Spin(driven2D, AxisOf(driven2D), drivenSpeed * dt);
         DrivenDegrees += Mathf.Abs(drivenSpeed) * dt;
 
         if (!Completed && DrivenDegrees >= 360f * Mathf.Max(0.01f, requiredTurns))

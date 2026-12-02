@@ -890,6 +890,12 @@ public static class V2Act1Setup
             Transform frag = is2D ? Find2D("Fragment_01") : Find3D("Fragment_01");
             if (frag == null) continue;
 
+            // 策划要求：碎片一挪到断桥之前、齿轮机关之后（拿到二段跳后再跳上石台）
+            float fragFloor = FloorBelow(new Vector3(141.5f, 8f, 0f), 8f);
+            frag.position = is2D
+                ? new Vector3(141.5f, fragFloor + 1.2f, 200.58f)
+                : new Vector3(141.5f, fragFloor + 1.2f, 0f);
+
             // 拾取判定用的碰撞体（trigger，不影响走路）
             if (is2D)
             {
@@ -1121,6 +1127,37 @@ public static class V2Act1Setup
             UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, reveal3D.Activate);
             if (beacon3D != null) UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, beacon3D.Activate);
             Report.AppendLine("  链条: 棱镜导通→2D碎片出现→拾取→3D碎片出现→拾取→解锁【过去残影】");
+
+        // 拾取后把对应光柱也关掉（策划：碎片拾取后不要在原地留光柱）
+        if (fdj2D != null && beacon2D != null)
+        {
+            if (fdj2D.onPickedUp == null) fdj2D.onPickedUp = new UnityEvent();
+            GameObject b2 = beacon2D.target;
+            if (b2 != null)
+            {
+                GameObject hider2 = new GameObject("Hide2DBeacon");
+                hider2.transform.SetParent(rig.transform, false);
+                ActivateOnEvent hide2 = hider2.AddComponent<ActivateOnEvent>();
+                hide2.target = b2;
+                hide2.setActive = false;
+                UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, hide2.Activate);
+            }
+        }
+
+        if (fdj3D != null && beacon3D != null)
+        {
+            if (fdj3D.onPickedUp == null) fdj3D.onPickedUp = new UnityEvent();
+            GameObject b3 = beacon3D.target;
+            if (b3 != null)
+            {
+                GameObject hider3 = new GameObject("Hide3DBeacon");
+                hider3.transform.SetParent(rig.transform, false);
+                ActivateOnEvent hide3 = hider3.AddComponent<ActivateOnEvent>();
+                hide3.target = b3;
+                hide3.setActive = false;
+                UnityEventTools.AddPersistentListener(fdj3D.onPickedUp, hide3.Activate);
+            }
+        }
         }
 
         // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
@@ -1372,6 +1409,9 @@ public static class V2Act1Setup
                 + ") 3×3 m，位于柱子背离机械眼一侧");
         }
 
+        // 机械眼一侧的条带：贴着机械眼那边走也算被扫到（防止跳关）
+        laser.dangerZone = new Rect(543f, 5f, 19f, 11f);   // 机械眼一侧条带（X 543~562, Z 5~16）：贴眼绕行必被抓
+
         laser.SetSafeZones(safeZones.ToArray());
 
         // ── 2D 投影封锁：切 2D 也过不去，逼玩家在 3D 走安全区 ──
@@ -1516,6 +1556,19 @@ public static class V2Act1Setup
 
         GameObject gearA = CopyModel("Gear_Left", parent, new Vector3(base2.x + 0.5f, gearY, leftWallZ), 0.55f);   // 避开 develop 新加的墙柱 Col_AutoFit(630.6~636.4)
         GameObject gearB = CopyModel("Gear_Right", parent, new Vector3(base2.x + 3f, gearY, rightWallZ), 0.55f);
+
+        // 2D 世界的齿轮投影（玩家切 2D 时要看到它们，并且由它们判定咬合）
+        float floor2DGear = floorY;
+        RaycastHit h2d;
+        if (Physics.Raycast(new Vector3(base2.x, floorY + 25f, 202f), Vector3.down, out h2d, 120f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            floor2DGear = h2d.point.y;
+        }
+
+        GameObject gearA2D = CopyModel("Gear_Left", world2D, new Vector3(base2.x + 0.5f, floor2DGear + 3.5f, 202f), 0.55f);
+        GameObject gearB2D = CopyModel("Gear_Right", world2D, new Vector3(base2.x + 3.0f, floor2DGear + 3.5f, 202f), 0.55f);
+        if (gearA2D != null) gearA2D.name = "Gear2D_Left";
+        if (gearB2D != null) gearB2D.name = "Gear2D_Right";
         GameObject leverGo = CopyModel("Central_Lever", parent, new Vector3(base2.x, floorY + 0.05f, base2.z + 2.0f), 1f);
         if (gearA != null && gearB != null)
         {
@@ -1526,11 +1579,11 @@ public static class V2Act1Setup
             GearPairMechanism gp = rig.AddComponent<GearPairMechanism>();
             gp.driverGear = gearA.transform;
             gp.drivenGear = gearB.transform;
-            gp.driver2D = gLeftWall2D;      // 2D 副本相距 4 m → 半径 2 m，切 2D 才咬合
-            gp.driven2D = gRightWall2D;
-            gp.autoFitRadiusFrom2D = true;
-            gp.driverRadius = 2f;          // 2D 副本相距 4 m → 各 2 m，正好相切
-            gp.drivenRadius = 2f;
+            gp.driver2D = gearA2D != null ? gearA2D.transform : gLeftWall2D;   // 用新做的 2D 可见副本
+            gp.driven2D = gearB2D != null ? gearB2D.transform : gRightWall2D;
+            gp.autoFitRadiusFrom2D = false;
+            gp.driverRadius = 1.25f;   // 2D 副本间距 2.5 m → 各 1.25 m 相切
+            gp.drivenRadius = 1.25f;
             gp.toothGap = 0.15f;
             gp.requiredTurns = 1f;
 
