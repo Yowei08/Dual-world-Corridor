@@ -91,6 +91,19 @@ public static class V2Act1Setup
 
         BuildCollectiblesAndCheckpoints(rigRoot.transform);   // 手稿收集 + 每场景存档点
 
+        // 运行期诊断（定位"看不见/不动"，定位完可删）
+        GameObject diagGo = new GameObject("RuntimeDiag");
+        diagGo.transform.SetParent(rigRoot.transform, false);
+        RuntimeDiag diag = diagGo.AddComponent<RuntimeDiag>();
+        diag.fragment3D = Find3D("Fragment_01");
+        foreach (Transform dd in rigRoot.GetComponentsInChildren<Transform>(true))
+        {
+            if (dd.name.StartsWith("Fragment_01_Beacon")) { diag.beacon = dd; break; }
+        }
+        diag.chain = chain201;
+        diag.plate2D = Object.FindFirstObjectByType<MechanismPlate2D>(FindObjectsInactive.Include);
+        diag.player = player3D;
+
         // HUD + 传送
         GameObject hudGo = new GameObject("Act1Hud");
         Act1Hud hud = hudGo.AddComponent<Act1Hud>();
@@ -927,6 +940,13 @@ public static class V2Act1Setup
             frag.gameObject.SetActive(true);
             foreach (Renderer rr in frag.GetComponentsInChildren<Renderer>(true)) rr.enabled = true;
 
+            // 碎片一也立一根光柱：既方便找，拾取后自动隐藏
+            GameObject frag1Beacon = new GameObject("Fragment_01_Beacon" + (is2D ? "_2D" : "_3D"));
+            frag1Beacon.transform.SetParent(rigRoot, false);
+            frag1Beacon.transform.position = frag.position;
+            SolvedBeacon fb = frag1Beacon.AddComponent<SolvedBeacon>();
+            fb.asFragmentBeacon = true;
+
             // 拾取判定用的碰撞体（trigger，不影响走路）
             if (is2D)
             {
@@ -966,6 +986,15 @@ public static class V2Act1Setup
             fdj.player2D = player2D;
             fdj.displayName = "共鸣之眼";
             fdj.hideOnPickup = false;      // 碎片由 PickupItem 自己 Destroy
+
+            // 拾取后关掉光柱
+            if (fdj.onPickedUp == null) fdj.onPickedUp = new UnityEvent();
+            GameObject hider = new GameObject("HideFrag1Beacon" + (is2D ? "_2D" : "_3D"));
+            hider.transform.SetParent(rigRoot, false);
+            ActivateOnEvent hideAct = hider.AddComponent<ActivateOnEvent>();
+            hideAct.target = frag1Beacon;
+            hideAct.setActive = false;
+            UnityEventTools.AddPersistentListener(fdj.onPickedUp, hideAct.Activate);
 
             Report.AppendLine("  " + (is2D ? "[2D] " : "[3D] ") + frag.name + " " + Pos(frag)
                 + " → PickupItem（本体）+ 观察者解锁二段跳");

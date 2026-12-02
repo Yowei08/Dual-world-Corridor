@@ -135,6 +135,8 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     private float landedTime = -1f;
     private float dbgTimer;
     private float last2DHint;
+    private float dbg2D;
+    private int dbg2DLog;
     private float stillTimer;
 
     private void Update()
@@ -208,6 +210,16 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     private void MirrorWeightTo2D()
     {
         if (weight == null || weight2D == null) return;
+
+        dbg2D += Time.deltaTime;
+        if (dbg2D >= 0.5f)
+        {
+            dbg2D = 0f;
+            Debug.Log("[ChainWeight2D] cut=" + IsCut + " 3D底=" + (weightCollider != null && weightCollider.enabled ? weightCollider.bounds.min.y.ToString("F2") : "n/a")
+                + " start3D=" + weightStartY.ToString("F2") + " start2D=" + weight2DStartY.ToString("F2")
+                + " 2D现在y=" + weight2D.position.y.ToString("F2") + " 半高=" + weight2DHalfHeight.ToString("F2")
+                + " 板面y=" + (plate2D != null ? plate2D.surfaceY.ToString("F2") : "null"));
+        }
 
         float targetY = weight2DStartY - (weightStartY - weight.position.y);
         if (plate2D != null) targetY = Mathf.Max(targetY, plate2D.surfaceY + weight2DHalfHeight);
