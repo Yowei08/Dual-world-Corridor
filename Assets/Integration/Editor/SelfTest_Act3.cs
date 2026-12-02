@@ -191,6 +191,16 @@ public static class SelfTest_Act3
         foreach (ChainWeightMechanism cw in chains)
         {
             Check(cw.plate2D != null, "砍链组件已接 2D 压力板");
+            Check(cw.plate2D != null, "砍链组件已接 2D 压力板（过关条件）");
+
+            WeightDrop2D[] drops = Object.FindObjectsByType<WeightDrop2D>(FindObjectsSortMode.None);
+            Check(drops.Length >= 1, "存在 2D 配重下落组件", "count=" + drops.Length);
+            foreach (WeightDrop2D d in drops)
+            {
+                Check(d.source != null, "2D 配重下落监听了砍链", d.source != null ? d.source.name : "null");
+                Check(d.stopY > 0f, "2D 配重有落点高度", "stopY=" + d.stopY.ToString("F2"));
+            }
+
             Check(cw.weight2D != null, "砍链组件已接 2D 配重投影",
                 cw.weight2D != null ? cw.weight2D.name : "null");
         }

@@ -699,14 +699,29 @@ public static class V2Act1Setup
                 Renderer[] p2rs = plate2DAnchor.GetComponentsInChildren<Renderer>(true);
                 if (p2rs.Length > 0) mp2.plateVisual = p2rs[0];
 
-                cm.weight2D = weight2DAnchor;
                 cm.plate2D = mp2;
+
+                // 2D 配重自己驱动下落（不依赖 3D 同步，避免层级/绑定导致不动）
+                WeightDrop2D drop2D = weight2DAnchor.GetComponent<WeightDrop2D>();
+                if (drop2D == null) drop2D = weight2DAnchor.gameObject.AddComponent<WeightDrop2D>();
+                drop2D.source = cm;
+
+                Renderer[] w2rs = weight2DAnchor.GetComponentsInChildren<Renderer>(true);
+                float halfH2D = 1f;
+                if (w2rs.Length > 0)
+                {
+                    Bounds b2d = w2rs[0].bounds;
+                    for (int wi = 1; wi < w2rs.Length; wi++) b2d.Encapsulate(w2rs[wi].bounds);
+                    halfH2D = Mathf.Max(0.3f, b2d.extents.y);
+                }
+                drop2D.stopY = mp2.surfaceY + halfH2D;
+                drop2D.speed = 7f;
 
                 if (mp2.onPressed == null) mp2.onPressed = new UnityEvent();
                 UnityEventTools.AddPersistentListener(mp2.onPressed, gate201.Open);
 
                 Report.AppendLine("  2D 压力板 " + Pos(plate2DAnchor) + " / 2D 配重 " + Pos(weight2DAnchor));
-                Report.AppendLine("  过关条件：3D 砍链 → 2D 配重投影落到 2D 压力板");
+                Report.AppendLine("  过关条件：3D 砍链 → 2D 配重自己落到 2D 压力板 → 切 2D 确认后开门");
             }
             else Report.AppendLine("  ⚠ 缺 2D 压力板/配重（Weight_Pressure_Plate / Counterweight）");
             Report.AppendLine("  门底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，Wall 层）");
