@@ -73123,7 +73123,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77f7450e45739cb42a0c249a0532af5f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  is3D: 0
+  is3D: 1
   player: {fileID: 318033180}
 --- !u!114 &318033185
 MonoBehaviour:
@@ -143990,6 +143990,9 @@ GameObject:
   - component: {fileID: 631924876}
   - component: {fileID: 631924878}
   - component: {fileID: 631924877}
+  - component: {fileID: 1987000611}
+  - component: {fileID: 1987000612}
+  - component: {fileID: 1987000633}
   m_Layer: 0
   m_Name: Sentinel_B
   m_TagString: Untagged
@@ -199507,6 +199510,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 899191585}
+  - component: {fileID: 1987000632}
   m_Layer: 0
   m_Name: Sentinel_A
   m_TagString: Untagged
@@ -214764,6 +214768,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 971942284}
+  - component: {fileID: 1987000634}
   m_Layer: 0
   m_Name: Sentinel_B
   m_TagString: Untagged
@@ -255350,6 +255355,9 @@ GameObject:
   - component: {fileID: 1119385838}
   - component: {fileID: 1119385840}
   - component: {fileID: 1119385839}
+  - component: {fileID: 1987000601}
+  - component: {fileID: 1987000602}
+  - component: {fileID: 1987000631}
   m_Layer: 0
   m_Name: Sentinel_A
   m_TagString: Untagged
@@ -348375,6 +348383,8 @@ GameObject:
   - component: {fileID: 1543819855}
   - component: {fileID: 1543819857}
   - component: {fileID: 1543819856}
+  - component: {fileID: 1987000621}
+  - component: {fileID: 1987000635}
   m_Layer: 0
   m_Name: Shield_Sentinel_Staging
   m_TagString: Untagged
@@ -354390,6 +354400,7 @@ GameObject:
   - component: {fileID: 1568005512}
   - component: {fileID: 1568005514}
   - component: {fileID: 1568005513}
+  - component: {fileID: 1987000636}
   m_Layer: 0
   m_Name: Shield_Sentinel_Statue_2D
   m_TagString: Untagged
@@ -492321,6 +492332,224 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &1987000601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119385837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b4cc80d8d284d39a54f7a42f0feef3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelAI
+  sentinelId: Sentinel_A
+  isShielded: 0
+  patrolPoints: []
+  patrolDistance: 4
+  moveSpeed: 5
+  turnSpeed: 720
+  observeDuration: 1.4
+  observeAngle: 60
+  sightRange: 10
+  sightHalfAngle: 55
+  cliffProbeDistance: 1.2
+  wallProbeDistance: 0.8
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  sharedAggroRadius: 8
+  alertDuration: 0.8
+  chargeSpeed: 9
+  chargeDuration: 1.2
+  recoverDuration: 1
+--- !u!143 &1987000602
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119385837}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &1987000611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631924875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b4cc80d8d284d39a54f7a42f0feef3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelAI
+  sentinelId: Sentinel_B
+  isShielded: 0
+  patrolPoints: []
+  patrolDistance: 4
+  moveSpeed: 5
+  turnSpeed: 720
+  observeDuration: 1.4
+  observeAngle: 60
+  sightRange: 10
+  sightHalfAngle: 55
+  cliffProbeDistance: 1.2
+  wallProbeDistance: 0.8
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  sharedAggroRadius: 8
+  alertDuration: 0.8
+  chargeSpeed: 9
+  chargeDuration: 1.2
+  recoverDuration: 1
+--- !u!143 &1987000612
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631924875}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &1987000621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543819854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175933763e9742b6aaa9f0e5c56f2276, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShieldDropSpawner
+  guard: {fileID: 1543819856}
+  guardId: Shield_Sentinel
+--- !u!114 &1987000631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1119385837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd98432ed8c84eaea9ec320cff3b9b89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelRedTint
+  tintColor: {r: 1, g: 0, b: 0, a: 1}
+  skipPlinth: 1
+--- !u!114 &1987000632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 899191584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd98432ed8c84eaea9ec320cff3b9b89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelRedTint
+  tintColor: {r: 1, g: 0, b: 0, a: 1}
+  skipPlinth: 1
+--- !u!114 &1987000633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631924875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd98432ed8c84eaea9ec320cff3b9b89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelRedTint
+  tintColor: {r: 1, g: 0, b: 0, a: 1}
+  skipPlinth: 1
+--- !u!114 &1987000634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971942283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd98432ed8c84eaea9ec320cff3b9b89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelRedTint
+  tintColor: {r: 1, g: 0, b: 0, a: 1}
+  skipPlinth: 1
+--- !u!114 &1987000635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543819854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd98432ed8c84eaea9ec320cff3b9b89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelRedTint
+  tintColor: {r: 1, g: 0, b: 0, a: 1}
+  skipPlinth: 1
+--- !u!114 &1987000636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1568005511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd98432ed8c84eaea9ec320cff3b9b89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelRedTint
+  tintColor: {r: 1, g: 0, b: 0, a: 1}
+  skipPlinth: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

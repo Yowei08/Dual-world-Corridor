@@ -36,11 +36,9 @@ public class PlayerHealth : MonoBehaviour, GetHit
 
     public void TakeDamage(int damage)
     {
-        if (health > 1)
-        {
-            health -= damage;
-        }
-        else
+        health -= damage;
+
+        if (health <= 0)
         {
             Die();
         }

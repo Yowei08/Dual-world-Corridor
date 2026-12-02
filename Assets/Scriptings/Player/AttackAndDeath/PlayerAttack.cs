@@ -33,9 +33,13 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
+        if (!WorldSwitchManage.Instance.nowWorld)
+        {
+            return;
+        }
+
         if (input.attack && Time.time >= nextAttackTime)
         {
-            Debug.Log("Attack");
             Attack();
         }
     }
@@ -52,7 +56,13 @@ public class PlayerAttack : MonoBehaviour
         float halfAngle = angle * 0.5f;
         foreach (Collider hit in hits)
         {
-            // 忽略玩家自身
+            // 不攻击玩家自己和自己的子物体
+            if (hit.transform == transform || hit.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            // 忽略玩家身上的生命组件
             if (hit.TryGetComponent<PlayerHealth>(out PlayerHealth self))
             {
                 continue;
