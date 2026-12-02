@@ -1,0 +1,14 @@
+初始 hasHit = False
+PASS 默认 false   
+3D 命中后：血量 3 → 2  hasHit=True
+PASS 命中后 hasHit=true   hasHit=True
+PASS 3D 挨了 1 下   血量=2
+切到 2D 再判定：血量 3 → 3  hasHit=True
+PASS 切到 2D 不再受伤   血量=3
+切回 3D 再判定：血量 3 → 3
+PASS 切回 3D 不再受伤   血量=3
+ClearAttack 后 hasHit = False
+PASS ClearAttack 复位 hasHit   
+下一次攻击：血量 3 → 2
+PASS 下一次攻击能再次命中   血量=2
+结果: PASS=7 FAIL=0

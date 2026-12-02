@@ -80,7 +80,8 @@ public static class V2Act1Setup
         BuildPrism2(rigRoot.transform);                                    // 2.03 聚光棱镜 + 碎片二
         BuildEcho2(rigRoot.transform);                                     // 2.05 残影双开 + 出口门
         BuildLaser3(rigRoot.transform);                                    // 3.01 异面立柱躲扫描
-        MechanismGate gate303 = BuildSeal23(rigRoot.transform, growth302, out GearPairMechanism seal2, out MirrorSliderMechanism seal3, out SealAndGate seals);
+        MechanismGate gate303 = BuildSeal23(rigRoot.transform, growth302, out GearPairMechanism seal2, out MirrorSliderMechanism seal3, out SealAndGate seals,
+            out Vector3 seal2Pos, out Vector3 seal3Pos);
         MirrorSliderMechanism prism203 = FindPrism();
 
         BuildGuards();         // 1.04 两个静滞巡卫（只做"能砍死"，无 AI）
@@ -125,9 +126,10 @@ public static class V2Act1Setup
         AddSpot(spotNames, spotPos, "2.05 B板(3D)", "B_Reality_Exit_Plate");
         AddSpot(spotNames, spotPos, "3.01 躲激光掩体", "Laser_Cover_Left_Column");
         AddSpot(spotNames, spotPos, "3.02 浇水树苗", "Watering_Can_And_Sprout");
-        AddSpot(spotNames, spotPos, "3.03 第二封印拉杆齿轮", "Seal_2_Prism_And_Gears");
+        spotNames.Add("3.03 第二封印拉杆齿轮");
+        spotPos.Add(seal2Pos);   // 第二封印站台实际位置（随白模地面高度）
         spotNames.Add("3.03 第三封印棱镜");
-        spotPos.Add(new Vector3(650f, 19f, -6.4f));   // 大厅内 3D 棱镜位置（Seal_3 占位符只在 2D 世界）
+        spotPos.Add(seal3Pos);   // 第三封印棱镜实际位置（随白模地面高度）
 
         tp.spotNames = spotNames.ToArray();
         tp.spots = spotPos.ToArray();
@@ -241,7 +243,7 @@ public static class V2Act1Setup
 
         if (lintel != null)
         {
-            float floorY = RaycastFloor(lintel.position);
+            float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
             gate = BuildGate(parent, "Gate_105_DoubleLock", lintel, floorY).GetComponent<MechanismGate>();
 
             if (gp.onCompleted == null) gp.onCompleted = new UnityEvent();
@@ -658,7 +660,7 @@ public static class V2Act1Setup
         MechanismGate gate201 = null;
         if (lintel != null)
         {
-            float floorY = RaycastFloor(lintel.position);
+            float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
             gate201 = BuildGate(null, "Gate_201_Counterweight", lintel, floorY).GetComponent<MechanismGate>();
 
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
@@ -1215,7 +1217,7 @@ public static class V2Act1Setup
         // 出口门：门板 + 空气墙，谜题解开才升起
         if (lintel != null)
         {
-            float floorY = RaycastFloor(lintel.position);
+            float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
             MechanismGate mg = BuildGate(null, "Gate_205_Echo", lintel, floorY).GetComponent<MechanismGate>();
             pe.gate = mg;
             Report.AppendLine("  出口门 底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，残影双开才升）");
@@ -1281,7 +1283,7 @@ public static class V2Act1Setup
         Transform threshold = Find3D("Sanctum_Threshold_Lintel");
         if (threshold != null)
         {
-            float tFloor = RaycastFloor(threshold.position);
+            float tFloor = FloorBelow(threshold.position, threshold.position.y - 3f);
             GameObject cp = new GameObject("Act3_Checkpoint");
             cp.transform.SetParent(parent, false);
             cp.transform.position = new Vector3(threshold.position.x, tFloor + 1.2f, 0f);
@@ -1481,20 +1483,25 @@ public static class V2Act1Setup
     // 模型全部复制白模现成件（Gear_Left / Central_Lever / A2_3D_Prism_Slider_03 / Receiver_Crystal），
     // 不再用方块拼，也不用 47 m 外高空那对浑天仪环。
     private static MechanismGate BuildSeal23(Transform parent, GrowthBridgeMechanism seal1,
-        out GearPairMechanism seal2, out MirrorSliderMechanism seal3, out SealAndGate seals)
+        out GearPairMechanism seal2, out MirrorSliderMechanism seal3, out SealAndGate seals,
+        out Vector3 seal2Pos, out Vector3 seal3Pos)
     {
         seal2 = null;
         seal3 = null;
+        seal2Pos = new Vector3(638f, 20f, -6.4f);
+        seal3Pos = new Vector3(650f, 20f, -6.4f);
         seals = null;
         Report.AppendLine("--- 3.03 三封印（按白模占位符建实体）---");
 
         // 大厅地面高度：用门槛梁打射线取
         Transform lintel = Find3D("Seal_Gate_Lintel");
-        float floorY = lintel != null ? RaycastFloor(lintel.position) : 19f;
+        float floorY = lintel != null ? FloorBelow(lintel.position, lintel.position.y - 3f) : 19f;
 
         // ── 第二封印：Seal_2 占位符处放 拉杆 + 一对齿轮 ──
         Transform seal2Spot = Find3D("Seal_2_Prism_And_Gears");
         Vector3 base2 = seal2Spot != null ? seal2Spot.position : new Vector3(638f, floorY, -6.4f);
+        seal2Pos = new Vector3(base2.x, floorY, base2.z);
+        seal3Pos = new Vector3(650f, floorY, -6.4f);
 
         // 两块齿轮分别挂在左右两面墙上（和 1.05 双墙齿轮同一套做法）：
         //   3D 两墙相距 W 米，永远咬不上；切 2D 后由 2D 副本间距判定才咬合。
@@ -1507,7 +1514,7 @@ public static class V2Act1Setup
         float rightWallZ = gRightWall != null ? gRightWall.position.z - 2f : base2.z + 12f;
         float gearY = floorY + 3.5f;
 
-        GameObject gearA = CopyModel("Gear_Left", parent, new Vector3(base2.x - 3f, gearY, leftWallZ), 0.55f);
+        GameObject gearA = CopyModel("Gear_Left", parent, new Vector3(base2.x + 0.5f, gearY, leftWallZ), 0.55f);   // 避开 develop 新加的墙柱 Col_AutoFit(630.6~636.4)
         GameObject gearB = CopyModel("Gear_Right", parent, new Vector3(base2.x + 3f, gearY, rightWallZ), 0.55f);
         GameObject leverGo = CopyModel("Central_Lever", parent, new Vector3(base2.x, floorY + 0.05f, base2.z + 2.0f), 1f);
         if (gearA != null && gearB != null)
@@ -1690,7 +1697,7 @@ public static class V2Act1Setup
 
         string[] cpLabels = { "第一展厅入口", "第二展厅入口", "第三展厅入口", "第四场景入口" };
         string[] cpAnchors = { "Sprout_And_Stump", "A2_3D_Counterweight_Gate_Door_Lift_01", "Sanctum_Threshold_Lintel", "Seal_Gate_Lintel" };
-        float[] cpOffsets = { -6f, -8f, -6f, 6f };
+        float[] cpOffsets = { -6f, -8f, -6f, -2f };   // 第 4 个放在巨门内侧（门外第四场景还没地板）
 
         for (int i = 0; i < cpAnchors.Length; i++)
         {
@@ -1698,10 +1705,10 @@ public static class V2Act1Setup
             if (a == null) { Report.AppendLine("  ⚠ 缺存档点锚点: " + cpAnchors[i]); continue; }
 
             // 从门梁下方开始打射线，避免命中门梁/拱顶本身
-            float startY = Mathf.Min(a.position.y, 20f) + 2f;
+            float startY = a.position.y + 5f;   // 从锚点上方打，避免地面抬高后从地板下方发射
             RaycastHit fh;
             float floorY = Physics.Raycast(new Vector3(a.position.x + cpOffsets[i], startY, 0f), Vector3.down,
-                out fh, 200f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore) ? fh.point.y : a.position.y - 8f;
+                out fh, 200f, ~0, QueryTriggerInteraction.Ignore) ? fh.point.y : a.position.y - 8f;   // 全层：大厅地面不在 Ground 层
             Vector3 pos = new Vector3(a.position.x + cpOffsets[i], floorY, 0f);
 
             // 视觉：地面一个特殊的圆圈（不需要立柱，避免丑）
@@ -1795,6 +1802,17 @@ public static class V2Act1Setup
         return go != null ? go.GetComponent<MirrorSliderMechanism>() : null;
     }
 
+    /// <summary>从指定高度向下找地面（用于门梁：从梁下方开始打，避免命中梁本身）。</summary>
+    private static float FloorBelow(Vector3 p, float startY)
+    {
+        Physics.SyncTransforms();
+        RaycastHit h;
+        if (Physics.Raycast(new Vector3(p.x, startY, p.z), Vector3.down, out h, 200f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            return h.point.y;
+        }
+        return RaycastFloor(p);
+    }
     private static float RaycastFloor(Vector3 from)
     {
         Physics.SyncTransforms();

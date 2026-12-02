@@ -10,6 +10,9 @@ public class BossWorld : MonoBehaviour
     public GameObject player3D;
     public GameObject boss2D;
     public GameObject boss3D;
+    // 摄像机
+    public Camera camera2D;
+    public Camera camera3D;
     // 位置初始化点位
     public Transform player2DPoint;
     public Transform player3DPoint;
@@ -20,6 +23,27 @@ public class BossWorld : MonoBehaviour
     private Vector3 player3DPos;
     private Vector3 boss2DPos;
     private Vector3 boss3DPos;
+
+    // 战斗点位
+    // attack1
+    public Transform attack2D1;
+    public Transform attack3D1_1;
+    public Transform attack3D1_2;
+    public Transform attack3D1_3;
+    // attack2
+    public Transform attack2D2_1;
+    public Transform attack2D2_2;
+    public Transform attack2D2_3;
+    public Transform attack2D2_4;
+    public Transform attack3D2_1;
+    public Transform attack3D2_2;
+    public Transform attack3D2_3;
+    public Transform attack3D2_4;
+
+    // 机关
+    public GameObject machine1;
+    public GameObject machine2;
+    public GameObject machine3;
 
     private void Awake()
     {
@@ -64,6 +88,10 @@ public class BossWorld : MonoBehaviour
     public void Build()
     {
         this.gameObject.SetActive(true);
+        // 单独关闭机关
+        machine1.SetActive(false);
+        machine2.SetActive(false);
+        machine3.SetActive(false);
         // 记录原本点位
         player2DPos = player2D.transform.position;
         player3DPos = player3D.transform.position;
@@ -86,15 +114,28 @@ public class BossWorld : MonoBehaviour
         }
         boss2D.transform.position = boss2DPoint.position;
         boss3D.transform.position = boss3DPoint.position;
+        // 摄像机视觉调整
+        float targetView2D = 12f;
+        float targetView3D = 80;
+        camera2D.orthographicSize = targetView2D;
+        camera2D.GetComponent<Camera2D>().offsetY = 4;
+        camera3D.fieldOfView = targetView3D;
     }
 
     //关闭bossworld（战斗结束）
     public void Remove(bool isReset)
     {
+        float lastView2D = 7.2f;
+        float lastView3D = 61f;
         if (isReset)
         {
             boss2D.transform.position = boss2DPos;
             boss3D.transform.position = boss3DPos;
+            // 摄像机视觉调整
+            camera2D.orthographicSize = lastView2D;
+            camera2D.GetComponent<Camera2D>().offsetY = 2;
+            camera3D.fieldOfView = lastView3D;
+
             this.gameObject.SetActive(false);
             return;
         }
@@ -115,6 +156,11 @@ public class BossWorld : MonoBehaviour
         }
         boss2D.transform.position = boss2DPos;
         boss3D.transform.position = boss3DPos;
+        // 摄像机视觉调整
+        camera2D.orthographicSize = lastView2D;
+        camera2D.GetComponent<Camera2D>().offsetY = 2;
+        camera3D.fieldOfView = lastView3D;
+
         this.gameObject.SetActive(false);
     }
 }

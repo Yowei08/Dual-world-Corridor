@@ -55,6 +55,15 @@ public class EventManage
             playerDie += action;
         }
     }
+
+    public void RemoveDieEvent(Action action)
+    {
+        if (action != null)
+        {
+            playerDie -= action;
+        }
+    }
+
     public void UseDieEvent()
     {
         playerDie?.Invoke();

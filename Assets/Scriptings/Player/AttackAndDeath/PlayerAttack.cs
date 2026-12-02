@@ -73,7 +73,10 @@ public class PlayerAttack : MonoBehaviour
                 }
 
                 // 击中交互物品的情况
-
+                if (hit.TryGetComponent<GetUse>(out GetUse machine))
+                {
+                    machine.Use();
+                }
             }
         }
     }

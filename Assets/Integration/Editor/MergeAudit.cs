@@ -54,6 +54,7 @@ public static class MergeAudit
         AuditFloorProps();
         Audit2DWalls();
         AuditCheckpoints();
+        ProbeGateFloor();
 
         Log.AppendLine("");
         Log.AppendLine("===== 问题数: " + problems + " =====");
@@ -151,7 +152,7 @@ public static class MergeAudit
                 if (c == null || !c.enabled) continue;
                 if (c.transform.IsChildOf(g) || IsGenerated(c.transform)) continue;
                 into++;
-                if (detail.Length < 80) detail += c.name + " ";
+                if (detail.Length < 80) detail += c.name + " 包围盒=" + c.bounds.min.ToString("F1") + "~" + c.bounds.max.ToString("F1") + " ";
             }
 
             Log.AppendLine("  " + g.name + " 中心=" + b.center.ToString("F1") + " 尺寸=" + b.size.ToString("F1")
@@ -213,7 +214,7 @@ public static class MergeAudit
             bool hasFloor = Physics.Raycast(cp.transform.position + Vector3.up * 2f, Vector3.down,
                 out fh, 30f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore);
             Log.AppendLine("  存档点[" + cp.label + "] 立柱位置 " + cp.transform.position.ToString("F1")
-                + (hasFloor ? "  离地 " + (cp.transform.position.y - 2.5f - fh.point.y).ToString("F2") + " m" : "  下方无地面"));
+                + (hasFloor ? "  离地 " + (cp.transform.position.y - fh.point.y).ToString("F2") + " m" : "  下方无地面"));
             if (!hasFloor) problems++;
         }
     }
@@ -252,6 +253,27 @@ public static class MergeAudit
         }
     }
 
+    /// <summary>探测天象厅巨门附近的地面：向下打全层射线，打印命中物。</summary>
+    private static void ProbeGateFloor()
+    {
+        Log.AppendLine("--- 巨门附近地面探测 ---");
+        for (float x = 653f; x <= 667f; x += 2f)
+        {
+            for (float z = -6f; z <= 6f; z += 3f)
+            {
+                RaycastHit h;
+                if (Physics.Raycast(new Vector3(x, 60f, z), Vector3.down, out h, 200f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    Log.AppendLine("  (" + x.ToString("F0") + ", " + z.ToString("F0") + ") → y=" + h.point.y.ToString("F2")
+                        + "  " + h.collider.name + "  层=" + LayerMask.LayerToName(h.collider.gameObject.layer));
+                }
+                else
+                {
+                    Log.AppendLine("  (" + x.ToString("F0") + ", " + z.ToString("F0") + ") → 无命中（该点上空到 200m 没有实体）");
+                }
+            }
+        }
+    }
     private static void AuditCheckpoints()
     {
         Log.AppendLine("--- 生成物总览 ---");
