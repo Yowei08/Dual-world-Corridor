@@ -53,6 +53,8 @@ public class BossWorld : MonoBehaviour
     private void Start()
     {
         this.gameObject.SetActive(false);
+        boss2DPos = boss2D.transform.position;
+        boss3DPos = boss3D.transform.position;
     }
 
     private void Update()
@@ -95,8 +97,6 @@ public class BossWorld : MonoBehaviour
         // 记录原本点位
         player2DPos = player2D.transform.position;
         player3DPos = player3D.transform.position;
-        boss2DPos = boss2D.transform.position;
-        boss3DPos = boss3D.transform.position;
         // 位置迁移
         if (player2D.activeSelf == true)
         {

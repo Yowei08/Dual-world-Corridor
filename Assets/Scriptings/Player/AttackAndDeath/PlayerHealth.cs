@@ -26,11 +26,7 @@ public class PlayerHealth : MonoBehaviour, GetHit
 
         if (player.transform.position.y <= limit)
         {
-            if (health > 1)
-            {
-                SetPosition(false);
-            }
-            TakeDamage(1);
+            SetPosition(false);
         }
     }
 
