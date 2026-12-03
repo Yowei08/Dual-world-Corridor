@@ -22,12 +22,22 @@ public class PlayerVisualSprite2D : MonoBehaviour
     [Tooltip("Playback frame rate for 2D Jump takeoff/air sequence.")]
     public float jumpFps = 13f;
 
+    [Tooltip("地面检测层（默认取 Ground 层）。上下坡时靠它判断是不是还踩着地，避免被误判成空中。")]
+    public LayerMask groundMask;
+
+    [Tooltip("脚底向下探的距离（米）。要比角色离地间隙大一点。")]
+    public float groundProbeDistance = 0.28f;
+
+    [Tooltip("接地判定宽限期（秒）。贴地抖动时不至于在跑步/跳跃之间闪烁。")]
+    public float groundGraceTime = 0.06f;
+
     private Transform _player2DRoot;
     private Vector3 _lastRootPos;
     private float _frameTimer;
     private int _frameIndex;
     private int _currentState; // 0 = Idle, 1 = Run, 2 = Jump/Air
     private float _airTimer;
+    private float _groundedTimer;
 
     private void Awake()
     {
@@ -35,6 +45,14 @@ public class PlayerVisualSprite2D : MonoBehaviour
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
+
+        // 没在 Inspector 里指定就用 Ground 层，取不到就退回全层
+        if (groundMask == 0)
+        {
+            int mask = LayerMask.GetMask("Ground");
+            groundMask = mask != 0 ? mask : Physics2D.AllLayers;
+        }
+
         _player2DRoot = ResolvePlayer2DRoot();
         _lastRootPos = _player2DRoot.position;
         ApplyInitialFrame();
@@ -51,7 +69,36 @@ public class PlayerVisualSprite2D : MonoBehaviour
         _frameIndex = 0;
         _currentState = 0;
         _airTimer = 0f;
+        _groundedTimer = 0f;
         ApplyInitialFrame();
+    }
+
+    /// <summary>
+    /// 脚底是否踩在地面：从精灵包围盒底部向下做一次 BoxCast，命中 Ground 层就算接地。
+    /// 斜坡（法线不是正上方）同样算地面，所以上下坡时不会被判成空中。
+    /// </summary>
+    private bool CheckGrounded()
+    {
+        if (spriteRenderer == null || spriteRenderer.sprite == null)
+        {
+            return false;
+        }
+
+        Bounds bounds = spriteRenderer.bounds;
+
+        // 从脚底稍往下一点开始探，避免一开始就卡在自身碰撞体里
+        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y - 0.02f);
+        Vector2 size = new Vector2(Mathf.Max(0.05f, bounds.size.x * 0.7f), 0.05f);
+
+        RaycastHit2D hit = Physics2D.BoxCast(
+            origin,
+            size,
+            0f,
+            Vector2.down,
+            Mathf.Max(0.02f, groundProbeDistance),
+            groundMask);
+
+        return hit.collider != null;
     }
 
     private Transform ResolvePlayer2DRoot()
@@ -101,16 +148,30 @@ public class PlayerVisualSprite2D : MonoBehaviour
         float absVx = Mathf.Abs(vel.x);
         float vy = vel.y;
 
-        if (Mathf.Abs(vy) > 0.65f)
+        // ===== 接地判定：上下坡时竖直速度天生不为 0，不能再用 vy 判断空中 =====
+        // 用脚底向下的几何检测判断有没有踩到地面（斜坡也算地面），这样走上/下坡时才会继续播跑步动画。
+        bool grounded = CheckGrounded();
+
+        if (grounded)
         {
-            _airTimer += dt;
+            _groundedTimer = 0f;
+            _airTimer = 0f;
         }
         else
         {
-            _airTimer = 0f;
+            _groundedTimer += dt;
+
+            if (Mathf.Abs(vy) > 0.35f)
+            {
+                _airTimer += dt;
+            }
         }
 
-        bool inAir = _airTimer > 0.04f || Mathf.Abs(vy) > 1.8f;
+        // 宽限期内仍当作在地面，避免贴地/坡面抖动导致动画状态来回闪
+        bool inAir = !grounded
+            && _groundedTimer > groundGraceTime
+            && (_airTimer > 0.05f || Mathf.Abs(vy) > 1.8f);
+
         int nextState = inAir ? 2 : (absVx > 0.25f ? 1 : 0);
 
         if (nextState != _currentState)
