@@ -15,6 +15,7 @@ public class ManuscriptItem : MonoBehaviour
     public Transform player;
     [Tooltip("收集后是否隐藏本物体")]
     public bool hideOnCollect = true;
+    public bool managedByStory;
 
     [Header("表现")]
     public Color collectedColor = new Color(0.35f, 0.95f, 0.55f);
@@ -26,6 +27,7 @@ public class ManuscriptItem : MonoBehaviour
 
     private void Start()
     {
+        if (managedByStory) return;
         if (player == null)
         {
             GameObject p = GameObject.Find("Player3D");
@@ -37,7 +39,7 @@ public class ManuscriptItem : MonoBehaviour
 
     private void Update()
     {
-        if (Collected || player == null) return;
+        if (managedByStory || Collected || player == null) return;
 
         float sqr = (player.position - transform.position).sqrMagnitude;
         if (sqr > radius * radius) return;
@@ -67,6 +69,13 @@ public class ManuscriptItem : MonoBehaviour
 
         Debug.Log("[Manuscript] 已收集《" + displayName + "》 " + spotHint
             + " → " + ManuscriptRegistry.Collected + "/" + ManuscriptRegistry.Total);
+    }
+
+    public void RecordReading()
+    {
+        if (Collected) return;
+        Collected = true;
+        ManuscriptRegistry.OnCollected(this);
     }
 }
 

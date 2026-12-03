@@ -17,6 +17,10 @@ public sealed class ChronoStory : MonoBehaviour
     readonly Transform[] players = new Transform[2];
     readonly HashSet<string> read = new HashSet<string>();
     readonly HashSet<string> heard = new HashSet<string>();
+    static readonly string[] RelicNodes = {"Fragment_01","Fragment_02","Fragment_03"};
+    static readonly string[] RelicNames = {"共鸣之眼","刻度之心","初代之核"};
+    string relicHint;
+    string noteAnchor;
     AudioSource voice;
     Entry card;
     string message, prompt;
@@ -61,6 +65,10 @@ public sealed class ChronoStory : MonoBehaviour
             if (points[side].TryGetValue("RECEPTION", out var sign))
                 DressReception(sign, side);
         }
+        ManuscriptRegistry.ResetCounters();
+        foreach (var entry in book.entries)
+            if (entry.kind == "note" && points[1].TryGetValue(entry.node, out var spot))
+                ManuscriptRegistry.Register(spot.GetComponent<ManuscriptItem>());
     }
     void DressReception(Transform sign, int side)
     {
@@ -97,21 +105,28 @@ public sealed class ChronoStory : MonoBehaviour
     void Open(Entry e){
         card=e;message=null;until=Time.unscaledTime+Mathf.Max(7,e.body.Length*.18f);
         if(e.kind=="note"){
-            if(read.Add(e.node) && points[Side].TryGetValue(e.node,out var node)){
+            until = float.PositiveInfinity;
+            if(read.Add(e.node) && points[1].TryGetValue(e.node,out var node)){
                 var item=node.GetComponent<ManuscriptItem>();
-                if(item && !item.Collected)item.Collect();
+                if(item) item.RecordReading();
+                Vector3 here = players[Side].position;
+                Transform counterpart = points[1].TryGetValue(noteAnchor, out var matched) ? matched : node;
+                Vector3 present = Side == 1 ? here : counterpart.position + Vector3.up * .8f;
+                Vector3 previous = Side == 0 ? here : new Vector3(here.x, here.y, players[0].position.z);
+                CheckpointSystem.Save(present, previous, e.title);
             }
         }
         if(e.kind!="log")return;
-        int index=Array.IndexOf(book.entries,e)-7;
+        int index=Array.IndexOf(book.entries,e)-Array.FindIndex(book.entries, entry => entry.kind=="log");
         var clip=Resources.Load<AudioClip>("ChronoStory/Log0"+(index+1));
         heard.Add(e.node);
         if(clip){voice.clip=clip;voice.Play();until=Time.unscaledTime+clip.length+(index==2?4:1);}
-        if(index<2){
+        if(index<2) BeginVista();
+    }
+    void BeginVista(){
             ResetView();
             foreach(var c in Camera.allCameras)if(c.isActiveAndEnabled && c.orthographic==(Side==0) && c.targetTexture==null){vista=c;break;}
             if(vista){oldView=vista.orthographic?vista.orthographicSize:vista.fieldOfView;vistaUntil=Time.unscaledTime+3.5f;}
-        }
     }
     void ResetView(){
         if(vista){if(vista.orthographic)vista.orthographicSize=oldView;else vista.fieldOfView=oldView;}
@@ -130,6 +145,30 @@ public sealed class ChronoStory : MonoBehaviour
         if(modal){TerminalInput();return;}
         prompt="";
         bool press=MechanismInput.InteractDown;
+        relicHint = "";
+        if (card != null && card.kind == "note"){
+            if (press || Input.GetKeyDown(KeyCode.Escape) || Distance(noteAnchor)>4.5f){
+                card=null;until=0;
+            }else prompt="[E / Esc] 合上手稿";
+            return;
+        }
+        for (int i=0;i<RelicNodes.Length;i++){
+            bool collected = i==0 ? AbilityState.DoubleJump : i==1 ? AbilityState.Echo : third;
+            if (collected){
+                // Each era has its own pickup mesh; a collected relic belongs to both eras.
+                for(int world=0;world<2;world++)
+                    if(points[world].TryGetValue(RelicNodes[i],out var twin) && twin && twin.gameObject.activeSelf)
+                        twin.gameObject.SetActive(false);
+                continue;
+            }
+            if (!points[Side].TryGetValue(RelicNodes[i],out var relic) || !relic || !relic.gameObject.activeInHierarchy) continue;
+            float meters=Distance(RelicNodes[i]);
+            if(meters<32f){
+                float dx=relic.position.x-players[Side].position.x;
+                relicHint=meters<=2f ? "[E] 拾取"+RelicNames[i] :
+                    (Mathf.Abs(dx)<2f?"附近":dx>0?"前方":"后方")+" · "+RelicNames[i]+"  "+Mathf.CeilToInt(meters)+" 米";
+            }
+        }
         bool nearSign = Distance("RECEPTION") <= 5f;
         if (guideOpen && (!nearSign || guideSide != Side))
             guideOpen = false;
@@ -146,21 +185,31 @@ public sealed class ChronoStory : MonoBehaviour
             return;
         }
         Entry closest=null;float distance=float.PositiveInfinity;
+        string closestAnchor=null;
         foreach(var e in book.entries){
             float d=Distance(e.node);
+            string anchor=e.node;
+            if(e.node=="Manuscript_Winch_Wing" && Distance("Cliff_Manuscript")<d){
+                anchor="Cliff_Manuscript"; d=Distance(anchor);
+            }
             if(e.node=="Recording_03" && !heard.Contains(e.node))d=Mathf.Min(d,Distance("Finale_Arena_Foyer"));
             if(e.kind=="log" && !voice.isPlaying && !heard.Contains(e.node) && d<7){Open(e);return;}
-            if(d<4 && d<distance){distance=d;closest=e;}
+            if(d<4 && d<distance){distance=d;closest=e;closestAnchor=anchor;}
         }
         // The workshop and archive telescopes also replay the last field recording.
         foreach(var scope in Scopes){
             float near=Distance(scope);
             if(near>=4 || near>=distance)continue;
+            prompt="[E] 使用望远镜";
+            if(!press)return;
+            voice.Stop();
             for(int i=book.entries.Length-1;i>=0;i--){
                 Entry log=book.entries[i];
                 if(log.kind!="log" || !heard.Contains(log.node))continue;
-                closest=log;distance=near;break;
+                Open(log);BeginVista();return;
             }
+            Say(scope==Scopes[0]?"云雾尽头，黄铜钟摆在工坊两翼之间缓缓摇动。":"透过镜筒，可以看见云崖外巨像背后的两道星环。");
+            BeginVista();return;
         }
         float shard=Distance("Fragment_03"), latch=Side==1?Distance("Ending_Bolt_3D_Interact"):float.PositiveInfinity, console=Distance("Final_Console");
         if(!third && shard<3.6f){prompt="[E] 收取初代之核";if(press){third=true;Say("第三枚碎片 · 初代之核");for(int i=0;i<2;i++)if(points[i].TryGetValue("Fragment_03",out var f))f.gameObject.SetActive(false);}return;}
@@ -176,7 +225,11 @@ public sealed class ChronoStory : MonoBehaviour
                 else{modal=Choosing=true;choice.Open(Side==0);oldTime=Time.timeScale;Time.timeScale=0;voice.Stop();ResetView();}
             }return;
         }
-        if(closest!=null){prompt=closest.kind=="log"?"[E] 重听录音":closest.kind=="note"?"[E] 阅读手稿":"[E] 检视展品";if(press){voice.Stop();Open(closest);}}
+        if(closest!=null){
+            prompt=closest.kind=="log"?"[E] 重听录音":closest.kind=="note"?
+                (read.Contains(closest.node)?"[E] 重读":"[E] 阅读")+closest.title:"[E] 检视展品";
+            if(press){voice.Stop();noteAnchor=closestAnchor;Open(closest);}
+        }
     }
     void TerminalInput(){
         if(finished){if(Time.unscaledTime-chosenAt>2 && Input.GetKeyDown(KeyCode.Return)){CloseTerminal();SceneManager.LoadScene("Startup");}return;}
@@ -211,9 +264,8 @@ public sealed class ChronoStory : MonoBehaviour
             Panel(120,finished?168:350,860,finished?430:230,title,text,style);
         }else{
             if(guideOpen){
-                Panel(120,130,860,424,"云端博物馆   /   入馆操作指南",
+                DrawGuide(
                     "移动　　现实用 W A S D，过去用 A / D 横向移动。\n"+
-                    "视角　　现实中移动鼠标环顾，左键锁定鼠标，Esc 释放。\n"+
                     "跳跃　　按空格起跳。解锁二段跳后，在空中再按一次。\n"+
                     "切换　　按 Q 往返今昔。回到现实时，脚下要有对应平台。\n"+
                     "互动　　靠近后按 E 阅读、拾取、浇水或操作机关。\n"+
@@ -232,9 +284,41 @@ public sealed class ChronoStory : MonoBehaviour
                 if(card!=null && card.kind=="note")title+="    "+read.Count+" / 4";
                 Panel(170,402,760,175,title,body,style);
             }
-            if(!string.IsNullOrEmpty(prompt))Panel(408,576,284,48,prompt,"",style);
+            if(!guideOpen && !string.IsNullOrEmpty(prompt))Panel(408,576,284,48,prompt,"",style);
+            if(!guideOpen && !string.IsNullOrEmpty(relicHint) && (card==null || Time.unscaledTime>=until)){
+                style.alignment=TextAnchor.MiddleRight;
+                var rect=new Rect(730,560,350,44);
+                style.normal.textColor=Color.black;
+                GUI.Label(new Rect(rect.x+1,rect.y+2,rect.width,rect.height),relicHint,style);
+                style.normal.textColor=new Color(1,.91f,.68f);
+                GUI.Label(rect,relicHint,style);
+            }
         }GUI.matrix=prev;
     }
+    static void DrawGuide(string text, GUIStyle style)
+    {
+        const float width = 560f, padding = 16f, header = 36f;
+        const float innerWidth = width - 2 * padding;
+        style.fontSize = 18;
+        var content = new GUIContent(text);
+        float bodyHeight = Mathf.Ceil(style.CalcHeight(content, innerWidth));
+        float height = header + bodyHeight + padding;
+        float x = 1100f - width - 18f, y = 640f - height - 18f;
+        var saved = GUI.color;
+        GUI.color = new Color(.055f, .10f, .14f, .64f);
+        GUI.DrawTexture(new Rect(x, y, width, height), Texture2D.whiteTexture);
+        GUI.color = saved;
+        style.fontStyle = FontStyle.Bold;
+        style.normal.textColor = new Color(1f, .88f, .65f);
+        GUI.Label(new Rect(x + padding, y + 5, 240, 28), "入馆操作指南", style);
+        style.fontStyle = FontStyle.Normal;
+        style.normal.textColor = Color.white;
+        style.alignment = TextAnchor.MiddleRight;
+        GUI.Label(new Rect(x + width - padding - 150, y + 5, 150, 28), "E / Esc  收起", style);
+        style.alignment = TextAnchor.UpperLeft;
+        GUI.Label(new Rect(x + padding, y + header, innerWidth, bodyHeight), content, style);
+    }
+
     static void Panel(float x,float y,float w,float h,string title,string body,GUIStyle style){
         var color=GUI.color;GUI.color=new Color(.055f,.075f,.12f,.94f);GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);GUI.color=color;
         style.fontStyle=FontStyle.Bold;style.normal.textColor=new Color(1,.82f,.50f);
