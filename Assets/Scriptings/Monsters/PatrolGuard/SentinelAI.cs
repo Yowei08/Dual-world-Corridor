@@ -52,11 +52,15 @@ public class SentinelAI : MonoBehaviour
     private float verticalSpeed;
 
     private bool isFrozen2D;
+    private bool isDead;
     private E_SentinelState state;
+
+    private StaticGuard staticGuard;
+    private ShieldGuard shieldGuard;
 
     public bool IsAlerting
     {
-        get { return state == E_SentinelState.Alert || state == E_SentinelState.Charge; }
+        get { return !isDead && (state == E_SentinelState.Alert || state == E_SentinelState.Charge); }
     }
 
     private void Start()
@@ -79,12 +83,46 @@ public class SentinelAI : MonoBehaviour
             live.Add(this);
         }
 
+        // 官方血量脚本死亡时会禁用所有 Collider（CharacterController 也是 Collider）、
+        // 并隐藏外观子物体，但根对象仍然存活，AI 会继续每帧 Move →
+        // 报 "CharacterController.Move called on inactive controller"。
+        // 这里订阅死亡事件，一旦阵亡立刻停掉 AI。
+        staticGuard = GetComponent<StaticGuard>();
+        if (staticGuard != null)
+        {
+            staticGuard.onKilled.AddListener(OnGuardKilled);
+        }
+
+        shieldGuard = GetComponent<ShieldGuard>();
+        if (shieldGuard != null)
+        {
+            shieldGuard.onKilled.AddListener(OnGuardKilled);
+        }
+
         EnterPatrol();
     }
 
     private void OnDestroy()
     {
+        if (staticGuard != null)
+        {
+            staticGuard.onKilled.RemoveListener(OnGuardKilled);
+        }
+
+        if (shieldGuard != null)
+        {
+            shieldGuard.onKilled.RemoveListener(OnGuardKilled);
+        }
+
         live.Remove(this);
+    }
+
+    /// <summary>血量脚本判定阵亡后回调：立即停止 AI，避免驱动已禁用的 CharacterController。</summary>
+    private void OnGuardKilled()
+    {
+        isDead = true;
+        state = E_SentinelState.Patrol;
+        enabled = false;
     }
 
     private void FindPlayer()
@@ -104,6 +142,11 @@ public class SentinelAI : MonoBehaviour
 
     private void Update()
     {
+        if (isDead || controller == null || !controller.enabled || !controller.gameObject.activeInHierarchy)
+        {
+            return;
+        }
+
         if (!WorldSwitchManage.Instance.nowWorld)
         {
             if (!isFrozen2D)
@@ -313,6 +356,11 @@ public class SentinelAI : MonoBehaviour
 
     private bool CanSeePlayer()
     {
+        if (player3D == null)
+        {
+            return false;
+        }
+
         Vector3 toPlayer = player3D.position - transform.position;
         toPlayer.y = 0f;
 
@@ -412,6 +460,11 @@ public class SentinelAI : MonoBehaviour
 
     public void OnAlertBroadcast(Transform target)
     {
+        if (isDead)
+        {
+            return;
+        }
+
         if (target != null)
         {
             player3D = target;
@@ -437,7 +490,7 @@ public class SentinelAI : MonoBehaviour
 
     private void Move(Vector3 direction, float speed)
     {
-        if (controller == null)
+        if (controller == null || !controller.enabled)
         {
             return;
         }
