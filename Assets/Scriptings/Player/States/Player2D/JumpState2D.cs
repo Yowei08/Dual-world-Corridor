@@ -37,8 +37,9 @@ public class JumpState2D : I_State
         blackboard.jumpTimer += blackboard.deltaTime;
         blackboard.verticalSpeed -= blackboard.gravity * blackboard.deltaTime;
 
-        // 继承的水平速度在空中缓慢衰减：跑动中起跳会往前飘一段
+        // 空中自由转向：有输入就按输入走，没输入保持惯性，不做速度递减（和3D共用同一套）
         PlayerProbe2D.MoveAir(blackboard);
+        blackboard.moveSpeed = Mathf.Abs(blackboard.horizontalVelocity.x);
 
         if (blackboard.verticalSpeed > 0f)
         {

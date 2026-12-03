@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// player3D掉落状态
-/// 从跳跃最高点下来、或者从地面上走出去都会进这里，只受重力
+/// 从跳跃最高点下来、或者从地面上走出去都会进这里，竖直方向只受重力
+/// 水平方向同样可以自由转向（和跳跃中一致），没有输入时保持惯性、不做衰减
 /// </summary>
 public class FallState3D : I_State
 {
@@ -29,11 +30,10 @@ public class FallState3D : I_State
     {
         blackboard.verticalSpeed -= blackboard.gravity * blackboard.deltaTime;
 
-        // 掉落时不给操作位移，但保留从地面继承的水平惯性（缓慢衰减），落地判定只看 onGround
-        blackboard.moveSpeed = 0;
-        blackboard.DecayAirVelocity();
-        Vector3 motion = blackboard.horizontalVelocity * blackboard.deltaTime
-            + Vector3.up * (blackboard.verticalSpeed * blackboard.deltaTime);
-        PlayerProbe3D.Move(blackboard, motion);
+        // 掉落时也能自由转向：和跳跃用同一套空中逻辑，落地判定只看 onGround
+        Vector3 direction = blackboard.MoveInputDirection3D();
+        PlayerProbe3D.AirMove(blackboard, direction, blackboard.verticalSpeed);
+
+        blackboard.moveSpeed = blackboard.horizontalVelocity.magnitude;
     }
 }

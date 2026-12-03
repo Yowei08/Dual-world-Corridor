@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// player3D跳跃状态
 /// 起跳之后只管往上走，竖直速度还不够下落时不会离开这个状态，所以不会"刚起跳就掉落"
+/// 空中可以像地面一样自由选择方向：有输入就按输入走，没输入保持惯性，不做速度递减
 /// 2段跳开着的话，上升途中再按一次跳还能再起一段
 /// </summary>
 public class JumpState3D : I_State
@@ -37,10 +38,11 @@ public class JumpState3D : I_State
         blackboard.jumpTimer += blackboard.deltaTime;
         blackboard.verticalSpeed -= blackboard.gravity * blackboard.deltaTime;
 
-        // 继承的水平速度在空中缓慢衰减：跑动中起跳会往前飘一段
-        blackboard.DecayAirVelocity();
-        Vector3 motion = blackboard.horizontalVelocity * blackboard.deltaTime
-            + Vector3.up * (blackboard.verticalSpeed * blackboard.deltaTime);
-        PlayerProbe3D.Move(blackboard, motion);
+        // 空中自由转向：方向口径和地面移动完全一致，跳起来能随时改方向
+        Vector3 direction = blackboard.MoveInputDirection3D();
+        PlayerProbe3D.AirMove(blackboard, direction, blackboard.verticalSpeed);
+
+        // 报给动画/调试用的当前水平速度
+        blackboard.moveSpeed = blackboard.horizontalVelocity.magnitude;
     }
 }
