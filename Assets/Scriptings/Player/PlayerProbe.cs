@@ -122,6 +122,54 @@ public static class PlayerProbe3D
         blackboard.controller3D.Move(motion);
     }
 
+    /// <summary>
+    /// 3D空中位移：空中也能像地面一样自由选择方向
+    /// 有输入就按输入方向给水平速度，没输入保持惯性（不衰减）；撞墙就把水平惯性清掉，竖直照常
+    /// </summary>
+    public static void AirMove(PlayerBlackboard blackboard, Vector3 inputDirection, float verticalSpeed)
+    {
+        // 空中转向：和地面移动走同一套速度口径
+        blackboard.ApplyAirVelocity(inputDirection);
+
+        Vector3 motion = Vector3.up * (verticalSpeed * blackboard.deltaTime);
+        Vector3 horizontal = blackboard.horizontalVelocity;
+
+        if (horizontal.sqrMagnitude > 0.0001f)
+        {
+            Vector3 direction = horizontal.normalized;
+            float distance = horizontal.magnitude * blackboard.deltaTime;
+
+            if (WallCheck(blackboard, direction, distance))
+            {
+                // 撞墙：水平惯性停住，竖直速度不受影响
+                blackboard.horizontalVelocity = Vector3.zero;
+            }
+            else
+            {
+                FaceTo(blackboard, direction);
+                motion += horizontal * blackboard.deltaTime;
+            }
+        }
+
+        Move(blackboard, motion);
+    }
+
+    /// <summary>
+    /// 朝向：玩家正面转向移动方向（按turnSpeed转过去）
+    /// 地面移动和空中转向共用，跳起来也能立刻转身
+    /// </summary>
+    public static void FaceTo(PlayerBlackboard blackboard, Vector3 direction)
+    {
+        if (blackboard.player3D == null || direction.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        Transform body = blackboard.player3D.transform;
+        Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
+        body.rotation = Quaternion.RotateTowards(body.rotation, target, blackboard.turnSpeed * blackboard.deltaTime);
+    }
+
     // 挡路的墙：法线要迎着移动方向，而且够竖直
     // 只看法线竖直程度是不够的：起始就贴着的接触（脚下的地面）会给出零法线，也会被误判成墙
     // 另外法线朝下的面（斜坡低端那个端盖就是）也不是墙，不然走上斜坡时会撞在坡脚上过不去
@@ -353,12 +401,36 @@ public static class PlayerProbe2D
     }
 
     /// <summary>
-    /// 2D空中水平移动：按黑板里继承下来的水平惯性走，先撞墙检测，撞上就把惯性清掉
-    /// 衰减用黑板里的同一个公式，和3D跳出去的弧线一致
+    /// 2D空中水平移动：空中也能像地面一样自由选择方向
+    /// 有输入就按输入方向给水平速度，没输入保持惯性（不衰减）；撞墙就把惯性清掉
+    /// 和3D共用黑板里的 ApplyAirVelocity，所以两边跳起来的手感一致
     /// </summary>
     public static void MoveAir(PlayerBlackboard blackboard)
     {
-        blackboard.DecayAirVelocity();
+        // 读2D输入：左右
+        int dir = 0;
+
+        if (blackboard.input != null)
+        {
+            if (blackboard.input.moveRight)
+            {
+                dir = 1;
+            }
+            else if (blackboard.input.moveLeft)
+            {
+                dir = -1;
+            }
+        }
+
+        blackboard.moveDir2D = dir;
+
+        if (dir != 0)
+        {
+            FaceTo(blackboard, dir);
+        }
+
+        // 空中转向：和地面移动走同一套速度口径
+        blackboard.ApplyAirVelocity(new Vector3(dir, 0f, 0f));
 
         float speed = blackboard.horizontalVelocity.x;
 
@@ -377,6 +449,23 @@ public static class PlayerProbe2D
         }
 
         Translate(blackboard, new Vector2(speed * blackboard.deltaTime, 0f));
+    }
+
+    /// <summary>
+    /// 2D朝向：朝左就把水平缩放取反（地面移动和空中转向共用）
+    /// </summary>
+    public static void FaceTo(PlayerBlackboard blackboard, int dir)
+    {
+        if (blackboard.player2D == null || dir == 0)
+        {
+            return;
+        }
+
+        blackboard.facingRight = dir > 0;
+
+        Vector3 scale = blackboard.player2D.transform.localScale;
+        float absX = Mathf.Abs(scale.x);
+        blackboard.player2D.transform.localScale = new Vector3(blackboard.facingRight ? absX : -absX, scale.y, scale.z);
     }
 
     /// <summary>

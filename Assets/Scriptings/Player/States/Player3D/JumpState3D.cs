@@ -37,10 +37,11 @@ public class JumpState3D : I_State
         blackboard.jumpTimer += blackboard.deltaTime;
         blackboard.verticalSpeed -= blackboard.gravity * blackboard.deltaTime;
 
-        // 继承的水平速度在空中缓慢衰减：跑动中起跳会往前飘一段
-        blackboard.DecayAirVelocity();
-        Vector3 motion = blackboard.horizontalVelocity * blackboard.deltaTime
-            + Vector3.up * (blackboard.verticalSpeed * blackboard.deltaTime);
-        PlayerProbe3D.Move(blackboard, motion);
+        // 空中自由转向：方向口径和地面移动完全一致，跳起来能随时改方向；没输入就保持惯性（不衰减）
+        Vector3 direction = blackboard.MoveInputDirection3D();
+        PlayerProbe3D.AirMove(blackboard, direction, blackboard.verticalSpeed);
+
+        // 报给动画/调试用的当前水平速度
+        blackboard.moveSpeed = blackboard.horizontalVelocity.magnitude;
     }
 }

@@ -44,7 +44,7 @@ public class PlayerBlackboard : Blackboard
     public float verticalSpeed = 0; // 竖直速度，向上为正
     public float jumpTimer = 0; // 起跳后经过的时间，配合jumpMinTime挡住"刚起跳就掉落"
     public Vector3 horizontalVelocity = Vector3.zero; // 水平速度：地面上就是当前移动速度，起跳后继承下来
-    public float airDrag = 4f; // 空中水平速度的衰减（米/秒²，越小跳出去飘得越远）
+    public float airControl = 1f; // 空中转向倍率：1=和地面一样快，0=空中完全不能转向；跳跃中拐弯的灵敏度就是它
     public Vector2 groundNormal = Vector2.up; // 2D脚下的地面法线，斜坡移动要用
     public int moveDir2D = 0; // 2D水平输入方向 -1/0/1
     public bool facingRight = true; // 2D玩家当前朝向，true=朝右（翻转用）
@@ -121,11 +121,85 @@ public class PlayerBlackboard : Blackboard
     }
 
     /// <summary>
-    /// 空中的水平速度缓慢衰减：2D/3D共用同一个公式，所以跳出去的弧线一样
+    /// 空中的水平速度：有输入就立刻改成输入方向的速度（和地面移动一样灵敏，跳起来能自由选方向）；
+    /// 没有输入就保持原来的水平惯性，完全不做衰减（跳跃不再有速度递减）
+    /// 2D与3D共用这一个公式，所以两边跳起来的手感一致
     /// </summary>
-    public void DecayAirVelocity()
+    public void ApplyAirVelocity(Vector3 direction)
     {
-        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, Vector3.zero, airDrag * deltaTime);
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            // 没有输入：保持惯性，不衰减
+            return;
+        }
+
+        float control = Mathf.Clamp01(airControl);
+
+        if (control <= 0f)
+        {
+            // 空中完全不能转向：同样保持惯性
+            return;
+        }
+
+        horizontalVelocity = direction.normalized * (maxSpeed * control);
+    }
+
+    /// <summary>
+    /// 读输入并按摄像机的前/右算出水平移动方向（3D用；摄像机没传就退回世界坐标轴）
+    /// 地面移动和空中转向共用它，方向口径只有一份
+    /// </summary>
+    public Vector3 MoveInputDirection3D()
+    {
+        int x = 0;
+        int z = 0;
+
+        if (input != null)
+        {
+            if (input.moveRight)
+            {
+                x = 1;
+            }
+            else if (input.moveLeft)
+            {
+                x = -1;
+            }
+
+            if (input.moveForward)
+            {
+                z = 1;
+            }
+            else if (input.moveBack)
+            {
+                z = -1;
+            }
+        }
+
+        // 顺手记进黑板，其它系统（动画/调试）可以直接读
+        moveDirX = x;
+        moveDirZ = z;
+
+        Vector3 forward = Vector3.forward;
+        Vector3 right = Vector3.right;
+
+        if (camera3D != null)
+        {
+            forward = camera3D.forward;
+            right = camera3D.right;
+        }
+
+        // 摄像机俯视时前/右会带竖直分量，压平再用
+        forward.y = 0f;
+        right.y = 0f;
+
+        if (forward.sqrMagnitude < 0.0001f)
+        {
+            forward = Vector3.forward;
+            right = Vector3.right;
+        }
+
+        forward.Normalize();
+        right.Normalize();
+        return forward * z + right * x;
     }
 
     /// <summary>

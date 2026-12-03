@@ -29,9 +29,9 @@ public class FallState2D : I_State
     {
         blackboard.verticalSpeed -= blackboard.gravity * blackboard.deltaTime;
 
-        // 掉落时不给操作位移，但保留从地面继承的水平惯性（缓慢衰减），落地判定只看 onGround
-        blackboard.moveSpeed = 0;
+        // 掉落时也能自由转向：和跳跃用同一套空中逻辑（有输入按输入走，没输入保持惯性、不衰减）
         PlayerProbe2D.MoveAir(blackboard);
+        blackboard.moveSpeed = Mathf.Abs(blackboard.horizontalVelocity.x);
         PlayerProbe2D.MoveDown(blackboard, -blackboard.verticalSpeed * blackboard.deltaTime);
     }
 }

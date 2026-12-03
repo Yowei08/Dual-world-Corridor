@@ -29,11 +29,10 @@ public class FallState3D : I_State
     {
         blackboard.verticalSpeed -= blackboard.gravity * blackboard.deltaTime;
 
-        // 掉落时不给操作位移，但保留从地面继承的水平惯性（缓慢衰减），落地判定只看 onGround
-        blackboard.moveSpeed = 0;
-        blackboard.DecayAirVelocity();
-        Vector3 motion = blackboard.horizontalVelocity * blackboard.deltaTime
-            + Vector3.up * (blackboard.verticalSpeed * blackboard.deltaTime);
-        PlayerProbe3D.Move(blackboard, motion);
+        // 掉落时也能自由转向：和跳跃用同一套空中逻辑（有输入按输入走，没输入保持惯性、不衰减）
+        Vector3 direction = blackboard.MoveInputDirection3D();
+        PlayerProbe3D.AirMove(blackboard, direction, blackboard.verticalSpeed);
+
+        blackboard.moveSpeed = blackboard.horizontalVelocity.magnitude;
     }
 }
