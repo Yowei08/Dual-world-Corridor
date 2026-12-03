@@ -17,6 +17,7 @@ public class WorldSwitchManage
 
     public void UseEvent()
     {
+        if (ChronoStory.Choosing) return;
         // 通过检查
         if (EventManage.Instance.UseCheckEvent())
         {
