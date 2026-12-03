@@ -1,0 +1,34 @@
+=== 场景对象坐标（编辑态） ===
+  BossWorld/Boss3DPoint = 找不到
+  BossWorld/Boss2DPoint = 找不到
+  BossWorld/Player3DPoint = 找不到
+  BossWorld/Player2DPoint = 找不到
+  BossWorld/Limit pos=(1257.00, 180.00, 0.00)
+
+=== BossWorld ===
+  自身 activeSelf = True
+  自身 position = (1257.00, 200.00, 0.00)
+  boss3D = Boss_Arrogance_Colossus pos=(739.00, 12.00, 14.30)
+  boss2D = Boss_Arrogance_Colossus pos=(739.00, 12.00, 202.10)
+  boss3DPoint = (1277.00, 200.00, 17.00)
+  boss2DPoint = (1277.00, 200.00, 201.00)
+  player3DPoint = (1277.00, 205.00, 0.00)
+  player2DPoint = (1277.00, 205.00, 200.00)
+  limit = (1257.00, 180.00, 0.00)
+
+=== Boss ===
+  boss GO = Boss_Arrogance_Colossus pos=(739.00, 12.00, 14.30)
+  boss2D = Boss_Arrogance_Colossus pos=(739.00, 12.00, 202.10)
+  boss3D = Boss_Arrogance_Colossus pos=(739.00, 12.00, 14.30)
+  boss2D.activeSelf = True
+  boss3D.activeSelf = True
+
+=== PlayerSavePointManage ===
+  start = null
+
+=== 死亡事件订阅者 ===
+  CannonSwitch.Reset
+  Boss.Reset
+  PlayerSavePointManage.ResetLastSavePoint
+  CannonSwitch.Reset
+  CannonSwitch.Reset
