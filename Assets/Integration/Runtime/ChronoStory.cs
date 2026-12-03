@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // Loaded with the two game scenes, including when the editor regenerates Map1.
 public sealed class ChronoStory : MonoBehaviour
 {
-    [Serializable] class Entry { public string kind, node, title, body, pastTitle, pastBody; }
+    [Serializable] class Entry { public string kind, node, title, body, pastTitle, pastBody; public string[] subtitles; }
     [Serializable] class Book { public string intro, dawn, past; public Entry[] entries; }
     const string Map = "Map1_Whitebox_Flow_v2";
     const float ConfirmSeconds = StoryEndingChoice.Duration;
@@ -16,12 +16,14 @@ public sealed class ChronoStory : MonoBehaviour
     readonly Dictionary<string,Transform>[] points = {new Dictionary<string,Transform>(),new Dictionary<string,Transform>()};
     readonly Transform[] players = new Transform[2];
     readonly HashSet<string> read = new HashSet<string>();
-    readonly HashSet<string> heard = new HashSet<string>();
+    readonly HashSet<string> seenPassages = new HashSet<string>();
     static readonly string[] RelicNodes = {"Fragment_01","Fragment_02","Fragment_03"};
     static readonly string[] RelicNames = {"共鸣之眼","刻度之心","初代之核"};
     string relicHint;
     string noteAnchor;
-    AudioSource voice;
+    Entry passage, lastPassage;
+    int cue;
+    float secondsLeft;
     Entry card;
     string message, prompt;
     float until, oldTime, chosenAt;
@@ -53,7 +55,6 @@ public sealed class ChronoStory : MonoBehaviour
         storyFont=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Arial Unicode MS"},22);
         startup=scene.name=="Startup";
         if(startup)return;
-        voice=gameObject.AddComponent<AudioSource>(); voice.spatialBlend=0;
         dawnArt=Resources.Load<Texture2D>("ChronoStory/Dawn");pastArt=Resources.Load<Texture2D>("ChronoStory/Past");
         foreach(var root in scene.GetRootGameObjects()){
             int side=root.name=="3DWorld"?1:root.name=="2DWorld"?0:-1;
@@ -103,6 +104,15 @@ public sealed class ChronoStory : MonoBehaviour
     }
     void Say(string text,float seconds=5f){card=null;message=text;until=Time.unscaledTime+seconds;}
     void Open(Entry e){
+        if(e.kind=="log"){
+            if(e.subtitles==null || e.subtitles.Length==0)return;
+            passage=lastPassage=e;
+            seenPassages.Add(e.node);
+            cue=0;
+            secondsLeft=CueDuration();
+            if(e.node!="Recording_03")BeginVista();
+            return;
+        }
         card=e;message=null;until=Time.unscaledTime+Mathf.Max(7,e.body.Length*.18f);
         if(e.kind=="note"){
             until = float.PositiveInfinity;
@@ -116,12 +126,15 @@ public sealed class ChronoStory : MonoBehaviour
                 CheckpointSystem.Save(present, previous, e.title);
             }
         }
-        if(e.kind!="log")return;
-        int index=Array.IndexOf(book.entries,e)-Array.FindIndex(book.entries, entry => entry.kind=="log");
-        var clip=Resources.Load<AudioClip>("ChronoStory/Log0"+(index+1));
-        heard.Add(e.node);
-        if(clip){voice.clip=clip;voice.Play();until=Time.unscaledTime+clip.length+(index==2?4:1);}
-        if(index<2) BeginVista();
+    }
+    bool SubtitleVisible => passage!=null && !guideOpen && !modal && Time.unscaledTime>=until;
+    float CueDuration() => Mathf.Clamp(0.8f + passage.subtitles[cue].Length * 0.19f, 2.6f, 7f);
+    void AdvanceSubtitle(float elapsed){
+        if(!SubtitleVisible)return;
+        secondsLeft-=elapsed;
+        if(secondsLeft>0)return;
+        if(++cue==passage.subtitles.Length){passage=null;return;}
+        secondsLeft=CueDuration();
     }
     void BeginVista(){
             ResetView();
@@ -142,6 +155,7 @@ public sealed class ChronoStory : MonoBehaviour
     }
     void Update(){
         if(book==null || startup)return;
+        AdvanceSubtitle(Time.deltaTime);
         if(modal){TerminalInput();return;}
         prompt="";
         bool press=MechanismInput.InteractDown;
@@ -192,21 +206,20 @@ public sealed class ChronoStory : MonoBehaviour
             if(e.node=="Manuscript_Winch_Wing" && Distance("Cliff_Manuscript")<d){
                 anchor="Cliff_Manuscript"; d=Distance(anchor);
             }
-            if(e.node=="Recording_03" && !heard.Contains(e.node))d=Mathf.Min(d,Distance("Finale_Arena_Foyer"));
-            if(e.kind=="log" && !voice.isPlaying && !heard.Contains(e.node) && d<7){Open(e);return;}
+            if(e.node=="Recording_03" && !seenPassages.Contains(e.node))d=Mathf.Min(d,Distance("Finale_Arena_Foyer"));
+            if(e.kind=="log" && passage==null && !seenPassages.Contains(e.node) && d<7){Open(e);return;}
             if(d<4 && d<distance){distance=d;closest=e;closestAnchor=anchor;}
         }
-        // The workshop and archive telescopes also replay the last field recording.
+        // The telescopes revisit the most recently opened passage.
         foreach(var scope in Scopes){
             float near=Distance(scope);
             if(near>=4 || near>=distance)continue;
             prompt="[E] 使用望远镜";
             if(!press)return;
-            voice.Stop();
-            for(int i=book.entries.Length-1;i>=0;i--){
-                Entry log=book.entries[i];
-                if(log.kind!="log" || !heard.Contains(log.node))continue;
-                Open(log);BeginVista();return;
+            if(lastPassage!=null){
+                Open(lastPassage);
+                if(lastPassage.node=="Recording_03")BeginVista();
+                return;
             }
             Say(scope==Scopes[0]?"云雾尽头，黄铜钟摆在工坊两翼之间缓缓摇动。":"透过镜筒，可以看见云崖外巨像背后的两道星环。");
             BeginVista();return;
@@ -222,13 +235,14 @@ public sealed class ChronoStory : MonoBehaviour
             if(press){
                 if(!AbilityState.DoubleJump || !AbilityState.Echo || !third)Say("稳定器等待三枚碎片归位。");
                 else if(!bolt)Say("门仍从内侧锁着。去现实一侧拔开插销。");
-                else{modal=Choosing=true;choice.Open(Side==0);oldTime=Time.timeScale;Time.timeScale=0;voice.Stop();ResetView();}
+                else{modal=Choosing=true;choice.Open(Side==0);oldTime=Time.timeScale;Time.timeScale=0;ResetView();}
             }return;
         }
         if(closest!=null){
-            prompt=closest.kind=="log"?"[E] 重听录音":closest.kind=="note"?
+            if(closest==passage)return;
+            prompt=closest.kind=="log"?"[E] 重看字幕":closest.kind=="note"?
                 (read.Contains(closest.node)?"[E] 重读":"[E] 阅读")+closest.title:"[E] 检视展品";
-            if(press){voice.Stop();noteAnchor=closestAnchor;Open(closest);}
+            if(press){noteAnchor=closestAnchor;Open(closest);}
         }
     }
     void TerminalInput(){
@@ -275,17 +289,12 @@ public sealed class ChronoStory : MonoBehaviour
                 bool old=Side==0 && card!=null && !string.IsNullOrEmpty(card.pastTitle);
                 string title=card==null?"中枢记录":old?card.pastTitle:card.title;
                 string body=card==null?message:old?card.pastBody:card.body;
-                if(card!=null && card.kind=="log" && voice.isPlaying){
-                    var phrases=card.body.Split(new[]{'。','！','？','；'},StringSplitOptions.RemoveEmptyEntries);
-                    int cursor=Mathf.FloorToInt(voice.time/voice.clip.length*card.body.Length);
-                    foreach(var phrase in phrases){body=phrase;if(cursor<=phrase.Length)break;cursor-=phrase.Length+1;}
-                }
-                if(card!=null && card.node=="Recording_03" && !voice.isPlaying)body="……这声音，是我自己的。";
                 if(card!=null && card.kind=="note")title+="    "+read.Count+" / 4";
                 Panel(170,402,760,175,title,body,style);
             }
-            if(!guideOpen && !string.IsNullOrEmpty(prompt))Panel(408,576,284,48,prompt,"",style);
-            if(!guideOpen && !string.IsNullOrEmpty(relicHint) && (card==null || Time.unscaledTime>=until)){
+            if(SubtitleVisible)DrawSubtitle(passage.subtitles[cue],style,320f+Screen.height/(2f*scale));
+            if(!guideOpen && !string.IsNullOrEmpty(prompt))Panel(408,SubtitleVisible?507:576,284,48,prompt,"",style);
+            if(!SubtitleVisible && !guideOpen && !string.IsNullOrEmpty(relicHint) && (card==null || Time.unscaledTime>=until)){
                 style.alignment=TextAnchor.MiddleRight;
                 var rect=new Rect(730,560,350,44);
                 style.normal.textColor=Color.black;
@@ -295,6 +304,23 @@ public sealed class ChronoStory : MonoBehaviour
             }
         }GUI.matrix=prev;
     }
+    static void DrawSubtitle(string line, GUIStyle baseStyle, float viewportBottom)
+    {
+        var style = new GUIStyle(baseStyle){
+            fontSize=16, fontStyle=FontStyle.Normal, alignment=TextAnchor.MiddleCenter,
+            padding=new RectOffset(), wordWrap=true, richText=false
+        };
+        var content=new GUIContent(line);
+        const float width=800f;
+        float height=Mathf.Max(24f, style.CalcHeight(content,width));
+        var rect=new Rect((1100f-width)/2f,viewportBottom-32f-height,width,height);
+        style.normal.textColor=new Color(0.04f,0.04f,0.06f,0.92f);
+        foreach(var offset in SubtitleOutline)
+            GUI.Label(new Rect(rect.position+offset,rect.size),content,style);
+        style.normal.textColor=Color.white;
+        GUI.Label(rect,content,style);
+    }
+    static readonly Vector2[] SubtitleOutline={Vector2.left,Vector2.right,Vector2.up,Vector2.down};
     static void DrawGuide(string text, GUIStyle style)
     {
         const float width = 560f, padding = 16f, header = 36f;
