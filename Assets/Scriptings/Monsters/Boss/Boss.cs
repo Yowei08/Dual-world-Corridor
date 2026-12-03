@@ -135,8 +135,11 @@ public class Boss : Monster
         }
         else
         {
+            // 播放死亡动画
+
             // 敌人生命值为0执行死亡
-            Die();
+            canBeAttack = false;
+            Invoke("Die", 5f);
         }
     }
 
