@@ -83,6 +83,12 @@ public class Boss : Monster
 
     private void Update()
     {
+        // 死亡动画播放中：停掉状态机，让倒下动画完整播完（新增）
+        if (dying)
+        {
+            return;
+        }
+
         if (FSM != null)
         {
             FSM.OnUpdate();
@@ -146,6 +152,24 @@ public class Boss : Monster
     // 敌人死亡方法
     public override void Die()
     {
+        if (dying)
+        {
+            return;
+        }
+
+        dying = true;
+
+        // 死亡动画：痛苦呻吟 → 最后倒下（播完再关闭 boss）
+        BossAnimations.Play(boss3D.transform, BossAnimations.BossAnim.Die);
+        BossAnimations.Play(boss2D.transform, BossAnimations.BossAnim.Die);
+        StartCoroutine(DieAfterAnimation());
+    }
+
+    // 死亡动画播完后再关闭 boss（4 段合计 2.35s，留一点余量）
+    private System.Collections.IEnumerator DieAfterAnimation()
+    {
+        yield return new WaitForSeconds(2.6f);
+
         boss2D.SetActive(false);
         boss3D.SetActive(false);
         // 关闭bossworld
@@ -158,12 +182,16 @@ public class Boss : Monster
         phaseTime = 0;
         health = 3;
         canBeAttack = false;
+        dying = false;
         FSM.SwitchState(E_MonsterStateType.Patrol);
         boss2D.SetActive(true);
         boss3D.SetActive(true);
         // 关闭bossworld（重置）
         BossWorld.Instance.Remove(true);
     }
+
+    // 死亡动画进行中（新增）
+    private bool dying;
 
     // ==================== 护盾（新增，独立方法，不改动上面任何战斗逻辑） ====================
 

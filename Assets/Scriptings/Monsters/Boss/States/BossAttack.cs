@@ -120,6 +120,9 @@ public class BossAttack : I_State
         timer1 = 3;
         // 初始化持续时间
         keep1 = 3;
+        // 攻击1 动画：双手向前伸直、背后圈快速转动
+        BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack1);
+        BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack1);
     }
 
     // attack2初始化
@@ -146,6 +149,9 @@ public class BossAttack : I_State
         timer2 = 4;
         // 初始化持续时间
         keep2 = 2;
+        // 攻击2 动画：双手举起蓄力、背后圈移到手指着的地方快速转动
+        BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack2);
+        BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack2);
     }
 
     // attack3初始化
@@ -155,7 +161,9 @@ public class BossAttack : I_State
         followTime = 3; // 跟踪时间
         timer3 = 1; // 攻击前摇
         keep3 = 1; // 持续时间
-        
+        // 攻击3 动画：单手伸直、背后圈快速转动
+        BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack3);
+        BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack3);
     }
 
     public void OnExit()

@@ -20,6 +20,9 @@ public class BossIdle : I_State
     public void OnEnter()
     {
         Debug.Log("BossIdle");
+        // Idle 动画：背后圈转动
+        BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Idle);
+        BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Idle);
         posY2D = blackboard.monster2D.transform.position.y;
         posY3D = blackboard.monster3D.transform.position.y;
         max = posY3D + space;
