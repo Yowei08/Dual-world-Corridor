@@ -37,6 +37,45 @@ public class BossAttack : I_State
     private float timer3; // 攻击前摇
     private float keep3; // 持续时间
 
+    // ==================== 攻击特效（新增，不影响原有逻辑） ====================
+    // 6 个 prefab（3 技能 × 3D/2D）放在 Resources/BossVfxConfig.asset 里，
+    // 攻击实际发动时按当前世界取用，攻击结束 / 离开时销毁
+    private static BossVfxConfig vfxConfig;
+    private static bool vfxConfigLoaded;
+
+    private GameObject vfxInstance;
+
+    private BossVfxConfig Config
+    {
+        get
+        {
+            if (!vfxConfigLoaded)
+            {
+                vfxConfigLoaded = true;
+                vfxConfig = BossVfxConfig.Get();
+            }
+
+            return vfxConfig;
+        }
+    }
+
+    // 原来的红色判定框：默认关闭（特效已严格对齐判定框）
+    private bool ShowJudgeBox
+    {
+        get { return Config != null && Config.showJudgeBox; }
+    }
+
+    // 原来的红色预警框：默认保留做前摇提示
+    private bool ShowWarningBox
+    {
+        get { return Config == null || Config.showWarningBox; }
+    }
+
+    private float VfxScale
+    {
+        get { return Mathf.Max(0.01f, Config != null ? Config.vfxScale : 1f); }
+    }
+
     public void OnEnter()
     {
         Debug.Log("BossAttack");
@@ -277,7 +316,30 @@ public class BossAttack : I_State
     {
         SyncWorld();
 
+        if (!ShowWarningBox)
+        {
+            return;
+        }
+
+        // 判定已经产出：不再重建预警
+        // （Attack1/2/3 每帧都会先调一次 AttackWarning，如果这里不拦，keep 期间预警会被反复重建）
+        if (effectDone)
+        {
+            ClearWarning();
+            return;
+        }
+
         attackWarning = ShowCube(attackWarning, "BossAttackWarning", center, size, new Color(1f, 0f, 0f, 0.28f));
+    }
+
+    // 销毁预警框
+    private void ClearWarning()
+    {
+        if (attackWarning != null)
+        {
+            UnityEngine.Object.DestroyImmediate(attackWarning);
+            attackWarning = null;
+        }
     }
 
     /// <summary>
@@ -297,12 +359,8 @@ public class BossAttack : I_State
 
         effectDone = true;
 
-        // 进入攻击：移除预警
-        if (attackWarning != null)
-        {
-            UnityEngine.Object.DestroyImmediate(attackWarning);
-            attackWarning = null;
-        }
+        // 进入攻击：立刻移除预警
+        ClearWarning();
 
         // 只有还没命中过才处理伤害（视觉效果不受影响）
         if (!hasHit)
@@ -354,8 +412,63 @@ public class BossAttack : I_State
             }
         }
 
-        // 判定框保留到 keep 结束
-        attackEffect = ShowCube(attackEffect, "BossAttackEffect", center, size, new Color(1f, 0f, 0f, 0.55f));
+        // 攻击实际发动：播放对应世界的特效（尺寸严格等于判定框）
+        SpawnVfx(center, size);
+
+        if (ShowJudgeBox)
+        {
+            attackEffect = ShowCube(attackEffect, "BossAttackEffect", center, size, new Color(1f, 0f, 0f, 0.55f));
+        }
+    }
+
+    // ==================== 特效播放（新增） ====================
+
+    /// <summary>
+    /// 生成特效：按技能 + 当前世界取 prefab，摆在判定框中心。
+    /// 美术资源本身就是按判定框尺寸 1:1 做的（2D 用 PPU 对齐，3D 用体积铺满），所以不用缩放。
+    /// 只有 3D 攻击3 需要转 90°：它的判定框长边在 Z 上（5x5x50），特效是沿本地 +X 做的。
+    /// </summary>
+    private void SpawnVfx(Vector3 center, Vector3 size)
+    {
+        if (Config == null)
+        {
+            return;
+        }
+
+        bool is3D = Is3D();
+        GameObject prefab = Config.GetVfx(nowSkill, is3D);
+
+        if (prefab == null)
+        {
+            return;
+        }
+
+        // 先清掉上一次的，避免叠加
+        DestroyVfx();
+
+        Vector3 position = WorldCenter(center);
+        Quaternion rotation = Quaternion.identity;
+
+        // 3D 特效的流动方向是本地 -X（从 boss 端往外射）：
+        // 攻击1 判定框沿世界 -X，正好不用转；攻击3 判定框沿世界 -Z，把 -X 转到 -Z
+        if (nowSkill == 3 && is3D)
+        {
+            rotation = Quaternion.FromToRotation(Vector3.left, Vector3.back);
+        }
+
+        vfxInstance = UnityEngine.Object.Instantiate(prefab, position, rotation);
+        vfxInstance.name = prefab.name + "_VFX";
+        vfxInstance.transform.localScale = Vector3.one * VfxScale;
+    }
+
+    // 销毁特效实例（攻击结束 / 离开 / 切世界）
+    private void DestroyVfx()
+    {
+        if (vfxInstance != null)
+        {
+            UnityEngine.Object.Destroy(vfxInstance);
+            vfxInstance = null;
+        }
     }
 
     // 清除预警和判定（keep 结束 / OnExit 调用）
@@ -368,7 +481,7 @@ public class BossAttack : I_State
         hasHit = false;
     }
 
-    // 只销毁预警/判定框，不动标记
+    // 只销毁预警/判定框/特效，不动标记
     private void ClearVisuals()
     {
         if (attackWarning != null)
@@ -382,6 +495,8 @@ public class BossAttack : I_State
             UnityEngine.Object.DestroyImmediate(attackEffect);
             attackEffect = null;
         }
+
+        DestroyVfx();
     }
 
     /// <summary>
