@@ -20877,7 +20877,7 @@ Transform:
   - {fileID: 419072744}
   - {fileID: 214781020}
   - {fileID: 1457057294}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1979301101}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &85995401
 GameObject:
@@ -35875,7 +35875,7 @@ Transform:
   - {fileID: 2014627860}
   - {fileID: 218307902}
   - {fileID: 79948734}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1979301101}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &142834941
 GameObject:
@@ -40214,7 +40214,7 @@ Transform:
   - {fileID: 1868930081}
   - {fileID: 175956611}
   - {fileID: 2031518147}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1979301103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &163667760
 GameObject:
@@ -59210,7 +59210,7 @@ Transform:
   - {fileID: 1030541126}
   - {fileID: 819165301}
   - {fileID: 1788604214}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1979301101}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &254719240
 GameObject:
@@ -116031,7 +116031,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1979301103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &508364085
 GameObject:
@@ -377949,7 +377949,7 @@ Transform:
   m_LocalScale: {x: 4, y: 0.6, z: 4}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1979301103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &1677168856
 MeshRenderer:
@@ -429741,7 +429741,7 @@ Transform:
   m_LocalScale: {x: 0.18, y: 3.1550002, z: 0.18}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1979301103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &1893203161
 MeshRenderer:
@@ -493919,6 +493919,76 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1979301100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1979301101}
+  m_Layer: 0
+  m_Name: Level_Mechanisms
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1979301101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1979301100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 142445111}
+  - {fileID: 1979301103}
+  - {fileID: 254694270}
+  - {fileID: 84762980}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1979301102
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1979301103}
+  m_Layer: 0
+  m_Name: Puzzle_201_Counterweight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1979301103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1979301102}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1677168855}
+  - {fileID: 507479521}
+  - {fileID: 1893203160}
+  - {fileID: 163184408}
+  m_Father: {fileID: 1979301101}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -493929,13 +493999,7 @@ SceneRoots:
   - {fileID: 1537813474}
   - {fileID: 836352499}
   - {fileID: 990000002}
-  - {fileID: 142445111}
-  - {fileID: 1677168855}
-  - {fileID: 507479521}
-  - {fileID: 1893203160}
-  - {fileID: 163184408}
-  - {fileID: 254694270}
-  - {fileID: 84762980}
+  - {fileID: 1979301101}
   - {fileID: 2037209474}
   - {fileID: 675121639}
   - {fileID: 1403059432}
