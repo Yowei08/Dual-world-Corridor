@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b66cf480a8f9bd4ba5f00080f59bf03, type: 3}
+  m_Name: BossProtectConfig
+  m_EditorClassIdentifier: Assembly-CSharp::BossProtectConfig
+  green3D: {fileID: 5656745899142109, guid: f11efd0e010acaf4484cedc9d6a8c737, type: 3}
+  green2D: {fileID: 7557897381764261440, guid: 47c066b33ea3afe459bfbf78abb57698, type: 3}
+  yellow3D: {fileID: 1247439555188507219, guid: 3b30548499d5a3d468a833deed6eb0e7, type: 3}
+  yellow2D: {fileID: 2258973527708605148, guid: 7e56a140a99f2234ca05b9150d75202b, type: 3}
+  red3D: {fileID: 4577885890395863472, guid: 40668935151817340b55bb97c0a16cff, type: 3}
+  red2D: {fileID: 767322712364327773, guid: 7185d3044a2d1244097d2b8c9ae495f3, type: 3}
+  heightOffset: 8
+  scale: 1
