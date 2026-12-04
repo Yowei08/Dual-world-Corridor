@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b72d367cbdd964843a2c243def23fcaa, type: 3}
+  m_Name: CannonVfxConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CannonVfxConfig
+  ring3D: {fileID: 429499220664143655, guid: 81c0538154fdaa0418e0dcb454f7335a, type: 3}
+  ring2D: {fileID: 4774883644920437393, guid: 9e8d8bf6682112248846d08ace8e5732, type: 3}
+  lifetime: 1.6
+  scale: 1
+  heightOffset: 0

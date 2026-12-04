@@ -83,10 +83,19 @@ public class Boss : Monster
 
     private void Update()
     {
+        // 死亡动画播放中：停掉状态机，让倒下动画完整播完（新增）
+        if (dying)
+        {
+            return;
+        }
+
         if (FSM != null)
         {
             FSM.OnUpdate();
         }
+
+        // 护盾（新增，独立方法，只处理护盾表现）
+        RefreshProtect();
 
         // boss阶段
         if (blackboard.start)
@@ -143,6 +152,24 @@ public class Boss : Monster
     // 敌人死亡方法
     public override void Die()
     {
+        if (dying)
+        {
+            return;
+        }
+
+        dying = true;
+
+        // 死亡动画：痛苦呻吟 → 最后倒下（播完再关闭 boss）
+        BossAnimations.Play(boss3D.transform, BossAnimations.BossAnim.Die);
+        BossAnimations.Play(boss2D.transform, BossAnimations.BossAnim.Die);
+        StartCoroutine(DieAfterAnimation());
+    }
+
+    // 死亡动画播完后再关闭 boss（4 段合计 2.35s，留一点余量）
+    private System.Collections.IEnumerator DieAfterAnimation()
+    {
+        yield return new WaitForSeconds(2.6f);
+
         boss2D.SetActive(false);
         boss3D.SetActive(false);
         // 关闭bossworld
@@ -155,10 +182,90 @@ public class Boss : Monster
         phaseTime = 0;
         health = 3;
         canBeAttack = false;
+        dying = false;
         FSM.SwitchState(E_MonsterStateType.Patrol);
         boss2D.SetActive(true);
         boss3D.SetActive(true);
         // 关闭bossworld（重置）
         BossWorld.Instance.Remove(true);
+    }
+
+    // 死亡动画进行中（新增）
+    private bool dying;
+
+    // ==================== 护盾（新增，独立方法，不改动上面任何战斗逻辑） ====================
+
+    private GameObject protectInstance;   // 当前护盾实例
+    private int protectHealth = -1;       // 当前显示的是哪一阶段（血量）
+    private bool protectIs3D;             // 当前显示的是哪一套（3D / 2D）
+
+    /// <summary>
+    /// 护盾判断：
+    /// canBeAttack == true（护盾被破）→ 立刻移除护盾；
+    /// 否则按当前血量取对应颜色护盾（3 绿 / 2 黄 / 1 红），2D 与 3D 各一套，切世界自动换。
+    /// </summary>
+    private void RefreshProtect()
+    {
+        BossProtectConfig protect = BossProtectConfig.Get();
+
+        // 1. 该不该有护盾
+        bool needProtect = !canBeAttack
+            && boss3D != null
+            && boss3D.activeSelf
+            && protect != null;
+
+        if (!needProtect)
+        {
+            RemoveProtect();
+            return;
+        }
+
+        // 2. 当前阶段 / 当前世界 / 挂在哪个 boss 身上
+        int stageHealth = Mathf.Clamp(health, 1, 3);
+        bool is3D = WorldSwitchManage.Instance.nowWorld;
+        Transform host = is3D ? boss3D.transform : (boss2D != null ? boss2D.transform : boss3D.transform);
+
+        if (host == null)
+        {
+            RemoveProtect();
+            return;
+        }
+
+        // 3. 已经是对的那一套就不重建
+        if (protectInstance != null && protectHealth == stageHealth && protectIs3D == is3D)
+        {
+            return;
+        }
+
+        // 4. 重建
+        RemoveProtect();
+
+        GameObject prefab = protect.GetShield(stageHealth, is3D);
+
+        if (prefab == null)
+        {
+            return;
+        }
+
+        protectInstance = Instantiate(prefab, host);
+        protectInstance.name = prefab.name + "_Protect";
+        protectInstance.transform.localPosition = new Vector3(0f, protect.heightOffset, 0f);
+        protectInstance.transform.localRotation = Quaternion.identity;
+        protectInstance.transform.localScale = Vector3.one * Mathf.Max(0.01f, protect.scale);
+
+        protectHealth = stageHealth;
+        protectIs3D = is3D;
+    }
+
+    /// <summary>移除护盾</summary>
+    private void RemoveProtect()
+    {
+        if (protectInstance != null)
+        {
+            Destroy(protectInstance);
+            protectInstance = null;
+        }
+
+        protectHealth = -1;
     }
 }

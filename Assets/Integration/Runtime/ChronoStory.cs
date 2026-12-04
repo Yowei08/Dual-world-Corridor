@@ -45,7 +45,8 @@ public sealed class ChronoStory : MonoBehaviour
         SceneManager.sceneLoaded += Load;
     }
     static void Load(Scene scene, LoadSceneMode mode){
-        if(scene.name!=Map && scene.name!="Startup")return;
+        // 只在游戏场景（Map1）创建剧情系统；开始界面（Startup）不再生成「全馆剧情」对象，也不再画剧情面板
+        if(scene.name!=Map)return;
         var obj=new GameObject("全馆剧情");
         SceneManager.MoveGameObjectToScene(obj,scene);
         obj.AddComponent<ChronoStory>().Prepare(scene);

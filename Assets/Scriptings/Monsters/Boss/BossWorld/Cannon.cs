@@ -30,6 +30,8 @@ public class Cannon : MonoBehaviour, GetUse
 
     public void Use()
     {
+        // 加农炮攻击特效：圆环向外扩散（新增）
+        SpawnAttackRing();
         // 发射
         if (cannon2D != null)
         {
@@ -86,5 +88,54 @@ public class Cannon : MonoBehaviour, GetUse
         }
 
         gameObject.SetActive(true);
+    }
+
+    // ==================== 加农炮攻击特效（新增，独立方法） ====================
+
+    private GameObject attackRing;   // 当前圆环实例
+
+    /// <summary>
+    /// 开炮时生成一个圆环，从加农炮位置向外扩散。
+    /// 3D 用粒子冲击环，2D 用手绘序列帧圆环；到时自动销毁。
+    /// </summary>
+    private void SpawnAttackRing()
+    {
+        CannonVfxConfig config = CannonVfxConfig.Get();
+
+        if (config == null)
+        {
+            return;
+        }
+
+        bool is3D = WorldSwitchManage.Instance != null && WorldSwitchManage.Instance.nowWorld;
+        GameObject prefab = config.GetRing(is3D);
+
+        if (prefab == null)
+        {
+            return;
+        }
+
+        // 先清掉上一次还没播完的
+        if (attackRing != null)
+        {
+            Destroy(attackRing);
+            attackRing = null;
+        }
+
+        Vector3 position = transform.position + Vector3.up * config.heightOffset;
+
+        // 2D 世界里 z 固定在 2D 平面
+        if (!is3D && BossWorld.Instance != null && BossWorld.Instance.boss2D != null)
+        {
+            position.z = BossWorld.Instance.boss2D.transform.position.z;
+        }
+
+        attackRing = Instantiate(prefab, position, Quaternion.identity);
+        attackRing.name = prefab.name + "_Instance";
+        attackRing.transform.localScale = Vector3.one * Mathf.Max(0.01f, config.scale);
+
+        // 到时间自动销毁（3D 粒子自己也会在播完后销毁，这里只是兜底清理引用）
+        Destroy(attackRing, Mathf.Max(0.1f, config.lifetime));
+        attackRing = null;
     }
 }
