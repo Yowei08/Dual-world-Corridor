@@ -77,7 +77,7 @@ public static class V2Act1Setup
         // 白模缺口补丁（只在副本里加，不改原场景）
         BuildSplitBridgePatch();
         FlattenPastMidCross();
-        BuildTierSteps();
+        // BuildTierSteps();   // 策划：删掉这两个中继台阶
         FixPastToRealityMappings();
         MechanismGate gate201 = BuildChain(out MechanismPlate plate201, out ChainWeightMechanism chain201);   // 2.01 砍链配重
         BuildShieldGuard();                                                // 2.02 正面盾巡卫
@@ -273,6 +273,7 @@ public static class V2Act1Setup
     // ---------------- 温室跳台：按 1.6 m 跳跃高度插入中继台阶 ----------------
     private static void BuildTierSteps()
     {
+        if (true) return;   // 策划要求：不生成中继台阶
         Report.AppendLine("--- 温室跳台（补中继台阶）---");
 
         // 白模实测：Tier01 顶 4.00 (X≤203) → Tier02 顶 5.92 (X≥208.5)：高差 1.92 m、水平 5.5 m，跳不过去
