@@ -793,6 +793,8 @@ public static class V2Act1Setup
             if (whiteDoor != null)
             {
                 panel = whiteDoor.gameObject;
+                // 白模门扇可能被之前的构建挪过：每次强制回到本门的门框位置
+                whiteDoor.position = new Vector3(lintel.position.x, whiteDoor.position.y, 0f);
                 EnsureDoorCollider(panel);
                 Report.AppendLine("  门扇用白模原件: " + doorMeshName + " @ " + whiteDoor.position.ToString("F1")
                     + "（门洞 " + width.ToString("F1") + "×" + height.ToString("F1") + "）");
@@ -851,6 +853,7 @@ public static class V2Act1Setup
         if (whiteDoor2D != null)
         {
             EnsureDoorCollider2D(whiteDoor2D.gameObject);
+                whiteDoor2D.position = new Vector3(lintel.position.x, whiteDoor2D.position.y, whiteDoor2D.position.z);
             mg.doorPanel2D = whiteDoor2D;
                 foreach (Renderer r2 in whiteDoor2D.GetComponentsInChildren<Renderer>(true)) r2.enabled = true;
             Report.AppendLine("    2D 门扇: " + door2DName);
@@ -873,8 +876,6 @@ public static class V2Act1Setup
                 Report.AppendLine("    2D 门扇（自动补）: Panel2D");
             }
         }
-
-        FillGateGaps(lintel, panel, floorY, height, wall);
 
         return root;
     }
@@ -1326,6 +1327,41 @@ public static class V2Act1Setup
         }
 
         Report.AppendLine("  链条: 棱镜导通→2D/3D 碎片同时出现→任一边拾取→另一边消失→解锁【过去残影】");
+
+        // 2.03 出口门：白模在这里有一个 8.2 m 宽的真门洞（X 379~381，两侧 Col_AutoFit 夹出来的），
+        // 把门扇放进这个门缝里，棱镜导通后升起。
+        Transform exitLintel = null;
+        foreach (Transform t in all)
+        {
+            if (t != null && t.name == "Col_AutoFit" && Mathf.Abs(t.position.x - 380f) < 1.5f) { exitLintel = t; break; }
+        }
+
+        if (exitLintel != null)
+        {
+            float exitFloor = FloorBelow(new Vector3(380f, exitLintel.position.y + 3f, 0f), exitLintel.position.y + 3f);
+            // 传 null → 复制一份门模型（复用 2.05 那扇会把它挪走）
+            GameObject exitGate = BuildGate(rig.transform, "Gate_203_Prism", exitLintel, exitFloor, null, 8.1f);
+            MechanismGate eg = exitGate.GetComponent<MechanismGate>();
+
+            // 门扇精确压到 X=380 的门缝中心
+            if (eg.doorPanel != null)
+            {
+                Vector3 dp = eg.doorPanel.position;
+                eg.doorPanel.position = new Vector3(380f, dp.y, dp.z);
+            }
+            if (eg.doorPanel2D != null)
+            {
+                Vector3 dp2 = eg.doorPanel2D.position;
+                eg.doorPanel2D.position = new Vector3(380f, dp2.y, dp2.z);
+            }
+
+            if (mm.onSolved == null) mm.onSolved = new UnityEvent();
+            UnityEventTools.AddPersistentListener(mm.onSolved, eg.Open);
+
+            // 2D 侧没有对应门扇时 BuildGate 会自动补 Panel2D
+            Report.AppendLine("  2.03 出口门 Gate_203_Prism @ X=380（门洞 8.2 m），棱镜导通即升");
+        }
+        else Report.AppendLine("  ⚠ 没找到 2.03 出口门洞（X≈380 的 Col_AutoFit）");
 
         // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
         // 注意：只是视觉占位，不加碰撞体 —— 2D 侧视没有深度，雕像挡路会卡死玩家
@@ -2151,54 +2187,6 @@ public static class V2Act1Setup
 
     private static string NameOf(Transform t) { return t != null ? t.name : "缺失"; }
     private static string Pos(Transform t) { return t != null ? t.position.ToString("F1") : "?"; }
-    /// <summary>
-    /// 门扇比门洞窄时，两侧各留一条缝（实测 2.01 有 0.95 m），玩家能从缝里绕过去。
-    /// 这里沿 Z 找到门框内壁，把"门扇边缘 → 门框内壁"这段补成实体块（挂在门扇下，随门升）。
-    /// </summary>
-    private static void FillGateGaps(Transform lintel, GameObject panel, float floorY, float height, int wall)
-    {
-        if (panel == null) return;
-
-        Renderer pr = panel.GetComponentInChildren<Renderer>(true);
-        if (pr == null) return;
-
-        float gx = panel.transform.position.x;
-        float panelHalf = Mathf.Max(pr.bounds.extents.z, 0.3f);
-        float thickness = Mathf.Max(0.4f, pr.bounds.size.x);
-
-        for (int side = -1; side <= 1; side += 2)
-        {
-            Vector3 dir = side > 0 ? Vector3.forward : Vector3.back;
-            Vector3 from = new Vector3(gx, floorY + height * 0.5f, side * (panelHalf + 0.06f));
-            float jamb = panelHalf + 0.06f + FirstObstacle(from, dir, 30f);
-
-            float gap = jamb - panelHalf;
-            if (gap <= 0.1f) continue;
-
-            GameObject fill = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            fill.name = "Panel_Side" + (side > 0 ? "P" : "N");
-            fill.transform.SetParent(panel.transform, true);
-            fill.transform.rotation = Quaternion.identity;
-            fill.transform.position = new Vector3(gx, floorY + height * 0.5f, side * (panelHalf + gap * 0.5f));
-            fill.transform.localScale = new Vector3(thickness, height, gap + 0.30f);
-
-            Renderer fr = fill.GetComponent<Renderer>();
-            if (fr != null && pr.sharedMaterial != null) fr.sharedMaterial = pr.sharedMaterial;
-            fill.layer = wall;
-
-            Report.AppendLine("    补门侧缝 " + fill.name + "：门洞侧 " + jamb.ToString("F2")
-                + " - 门扇侧 " + panelHalf.ToString("F2") + " → 补 " + (gap + 0.30f).ToString("F2") + " m");
-        }
-    }
-
-    /// <summary>沿水平方向找到第一处实体障碍的距离（门框内壁 / 墙体）。</summary>
-    private static float FirstObstacle(Vector3 from, Vector3 dir, float max)
-    {
-        RaycastHit h;
-        if (Physics.Raycast(from, dir, out h, max, ~0, QueryTriggerInteraction.Ignore))
-            return h.distance;
-        return max;
-    }
     private static float MaxWallDistance(Vector3 from, Vector3 dir, float max)
     {
         RaycastHit h;

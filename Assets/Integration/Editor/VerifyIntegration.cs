@@ -253,7 +253,7 @@ public static class VerifyIntegration
         Check(air == 0, "场景中已无空气墙", "count=" + air);
 
         MechanismGate[] gates = Object.FindObjectsByType<MechanismGate>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        Check(gates.Length >= 4, "四道门都在", "count=" + gates.Length);
+        Check(gates.Length >= 5, "五道门都在", "count=" + gates.Length);
 
         foreach (MechanismGate g in gates)
         {
