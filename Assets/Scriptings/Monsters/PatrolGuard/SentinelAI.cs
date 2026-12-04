@@ -21,8 +21,8 @@ public class SentinelAI : MonoBehaviour
     [SerializeField] private float observeAngle = 60f;
 
     [Header("Detection")]
-    [SerializeField] private float sightRange = 10f;
-    [SerializeField] private float sightHalfAngle = 55f;
+    [SerializeField] private float sightRange = 18f;
+    [SerializeField] private float sightHalfAngle = 70f;
     [SerializeField] private float cliffProbeDistance = 1.2f;
     [SerializeField] private float wallProbeDistance = 0.8f;
     [SerializeField] private LayerMask groundLayer = 0;
@@ -45,6 +45,12 @@ public class SentinelAI : MonoBehaviour
     [Tooltip("命中后把玩家击退多远（冲击的实感来源）")]
     [SerializeField] private float attackKnockback = 2f;
 
+    [Header("Search")]
+    [Tooltip("玩家脱离视野后，去最后看到的位置搜索的时长（秒）")]
+    [SerializeField] private float searchDuration = 3f;
+    [Tooltip("搜索时的移动速度")]
+    [SerializeField] private float searchSpeed = 4f;
+
     private static readonly System.Collections.Generic.List<SentinelAI> live =
         new System.Collections.Generic.List<SentinelAI>();
 
@@ -65,6 +71,9 @@ public class SentinelAI : MonoBehaviour
     private bool isFrozen2D;
     private bool isDead;
     private E_SentinelState state;
+
+    private Vector3 lastKnownPlayerPosition;
+    private bool hasLastKnownPosition;
 
     private StaticGuard staticGuard;
     private ShieldGuard shieldGuard;
@@ -174,6 +183,12 @@ public class SentinelAI : MonoBehaviour
             EnterRecover();
         }
 
+        // 盾卫维度切换后的停滞期：AI 也停，保持「绕背窗口」的机制
+        if (isShielded && shieldGuard != null && shieldGuard.Frozen)
+        {
+            return;
+        }
+
         switch (state)
         {
             case E_SentinelState.Patrol:
@@ -190,6 +205,9 @@ public class SentinelAI : MonoBehaviour
                 break;
             case E_SentinelState.Recover:
                 UpdateRecover();
+                break;
+            case E_SentinelState.Search:
+                UpdateSearch();
                 break;
         }
     }
@@ -221,7 +239,10 @@ public class SentinelAI : MonoBehaviour
             return;
         }
 
-        if (ShouldTurnAround())
+        Vector3 patrolDir = patrolTarget - transform.position;
+        patrolDir.y = 0f;
+
+        if (ShouldTurnAround(patrolDir))
         {
             patrolIndex++;
             ChoosePatrolTarget();
@@ -276,31 +297,35 @@ public class SentinelAI : MonoBehaviour
             return;
         }
 
-        float progress = Mathf.Clamp01((Time.time - observeStartTime) / Mathf.Max(0.01f, observeDuration));
-        float yawOffset;
+        // 盾兵不做左右观察（盾牌始终朝玩家，由 ShieldGuard 控制朝向），普通哨兵才左右扫视
+        if (!isShielded)
+        {
+            float progress = Mathf.Clamp01((Time.time - observeStartTime) / Mathf.Max(0.01f, observeDuration));
+            float yawOffset;
 
-        if (progress < 0.2f)
-        {
-            yawOffset = 0f;
-        }
-        else if (progress < 0.45f)
-        {
-            yawOffset = Mathf.Lerp(0f, -observeAngle, (progress - 0.2f) / 0.25f);
-        }
-        else if (progress < 0.7f)
-        {
-            yawOffset = Mathf.Lerp(-observeAngle, observeAngle, (progress - 0.45f) / 0.25f);
-        }
-        else
-        {
-            yawOffset = Mathf.Lerp(observeAngle, 0f, (progress - 0.7f) / 0.3f);
-        }
+            if (progress < 0.2f)
+            {
+                yawOffset = 0f;
+            }
+            else if (progress < 0.45f)
+            {
+                yawOffset = Mathf.Lerp(0f, -observeAngle, (progress - 0.2f) / 0.25f);
+            }
+            else if (progress < 0.7f)
+            {
+                yawOffset = Mathf.Lerp(-observeAngle, observeAngle, (progress - 0.45f) / 0.25f);
+            }
+            else
+            {
+                yawOffset = Mathf.Lerp(observeAngle, 0f, (progress - 0.7f) / 0.3f);
+            }
 
-        Quaternion targetRotation = observeBaseRotation * Quaternion.Euler(0f, yawOffset, 0f);
-        transform.rotation = Quaternion.RotateTowards(
-            transform.rotation,
-            targetRotation,
-            turnSpeed * Time.deltaTime);
+            Quaternion targetRotation = observeBaseRotation * Quaternion.Euler(0f, yawOffset, 0f);
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                targetRotation,
+                turnSpeed * Time.deltaTime);
+        }
 
         if (Time.time >= stateEndTime)
         {
@@ -313,6 +338,14 @@ public class SentinelAI : MonoBehaviour
     {
         state = E_SentinelState.Alert;
         stateEndTime = Time.time + alertDuration;
+
+        // 记住玩家最后出现的位置，追丢后好去那儿搜索
+        if (player3D != null)
+        {
+            lastKnownPlayerPosition = player3D.position;
+            hasLastKnownPosition = true;
+        }
+
         FacePlayer();
         BroadcastAlert();
     }
@@ -343,14 +376,36 @@ public class SentinelAI : MonoBehaviour
 
     private void UpdateCharge()
     {
-        // 前方是悬崖或墙：别再往前冲了，立即收手，避免一头栽下悬崖
-        if (ShouldTurnAround())
+        // 动态追踪：玩家移动了，跟着调整冲撞方向
+        if (player3D != null)
         {
-            EnterRecover();
-            return;
+            Vector3 toPlayer = player3D.position - transform.position;
+            toPlayer.y = 0f;
+            if (toPlayer.sqrMagnitude > 0.01f)
+            {
+                chargeDirection = toPlayer.normalized;
+            }
         }
 
-        Move(chargeDirection, chargeSpeed);
+        // 前方是悬崖或墙：先尝试左右绕行，绕不过才收手
+        if (ShouldTurnAround(chargeDirection))
+        {
+            if (TrySteerAround(chargeDirection, out Vector3 steerDir))
+            {
+                chargeDirection = steerDir;
+                FaceDirection(chargeDirection);
+                Move(chargeDirection, chargeSpeed);
+            }
+            else
+            {
+                EnterRecover();
+                return;
+            }
+        }
+        else
+        {
+            Move(chargeDirection, chargeSpeed);
+        }
 
         // 命中玩家后立即收手：有节奏、不呆顶、不穿模
         if (TryDealDamage())
@@ -363,6 +418,25 @@ public class SentinelAI : MonoBehaviour
         {
             EnterRecover();
         }
+    }
+
+    /// <summary>前方被悬崖/墙挡住时，左右各试探几个角度，找一条能走的方向绕过去。</summary>
+    private bool TrySteerAround(Vector3 forward, out Vector3 steerDir)
+    {
+        steerDir = forward;
+
+        float[] angles = { 45f, -45f, 90f, -90f, 135f, -135f };
+        for (int i = 0; i < angles.Length; i++)
+        {
+            Vector3 candidate = Quaternion.Euler(0f, angles[i], 0f) * forward;
+            if (!ShouldTurnAround(candidate))
+            {
+                steerDir = candidate;
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>冲撞命中判定：距离 + 冷却，命中后对玩家扣血并击退。返回是否命中。</summary>
@@ -384,21 +458,25 @@ public class SentinelAI : MonoBehaviour
             return false;
         }
 
-        health.TakeDamage(attackDamage);
-        nextAttackTime = Time.time + attackCooldown;
-
-        if (attackKnockback > 0f)
+        // 盾兵：冲撞只负责「撞到就收手」，伤害和击退交给 ShieldGuard 的盾击，避免双份伤害
+        if (!isShielded)
         {
-            Vector3 away = player3D.position - transform.position;
-            away.y = 0f;
-            if (away.sqrMagnitude < 0.01f) away = transform.forward;
-            away = away.normalized;
+            health.TakeDamage(attackDamage);
 
-            CharacterController cc = player3D.GetComponent<CharacterController>();
-            if (cc != null) cc.Move(away * attackKnockback);
-            else player3D.position += away * attackKnockback;
+            if (attackKnockback > 0f)
+            {
+                Vector3 away = player3D.position - transform.position;
+                away.y = 0f;
+                if (away.sqrMagnitude < 0.01f) away = transform.forward;
+                away = away.normalized;
+
+                CharacterController cc = player3D.GetComponent<CharacterController>();
+                if (cc != null) cc.Move(away * attackKnockback);
+                else player3D.position += away * attackKnockback;
+            }
         }
 
+        nextAttackTime = Time.time + attackCooldown;
         return true;
     }
 
@@ -412,6 +490,57 @@ public class SentinelAI : MonoBehaviour
     {
         if (Time.time >= stateEndTime)
         {
+            // 还看得到玩家 → 继续追；否则去最后位置搜索；从没发现过 → 回巡逻
+            if (player3D != null && CanSeePlayer())
+            {
+                EnterAlert();
+            }
+            else if (hasLastKnownPosition)
+            {
+                EnterSearch();
+            }
+            else
+            {
+                EnterPatrol();
+            }
+        }
+    }
+
+    private void EnterSearch()
+    {
+        state = E_SentinelState.Search;
+        stateEndTime = Time.time + searchDuration;
+    }
+
+    private void UpdateSearch()
+    {
+        // 搜索途中又看到玩家 → 重新追
+        if (player3D != null && CanSeePlayer())
+        {
+            EnterAlert();
+            return;
+        }
+
+        if (TryGetSharedAlertTarget(out Transform target))
+        {
+            player3D = target;
+            EnterAlert();
+            return;
+        }
+
+        // 走向最后看到玩家的位置，前方有悬崖就不硬走
+        Vector3 toLast = lastKnownPlayerPosition - transform.position;
+        toLast.y = 0f;
+
+        if (toLast.sqrMagnitude > 0.3f * 0.3f && !ShouldTurnAround(toLast))
+        {
+            MoveTowards(lastKnownPlayerPosition, searchSpeed);
+        }
+
+        // 搜索超时 → 放弃，回巡逻
+        if (Time.time >= stateEndTime)
+        {
+            hasLastKnownPosition = false;
             EnterPatrol();
         }
     }
@@ -450,12 +579,18 @@ public class SentinelAI : MonoBehaviour
         return true;
     }
 
-    private bool ShouldTurnAround()
+    private bool ShouldTurnAround(Vector3 forward)
     {
         LayerMask ground = ResolveGroundMask();
         LayerMask wall = ResolveWallMask();
 
-        Vector3 forward = transform.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.001f)
+        {
+            return false;
+        }
+
+        forward.Normalize();
         Vector3 origin = transform.position + Vector3.up * 1f;
 
         Vector3 cliffPoint = origin + forward * cliffProbeDistance;
@@ -583,6 +718,12 @@ public class SentinelAI : MonoBehaviour
 
     private void FaceDirection(Vector3 direction)
     {
+        // 盾兵：朝向交给 ShieldGuard（盾牌始终朝玩家），这里不干预，避免两个脚本抢 rotation
+        if (isShielded)
+        {
+            return;
+        }
+
         if (isFrozen2D || direction.sqrMagnitude < 0.001f)
         {
             return;

@@ -348836,6 +348836,7 @@ GameObject:
   - component: {fileID: 1543819857}
   - component: {fileID: 1543819856}
   - component: {fileID: 1987000621}
+  - component: {fileID: 1987000630}
   m_Layer: 0
   m_Name: Shield_Sentinel_Staging
   m_TagString: Untagged
@@ -348885,6 +348886,41 @@ MonoBehaviour:
   onKilled:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1987000630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543819854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b4cc80d8d284d39a54f7a42f0feef3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SentinelAI
+  sentinelId: Shield
+  isShielded: 1
+  patrolPoints: []
+  patrolDistance: 4
+  moveSpeed: 5
+  turnSpeed: 720
+  observeDuration: 1.4
+  observeAngle: 60
+  sightRange: 18
+  sightHalfAngle: 70
+  cliffProbeDistance: 1.2
+  wallProbeDistance: 0.8
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  sharedAggroRadius: 8
+  alertDuration: 0.8
+  chargeSpeed: 9
+  chargeDuration: 1.2
+  recoverDuration: 1
 --- !u!136 &1543819857
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -455697,8 +455733,8 @@ MonoBehaviour:
   turnSpeed: 720
   observeDuration: 1.4
   observeAngle: 60
-  sightRange: 10
-  sightHalfAngle: 55
+  sightRange: 18
+  sightHalfAngle: 70
   cliffProbeDistance: 1.2
   wallProbeDistance: 0.8
   groundLayer:
@@ -455757,8 +455793,8 @@ MonoBehaviour:
   turnSpeed: 720
   observeDuration: 1.4
   observeAngle: 60
-  sightRange: 10
-  sightHalfAngle: 55
+  sightRange: 18
+  sightHalfAngle: 70
   cliffProbeDistance: 1.2
   wallProbeDistance: 0.8
   groundLayer:

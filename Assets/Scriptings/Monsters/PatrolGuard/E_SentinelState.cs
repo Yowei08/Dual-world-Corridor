@@ -7,5 +7,6 @@ public enum E_SentinelState
     Observe,
     Alert,
     Charge,
-    Recover
+    Recover,
+    Search
 }
