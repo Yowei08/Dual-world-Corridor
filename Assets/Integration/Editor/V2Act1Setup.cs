@@ -294,13 +294,14 @@ public static class V2Act1Setup
         SetGroundLayer(go);
 
         // 用白模台阶的材质，避免默认灰材质看起来像"黑方块"
+        // 用白模台阶"顶面"的亮色材质（Ivory - walking edge），和地面同色，不再是深灰块
         Renderer srcR = null;
-        Transform tierRef = Find3D("Conservatory_Tier_01");
-        if (tierRef != null) srcR = tierRef.GetComponentInChildren<Renderer>(true);
-        if (srcR == null)
+        foreach (string refName in new[] { "Conservatory_Tier_01_Crown", "Conservatory_Tier_02_Crown", "Conservatory_Tier_01" })
         {
-            Transform jumpRef = Find3D("Main_Jumps_01_Conservatory");
-            if (jumpRef != null) srcR = jumpRef.GetComponentInChildren<Renderer>(true);
+            Transform rf = Find3D(refName);
+            if (rf == null) continue;
+            Renderer rr = rf.GetComponentInChildren<Renderer>(true);
+            if (rr != null && rr.sharedMaterial != null) { srcR = rr; break; }
         }
         Renderer ownR = go.GetComponent<Renderer>();
         if (ownR != null && srcR != null && srcR.sharedMaterial != null) ownR.sharedMaterial = srcR.sharedMaterial;
@@ -1386,22 +1387,8 @@ public static class V2Act1Setup
         }
         else Report.AppendLine("  ⚠ 没找到 2.03 出口门洞（X≈380 的 Col_AutoFit）");
 
-        // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
-        // 注意：只是视觉占位，不加碰撞体 —— 2D 侧视没有深度，雕像挡路会卡死玩家
-        Transform guard2DAnchor = Find2D("Shield_Sentinel_2D_Projection");
-        if (guard2DAnchor != null && world2D != null)
-        {
-            GameObject statue = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            statue.name = "Shield_Sentinel_Statue_2D";
-            statue.transform.SetParent(world2D, false);
-            statue.transform.position = new Vector3(guard2DAnchor.position.x, guard2DAnchor.position.y + 0.6f, 200f);
-            statue.transform.localScale = new Vector3(1.2f, 2.2f, 1.2f);
+        // 2D 盾卫雕像占位：已取消（灰色方块既不好看又会叠层，切 2D 看到守卫本体即可）
 
-            Collider b3 = statue.GetComponent<Collider>();
-            if (b3 != null) Object.DestroyImmediate(b3);
-
-            Report.AppendLine("  2D 雕像占位: " + statue.transform.position.ToString("F2") + "（纯视觉，不挡路）");
-        }
 
         return mm;
     }
@@ -2067,6 +2054,7 @@ public static class V2Act1Setup
         "Prism_Reveal", "Crystal_", "Hide2DBeacon", "Hide3DBeacon", "HideFrag1Beacon",
         "Revealer_", "Act1Hud", "Act1Teleport", "RuntimeDiag", "Laser_Fan_Block_2D",
         "Step_Tier", "SplitBridgePatch", "Split_Connector_Past_2D", "Past_Step", "Wall2D_", "Panel_Side",
+        "Shield_Sentinel_Statue_2D",
     };
 
     // 生成时创建的光柱/观察者（名字与碎片占位同前缀，按全名删）
