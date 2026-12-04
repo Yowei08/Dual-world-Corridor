@@ -134,6 +134,26 @@ public static class BackgroundMusic
 
     public static void StopAll(float fade = 0.6f) => Host.StopAll(fade);
 
+    /// <summary>
+    /// 压制开关：Boss 战 / 结局期间由 BossBattleAudio 打开。
+    /// 打开后场景 BGM 一律强制静音，任何逻辑改音量都不会响。
+    /// </summary>
+    public static void Suppress(bool on)
+    {
+        Host.suppressed = on;
+
+        if (on)
+        {
+            Host.HardSilence();
+        }
+        else
+        {
+            Host.SetAmbienceVolume(Host.ambienceVolume, 0.8f);
+            Host.ResumeAfterSilence();
+            Host.ApplyBgmVolumes(0.8f);
+        }
+    }
+
     public static void Pause(bool paused) => Host.SetPaused(paused);
 
     public static bool IsBgmPlaying => Host.IsBgmAudible;
@@ -152,6 +172,46 @@ public class BackgroundMusicHost : MonoBehaviour
 
     private bool inBossFight;
     private bool endingPlaying;
+
+    /// <summary>外部压制开关（Boss 战 / 结局期间由 BossBattleAudio 打开）</summary>
+    public bool suppressed;
+
+    /// <summary>
+    /// 强制静音：取消残留淡变 + 音量归零 + 暂停。
+    /// 连环境底噪（风声/钟表声）一起停 —— 玩家会把它们也当成"背景音乐"。
+    /// </summary>
+    public void HardSilence()
+    {
+        Silence(bgm3D);
+        Silence(bgm2D);
+        Silence(amb3D);
+        Silence(amb2D);
+    }
+
+    private static void Silence(AudioSource source)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        SoundKit.CancelFade(source);
+        source.volume = 0f;
+
+        if (source.isPlaying)
+        {
+            source.Pause();
+        }
+    }
+
+    /// <summary>解除压制后恢复播放（含环境底噪）</summary>
+    public void ResumeAfterSilence()
+    {
+        if (bgm3D != null && !bgm3D.isPlaying) bgm3D.UnPause();
+        if (bgm2D != null && !bgm2D.isPlaying) bgm2D.UnPause();
+        if (amb3D != null && !amb3D.isPlaying) amb3D.UnPause();
+        if (amb2D != null && !amb2D.isPlaying) amb2D.UnPause();
+    }
 
     private AudioSource bgm3D;
     private AudioSource bgm2D;
@@ -312,6 +372,13 @@ public class BackgroundMusicHost : MonoBehaviour
     {
         area = target;
 
+        // 被压制（Boss 战 / 结局）时不换曲、不抬音量
+        if (suppressed)
+        {
+            HardSilence();
+            return;
+        }
+
         string want3D = target == BackgroundMusic.Area.Hall ? BackgroundMusic.Hall3D : BackgroundMusic.Sanctum3D;
         string want2D = target == BackgroundMusic.Area.Hall ? BackgroundMusic.Hall2D : BackgroundMusic.Sanctum2D;
 
@@ -342,13 +409,26 @@ public class BackgroundMusicHost : MonoBehaviour
 
         ApplyBgmVolumes(fade);
 
+        if (suppressed)
+        {
+            Silence(amb3D);
+            Silence(amb2D);
+            return;
+        }
+
         SoundKit.FadeTo(amb3D, is3D ? ambienceVolume : 0f, fade);
         SoundKit.FadeTo(amb2D, is3D ? 0f : ambienceVolume, fade);
     }
 
-    /// <summary>BGM 目标音量：Boss 战 / 结局期间为 0</summary>
-    private void ApplyBgmVolumes(float fade)
+    /// <summary>BGM 目标音量：Boss 战 / 结局 / 外部压制期间为 0</summary>
+    public void ApplyBgmVolumes(float fade)
     {
+        if (suppressed)
+        {
+            HardSilence();
+            return;
+        }
+
         bool allowed = !inBossFight && !endingPlaying;
         float t3 = allowed && is3D ? bgmVolume : 0f;
         float t2 = allowed && !is3D ? bgmVolume : 0f;
@@ -394,6 +474,15 @@ public class BackgroundMusicHost : MonoBehaviour
     public void SetAmbienceVolume(float volume, float fade)
     {
         ambienceVolume = Mathf.Clamp01(volume);
+
+        // 被压制（Boss 战 / 结局）时不允许把底噪抬回来
+        if (suppressed)
+        {
+            Silence(amb3D);
+            Silence(amb2D);
+            return;
+        }
+
         SoundKit.FadeTo(amb3D, is3D ? ambienceVolume : 0f, fade);
         SoundKit.FadeTo(amb2D, is3D ? 0f : ambienceVolume, fade);
     }

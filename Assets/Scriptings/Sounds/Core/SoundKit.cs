@@ -152,6 +152,34 @@ public static class SoundKit
         Host.StartFade(source, Mathf.Clamp01(target), duration);
     }
 
+    /// <summary>取消某音源上未完成的淡变（压制时用，防止残留淡变把音量拉回来）</summary>
+    public static void CancelFade(AudioSource source)
+    {
+        if (source == null || host == null)
+        {
+            return;
+        }
+
+        Host.CancelFade(source);
+    }
+
+    /// <summary>
+    /// 预热：预建 N 条音源，并把它们的输出准备好。
+    /// 不做这一步时，第一次 Play 会在同一帧里 AddComponent + 初始化音频源，
+    /// 在低帧率场景下会表现为"第一声音效迟到"。
+    /// </summary>
+    public static void Warmup(int count = 8)
+    {
+        SoundKitHost h = Host;
+
+        if (h == null)
+        {
+            return;
+        }
+
+        h.WarmupSources(Mathf.Clamp(count, 1, SoundKitHost.MaxPool));
+    }
+
     /// <summary>音源池规模（调试用，确认没有无限增长）</summary>
     public static int PoolSize => Host.SourceCount;
 }
@@ -159,7 +187,6 @@ public static class SoundKit
 /// <summary>音源池（运行时自动创建，只给 SoundKit 用；音源数量有上限）</summary>
 public class SoundKitHost : MonoBehaviour
 {
-    private const int MaxPool = 16;
 
     private readonly List<AudioSource> pool = new List<AudioSource>();
     private readonly List<FadeTask> fades = new List<FadeTask>();
@@ -174,6 +201,30 @@ public class SoundKitHost : MonoBehaviour
     }
 
     public int SourceCount => pool.Count;
+
+    /// <summary>音源池上限（供 SoundKit 预热使用）</summary>
+    public const int MaxPool = 16;
+
+    /// <summary>预建音源，并让音频线程先把它们跑起来（消除首次播放延迟）</summary>
+    public void WarmupSources(int count)
+    {
+        while (pool.Count < count)
+        {
+            AudioSource source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.loop = false;
+            source.volume = 0f;
+
+            // 用一段 1 采样的静音把音频源"点亮"，之后复用就没有初始化开销
+            source.clip = AudioClip.Create("warmup", 256, 1, 44100, false);
+            source.Play();
+            source.Stop();
+            source.clip = null;
+
+            pool.Add(source);
+        }
+    }
 
     /// <summary>取一个空闲音源；池满时复用最早的那个（绝不无限新建）</summary>
     public AudioSource TakeSource()
@@ -210,6 +261,23 @@ public class SoundKitHost : MonoBehaviour
         source.spatialBlend = 0f;
         pool.Add(source);
         return source;
+    }
+
+    /// <summary>移除该音源的全部待执行淡变</summary>
+    public void CancelFade(AudioSource source)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        for (int i = fades.Count - 1; i >= 0; i--)
+        {
+            if (fades[i].source == source)
+            {
+                fades.RemoveAt(i);
+            }
+        }
     }
 
     public void StartFade(AudioSource source, float target, float duration)

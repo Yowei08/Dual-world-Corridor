@@ -99,6 +99,9 @@ public class BossAttack : I_State
     // attack1初始化
     private void StartAttack1()
     {
+        // 进入攻击立刻起播：音频里自带 3s 蓄力 + 3s 激光，和前摇严格对齐
+        BossBattleAudio.PlayAttack1();
+
         // 初始化坐标数据
         attack2D1Pos = BossWorld.Instance.attack2D1.position;
         attack3D1Pos = new Vector3[] 
@@ -122,13 +125,15 @@ public class BossAttack : I_State
         keep1 = 3;
         // 攻击1 动画：双手向前伸直、背后圈快速转动
         BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack1);
-        BossSounds.PlayBossLaser();
         BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack1);
     }
 
     // attack2初始化
     private void StartAttack2()
     {
+        // 进入攻击立刻起播：音频里自带 4s 蓄能 + 2s 爆发
+        BossBattleAudio.PlayAttack2();
+
         // 初始化坐标数据
         attack2D2Pos = new Vector3[]
         {
@@ -152,20 +157,21 @@ public class BossAttack : I_State
         keep2 = 2;
         // 攻击2 动画：双手举起蓄力、背后圈移到手指着的地方快速转动
         BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack2);
-        BossSounds.PlayBossLaser();
         BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack2);
     }
 
     // attack3初始化
     private void StartAttack3()
     {
+        // 第一轮：跟踪蓄力 3s → 蓄满 1s → 激光发射 1s，全部在音频里
+        BossBattleAudio.PlayAttack3Cycle();
+
         chance = 3; // 攻击次数
         followTime = 3; // 跟踪时间
         timer3 = 1; // 攻击前摇
         keep3 = 1; // 持续时间
         // 攻击3 动画：单手伸直、背后圈快速转动
         BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack3);
-        BossSounds.PlayBossLaser();
         BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack3);
     }
 
@@ -312,6 +318,12 @@ public class BossAttack : I_State
                     timer3 = 1; // 攻击前摇
                     keep3 = 1; // 持续时间
                     followTime = 3; // 跟踪时间
+
+                    // 新一轮跟踪开始：再播一次完整一轮的攻击音（跟踪蓄力 → 发射）
+                    if (chance > 0)
+                    {
+                        BossBattleAudio.PlayAttack3Cycle();
+                    }
                 }
             }
         }
@@ -369,6 +381,7 @@ public class BossAttack : I_State
         }
 
         effectDone = true;
+
 
         // 进入攻击：立刻移除预警
         ClearWarning();
