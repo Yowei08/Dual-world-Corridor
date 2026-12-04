@@ -2023,7 +2023,7 @@ public static class V2Act1Setup
         "Plate_201_", "Plate_A_Visual", "Chain_CutPoint", "Chain_PullEnd",
         "Prism_Reveal", "Crystal_", "Hide2DBeacon", "Hide3DBeacon", "HideFrag1Beacon",
         "Revealer_", "Act1Hud", "Act1Teleport", "RuntimeDiag", "Laser_Fan_Block_2D",
-        "Tier_Step", "SplitBridgePatch", "Past_Step", "Wall2D_",
+        "Tier_Step", "SplitBridgePatch", "Past_Step", "Wall2D_", "Panel_Side",
     };
 
     // 生成时创建的光柱/观察者（名字与碎片占位同前缀，按全名删）
