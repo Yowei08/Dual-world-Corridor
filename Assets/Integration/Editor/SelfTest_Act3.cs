@@ -54,18 +54,8 @@ public static class SelfTest_Act3
             MechanismGate mg = gate.GetComponent<MechanismGate>();
             Check(mg != null, gn + " 有 MechanismGate");
 
-            Transform air2D = gate.transform.Find("AirWall2D");
-            Check(air2D != null, gn + " 有 AirWall2D");
-            if (air2D != null)
-            {
-                BoxCollider2D bc2 = air2D.GetComponent<BoxCollider2D>();
-                Check(bc2 != null && bc2.enabled, gn + " 2D 墙碰撞体启用", bc2 != null ? "size=" + bc2.size : "");
-                Check(air2D.gameObject.layer == LayerMask.NameToLayer("Wall"), gn + " 2D 墙在 Wall 层",
-                    LayerMask.LayerToName(air2D.gameObject.layer));
-
-                Vector3 wp = air2D.position;
-                Check(wp.z > 150f && wp.z < 250f, gn + " 2D 墙在 2D 世界", "z=" + wp.z.ToString("F1"));
-            }
+        MechanismGate mg2 = gate.GetComponent<MechanismGate>();
+        Check(mg2 == null || mg2.doorPanel2D != null, gn + " 有 2D 实体门扇（不再用空气墙）");
         }
 
         // ── 2) 第二封印：齿轮挂墙 + 拉杆不串线 ──
