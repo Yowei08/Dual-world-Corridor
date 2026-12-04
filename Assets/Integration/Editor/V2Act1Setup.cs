@@ -292,6 +292,18 @@ public static class V2Act1Setup
         go.transform.position = new Vector3(x, topY - 0.4f, 0f);
         go.transform.localScale = new Vector3(width, 0.8f, 4f);
         SetGroundLayer(go);
+
+        // 用白模台阶的材质，避免默认灰材质看起来像"黑方块"
+        Renderer srcR = null;
+        Transform tierRef = Find3D("Conservatory_Tier_01");
+        if (tierRef != null) srcR = tierRef.GetComponentInChildren<Renderer>(true);
+        if (srcR == null)
+        {
+            Transform jumpRef = Find3D("Main_Jumps_01_Conservatory");
+            if (jumpRef != null) srcR = jumpRef.GetComponentInChildren<Renderer>(true);
+        }
+        Renderer ownR = go.GetComponent<Renderer>();
+        if (ownR != null && srcR != null && srcR.sharedMaterial != null) ownR.sharedMaterial = srcR.sharedMaterial;
         return go;
     }
 

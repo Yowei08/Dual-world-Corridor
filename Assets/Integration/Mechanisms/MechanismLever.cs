@@ -35,7 +35,11 @@ public class MechanismLever : MonoBehaviour
         Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
         if (who == null) return;
 
-        if ((who.position - transform.position).sqrMagnitude > interactRadius * interactRadius) return;
+        // 2D 世界里玩家的 z 固定在 200 附近，而拉杆在 z≈0：判定前先把拉杆投到玩家所在的平面
+        Vector3 leverPos = transform.position;
+        if (DimensionState.Is2D) leverPos.z = who.position.z;
+
+        if ((who.position - leverPos).sqrMagnitude > interactRadius * interactRadius) return;
         if (!MechanismInput.InteractDown) return;
 
         IsPulled = !IsPulled;
