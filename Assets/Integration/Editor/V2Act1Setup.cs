@@ -823,6 +823,18 @@ public static class V2Act1Setup
             }
         }
 
+        // 白模把门扇渲染器关掉了（所以场景里看不到门）：这里统一打开
+        if (panel != null)
+        {
+            int shown = 0;
+            foreach (Renderer r in panel.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.enabled) shown++;
+                r.enabled = true;
+            }
+            if (shown > 0) Report.AppendLine("    门扇渲染器打开: " + shown + " 个");
+        }
+
         int wall = LayerMask.NameToLayer("Wall");
         if (wall < 0) wall = 8;
         if (panel != null) panel.layer = wall;
@@ -840,6 +852,7 @@ public static class V2Act1Setup
         {
             EnsureDoorCollider2D(whiteDoor2D.gameObject);
             mg.doorPanel2D = whiteDoor2D;
+                foreach (Renderer r2 in whiteDoor2D.GetComponentsInChildren<Renderer>(true)) r2.enabled = true;
             Report.AppendLine("    2D 门扇: " + door2DName);
         }
         else
@@ -856,6 +869,7 @@ public static class V2Act1Setup
                     new Vector3(root.transform.position.x, root.transform.position.y + height * 0.5f, 200.8f));
                 EnsureDoorCollider2D(p2);
                 mg.doorPanel2D = p2.transform;
+                foreach (Renderer r2 in p2.GetComponentsInChildren<Renderer>(true)) r2.enabled = true;
                 Report.AppendLine("    2D 门扇（自动补）: Panel2D");
             }
         }
