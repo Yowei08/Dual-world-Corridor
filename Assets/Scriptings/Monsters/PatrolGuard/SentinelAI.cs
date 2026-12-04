@@ -463,17 +463,7 @@ public class SentinelAI : MonoBehaviour
         {
             health.TakeDamage(attackDamage);
 
-            if (attackKnockback > 0f)
-            {
-                Vector3 away = player3D.position - transform.position;
-                away.y = 0f;
-                if (away.sqrMagnitude < 0.01f) away = transform.forward;
-                away = away.normalized;
-
-                CharacterController cc = player3D.GetComponent<CharacterController>();
-                if (cc != null) cc.Move(away * attackKnockback);
-                else player3D.position += away * attackKnockback;
-            }
+            // 击退已移除：只造成伤害，不再推动玩家
         }
 
         nextAttackTime = Time.time + attackCooldown;
