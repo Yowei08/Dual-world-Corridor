@@ -682,6 +682,43 @@ public static class V2Act1Setup
             float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
             gate201 = BuildGate(null, "Gate_201_Counterweight", lintel, floorY, "A2_3D_Counterweight_Gate_Door_Lift_01").GetComponent<MechanismGate>();
 
+            // 策划要求：门往 +X 挪到石框里，并把门扇宽度补到门洞宽度（不然能从两侧绕过去）
+            Transform stoneFrame = Find3D("A2_3D_Counterweight_Gate_Stone_Frame_01");
+            float doorX = stoneFrame != null ? stoneFrame.position.x : lintel.position.x;
+            float openingW = 10.5f;
+            if (stoneFrame != null)
+            {
+                Renderer[] sfr = stoneFrame.GetComponentsInChildren<Renderer>(true);
+                if (sfr.Length > 0)
+                {
+                    Bounds sfb = sfr[0].bounds;
+                    for (int si = 1; si < sfr.Length; si++) sfb.Encapsulate(sfr[si].bounds);
+                    openingW = Mathf.Max(6f, sfb.size.z - 0.6f);
+                }
+            }
+
+            if (gate201.doorPanel != null)
+            {
+                Vector3 dp = gate201.doorPanel.position;
+                gate201.doorPanel.position = new Vector3(doorX, dp.y, dp.z);
+
+                // 门扇在 Z 方向拉满门洞（只改 Z 缩放，形态不变）
+                Renderer dr = gate201.doorPanel.GetComponentInChildren<Renderer>(true);
+                if (dr != null && dr.bounds.size.z > 0.5f)
+                {
+                    float k = openingW / dr.bounds.size.z;
+                    Vector3 ls = gate201.doorPanel.localScale;
+                    gate201.doorPanel.localScale = new Vector3(ls.x, ls.y, ls.z * k);
+                }
+            }
+            if (gate201.doorPanel2D != null)
+            {
+                Vector3 dp2 = gate201.doorPanel2D.position;
+                gate201.doorPanel2D.position = new Vector3(doorX, dp2.y, dp2.z);
+            }
+
+            Report.AppendLine("  2.01 门扇挪到石框 X=" + doorX.ToString("F1") + "，门扇宽度拉到 " + openingW.ToString("F1") + " m");
+
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
             UnityEventTools.AddPersistentListener(cm.onSolved, gate201.Open);
 
@@ -1115,6 +1152,7 @@ public static class V2Act1Setup
             fdj.player2D = player2D;
             fdj.displayName = "共鸣之眼";
             fdj.hideOnPickup = false;      // 碎片由 PickupItem 自己 Destroy
+            fb.watchPickup = fdj.pickupTag;   // 捡走即销毁光柱
 
             // 拾取后关掉光柱
             if (fdj.onPickedUp == null) fdj.onPickedUp = new UnityEvent();
@@ -1295,6 +1333,7 @@ public static class V2Act1Setup
             SolvedBeacon beacon = beaconGo.AddComponent<SolvedBeacon>();
             beacon.asFragmentBeacon = true;
             beacon.prism = mm;
+            beacon.watchPickup = fdj.pickupTag;   // 捡走即销毁光柱
             ActivateOnEvent beaconRev = MakeRevealer(beaconGo, rig.transform);
 
             if (fragIs2D) { fdj2D = fdj; reveal2D = aoe; beacon2D = beaconRev; }
