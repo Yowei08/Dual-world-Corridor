@@ -30,6 +30,8 @@ public class Cannon : MonoBehaviour, GetUse
 
     public void Use()
     {
+        // 加农炮开炮音效
+        BossBattleAudio.PlayCannon();
         // 加农炮攻击特效：圆环向外扩散（新增）
         SpawnAttackRing();
         // 发射

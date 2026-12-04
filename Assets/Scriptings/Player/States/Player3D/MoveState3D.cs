@@ -25,10 +25,27 @@ public class MoveState3D : I_State
 
     }
 
+    private float stepTimer;
+
     public void OnUpdate()
     {
         SetDir();
         Move();
+        StepSound();
+    }
+
+    private void StepSound()
+    {
+        if (blackboard.moveSpeed <= 0.05f) { stepTimer = 0f; return; }
+
+        stepTimer += Time.deltaTime;
+        float interval = Mathf.Clamp(0.62f / Mathf.Max(1f, blackboard.moveSpeed), 0.18f, 0.42f);
+
+        if (stepTimer >= interval)
+        {
+            stepTimer = 0f;
+            PlayerSounds.PlayStepStone();
+        }
     }
 
     private void SetDir()

@@ -54,18 +54,8 @@ public static class SelfTest_Act3
             MechanismGate mg = gate.GetComponent<MechanismGate>();
             Check(mg != null, gn + " 有 MechanismGate");
 
-            Transform air2D = gate.transform.Find("AirWall2D");
-            Check(air2D != null, gn + " 有 AirWall2D");
-            if (air2D != null)
-            {
-                BoxCollider2D bc2 = air2D.GetComponent<BoxCollider2D>();
-                Check(bc2 != null && bc2.enabled, gn + " 2D 墙碰撞体启用", bc2 != null ? "size=" + bc2.size : "");
-                Check(air2D.gameObject.layer == LayerMask.NameToLayer("Wall"), gn + " 2D 墙在 Wall 层",
-                    LayerMask.LayerToName(air2D.gameObject.layer));
-
-                Vector3 wp = air2D.position;
-                Check(wp.z > 150f && wp.z < 250f, gn + " 2D 墙在 2D 世界", "z=" + wp.z.ToString("F1"));
-            }
+        MechanismGate mg2 = gate.GetComponent<MechanismGate>();
+        Check(mg2 == null || mg2.doorPanel2D != null, gn + " 有 2D 实体门扇（不再用空气墙）");
         }
 
         // ── 2) 第二封印：齿轮挂墙 + 拉杆不串线 ──
@@ -214,23 +204,13 @@ public static class SelfTest_Act3
                 on + "/" + fr.Length);
         }
 
-        // ── 5) 存档点 ──
-        Log.AppendLine("--- 存档点 ---");
-        CheckpointStation[] cps = Object.FindObjectsByType<CheckpointStation>(FindObjectsSortMode.None);
-        Check(cps.Length == 4, "存档点数量 4", "count=" + cps.Length);
-        foreach (CheckpointStation cp in cps)
-        {
-            Check(cp.player3D != null, "存档点[" + cp.label + "] player3D 已接");
-            Check(cp.radius >= 5f, "存档点[" + cp.label + "] 触发半径≥5", cp.radius.ToString("F1"));
-        }
-
-        CheckpointRestore restore = Object.FindFirstObjectByType<CheckpointRestore>(FindObjectsInactive.Include);
-        Check(restore != null, "CheckpointRestore 存在");
-        if (restore != null)
-        {
-            Check(restore.player3D != null, "CheckpointRestore.player3D 已接");
-            Check(restore.player2D != null, "CheckpointRestore.player2D 已接");
-        }
+        // ── 5) 存档点：改用队友的 SavePoint 系统 ──
+        Log.AppendLine("--- 存档点（队友 SavePoint 系统）---");
+        int savePoints = 0;
+        foreach (GameObject r in SceneManager.GetActiveScene().GetRootGameObjects())
+            foreach (Transform t in r.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("SavePoint")) savePoints++;
+        Check(savePoints >= 4, "场景中存在 SavePoint 存档点", "count=" + savePoints);
 
         // ── 6) 手稿 ──
         Log.AppendLine("--- 手稿 ---");

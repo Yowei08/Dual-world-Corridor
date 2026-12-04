@@ -39,6 +39,7 @@ public class PlayerHealth : MonoBehaviour, GetHit
 
     public void TakeDamage(int damage)
     {
+        PlayerSounds.PlayHurt();
         // 无敌期间不受伤害：防止被多只怪/连续攻击瞬间打死
         if (Time.time < invincibleUntil)
         {

@@ -123,6 +123,8 @@ public class Boss : Monster
     // 破除护盾
     public void CleanProtect()
     {
+        BossBattleAudio.PlayShieldBreak();
+
         canBeAttack = true;
         FSM.SwitchState(E_MonsterStateType.Weak);
     }
@@ -134,6 +136,8 @@ public class Boss : Monster
         {
             return;
         }
+        BossBattleAudio.PlayHurt();
+
         if (health > 1)
         {
             // 阶段时间归0
@@ -152,6 +156,8 @@ public class Boss : Monster
     // 敌人死亡方法
     public override void Die()
     {
+        BossBattleAudio.PlayDeath();
+
         if (dying)
         {
             return;

@@ -23,6 +23,11 @@ public class WorldSwitchManage
         {
             nowWorld = !nowWorld;
             EventManage.Instance.UseSwitchEvent();
+            WorldSwitchSounds.PlaySwitch(nowWorld);
+        }
+        else
+        {
+            WorldSwitchSounds.PlayDenied();
         }
     }
 }

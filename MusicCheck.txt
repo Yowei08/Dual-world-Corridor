@@ -1,0 +1,11 @@
+=== 新版音乐 ===
+  BGM: 90s  Streaming  2ch
+PASS BGM 90 秒   90
+PASS BGM Streaming   Streaming
+  入场: 10.04s  Streaming
+PASS 入场 = 视频长度   10.04
+  战斗 BGM 音量 = 0.75
+PASS 战斗 BGM 能播   0.75
+PASS 战斗期间场景 BGM 已关   False
+
+结果: PASS=5 FAIL=0

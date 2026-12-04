@@ -19,6 +19,7 @@ public class JumpState3D : I_State
         // 起跳速度由跳跃高度和重力反推，2D用的是同一个公式，所以两边跳得一样高
         blackboard.TakeJump();
         blackboard.moveSpeed = 0;
+        PlayerSounds.PlayJump();
     }
 
     public void OnExit()

@@ -9,10 +9,14 @@ public class MechanismGate : MonoBehaviour
 {
     [Header("引用")]
     public Transform doorPanel;
+    [Tooltip("2D 世界里的同一扇门（一起升起，否则切 2D 能绕过）")]
+    public Transform doorPanel2D;
 
     [Header("表现")]
     public Vector3 openOffset = new Vector3(0f, 4f, 0f);
     public float openSpeed = 3f;
+    [Tooltip("开门时是否关掉碰撞体。false = 实体门靠向上移开，碰撞体跟着走（推荐）")]
+    public bool disableCollidersOnOpen = false;
 
     [Header("事件")]
     public UnityEvent onOpened;
@@ -20,6 +24,8 @@ public class MechanismGate : MonoBehaviour
     public bool IsOpen { get; private set; }
 
     private Vector3 closedPosition;
+    private Vector3 closedPosition2D;
+    private Vector3 doorPanel2DOffset = new Vector3(0f, 6f, 0f);
     private Collider[] blockers;
     private Collider2D[] blockers2D;
     private bool verified;
@@ -32,17 +38,23 @@ public class MechanismGate : MonoBehaviour
         closedPosition = doorPanel.localPosition;
         blockers = doorPanel.GetComponentsInChildren<Collider>(true);
         blockers2D = doorPanel.GetComponentsInChildren<Collider2D>(true);
+        if (doorPanel2D != null) closedPosition2D = doorPanel2D.localPosition;
     }
 
     public void Open()
     {
+        MechanismSounds.PlayGateOpen();
         if (IsOpen) return;
         IsOpen = true;
 
-        for (int i = 0; i < blockers.Length; i++)
+        // 实体门：默认保持碰撞体，靠门扇整体上移把路让开
+        if (disableCollidersOnOpen)
         {
-            if (blockers[i] != null) blockers[i].enabled = false;
+            for (int i = 0; i < blockers.Length; i++)
+                if (blockers[i] != null) blockers[i].enabled = false;
         }
+
+        doorPanel2DOffset = new Vector3(openOffset.x, openOffset.y, 0f);
 
         if (onOpened != null) onOpened.Invoke();
     }
@@ -53,9 +65,7 @@ public class MechanismGate : MonoBehaviour
         IsOpen = false;
 
         for (int i = 0; i < blockers.Length; i++)
-        {
             if (blockers[i] != null) blockers[i].enabled = true;
-        }
     }
 
     private void Update()
@@ -65,6 +75,12 @@ public class MechanismGate : MonoBehaviour
         Vector3 target = closedPosition + openOffset;
         doorPanel.localPosition = Vector3.MoveTowards(doorPanel.localPosition, target,
             openSpeed * Time.deltaTime);
+
+        if (doorPanel2D != null)
+        {
+            doorPanel2D.localPosition = Vector3.MoveTowards(doorPanel2D.localPosition,
+                closedPosition2D + doorPanel2DOffset, openSpeed * Time.deltaTime);
+        }
 
         // 开门后自检一次：门口还剩下什么碰撞体（排查"显示已开但过不去"）
         if (!verified && Vector3.Distance(doorPanel.localPosition, target) < 0.05f)
