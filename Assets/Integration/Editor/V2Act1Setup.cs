@@ -1290,8 +1290,10 @@ public static class V2Act1Setup
             SerializedProperty nameProp = so.FindProperty("itemName");
             if (nameProp != null) { nameProp.stringValue = "刻度之心"; so.ApplyModifiedPropertiesWithoutUndo(); }
 
-            // 两颗碎片都贴到自己世界的地面上
-            //   3D：Physics.Raycast；2D：Physics2D.Raycast（2D 世界是 Collider2D，3D 射线测不到）
+            // 两颗碎片都贴到自己世界的地面上，并避开挡墙
+            //   3D：锚点 (379.1, 9.0) 正好埋在 EndDivider (380, 9.0, 尺寸 2×5.4×8) 里，
+            //       所以往 -X 方向挪 2.6 m 到挡墙前方，玩家从棱镜那边走过来就能看到
+            //   2D：用 Physics2D 射线量地面（2D 世界是 Collider2D，3D 射线测不到）
             {
                 Vector3 fpos = f.position;
                 if (fragIs2D)
@@ -1302,8 +1304,9 @@ public static class V2Act1Setup
                 }
                 else
                 {
-                    float groundY = FloorBelow(new Vector3(fpos.x, fpos.y + 8f, fpos.z), fpos.y + 8f);
-                    f.position = new Vector3(fpos.x, groundY + 1.2f, fpos.z);
+                    float nx = fpos.x - 2.6f;
+                    float groundY = FloorBelow(new Vector3(nx, fpos.y + 8f, fpos.z), fpos.y + 8f);
+                    f.position = new Vector3(nx, groundY + 1.2f, fpos.z);
                 }
             }
 
