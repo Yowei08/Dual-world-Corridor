@@ -267,30 +267,9 @@ public static class V2Act1Setup
     private static void BuildSplitBridgePatch()
     {
         Report.AppendLine("--- 1.06 错位断桥（补 2D 连接桥）---");
+        Report.AppendLine("  已取消 2D 连接桥（策划：不要那块二维黑方块）");
 
-        const float leftEnd = 155.4f;
-        const float rightStart = 186.3f;
-        const float topY = 4.0f;
-
-        if (world2D == null) { Report.AppendLine("  没有 2DWorld，跳过"); problems++; return; }
-
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = "Split_Connector_Past_2D";
-        go.transform.SetParent(world2D, false);
-        go.transform.position = new Vector3((leftEnd + rightStart) * 0.5f, topY - 0.4f, 200f);
-        go.transform.localScale = new Vector3(rightStart - leftEnd, 0.8f, 8f);
-
-        // 2D 世界要用 2D 碰撞体
-        Collider box3D = go.GetComponent<Collider>();
-        if (box3D != null) Object.DestroyImmediate(box3D);
-        go.AddComponent<BoxCollider2D>();
-        SetGroundLayer(go);
-
-        Report.AppendLine("  2D 连接桥: X [" + leftEnd + ", " + rightStart + "]  顶面 y=" + topY
-            + "  长度 " + (rightStart - leftEnd).ToString("F1") + " m（BoxCollider2D）");
-        Report.AppendLine("  → 3D 仍然断开（设计如此），切 2D 可一路走到右桥");
     }
-
     // ---------------- 温室跳台：按 1.6 m 跳跃高度插入中继台阶 ----------------
     private static void BuildTierSteps()
     {
@@ -1491,6 +1470,31 @@ public static class V2Act1Setup
         {
             float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
             MechanismGate mg = BuildGate(null, "Gate_205_Echo", lintel, floorY, "A2_3D_Echo_Double_Lock_Door_Lift_05").GetComponent<MechanismGate>();
+        // 策划：2.05 的门要"加长"，不然还能从门边绕过去 → 门扇按门框宽度拉满
+        if (mg != null && mg.doorPanel != null)
+        {
+            float echoSpan = 10.4f;
+            float minZ = float.MaxValue, maxZ = float.MinValue;
+            int jn = 0;
+            foreach (Transform t in all)
+            {
+                if (t == null || t.name.IndexOf("Echo_Double_Lock_Jamb", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (Mathf.Abs(t.position.x - lintel.position.x) > 1.5f) continue;
+                minZ = Mathf.Min(minZ, t.position.z);
+                maxZ = Mathf.Max(maxZ, t.position.z);
+                jn++;
+            }
+            if (jn >= 2 && maxZ - minZ > 2f) echoSpan = maxZ - minZ + 1.1f;   // 含柱宽
+
+            Renderer er = mg.doorPanel.GetComponentInChildren<Renderer>(true);
+            if (er != null && er.bounds.size.z > 0.5f)
+            {
+                float k = echoSpan / er.bounds.size.z;
+                Vector3 ls = mg.doorPanel.localScale;
+                mg.doorPanel.localScale = new Vector3(ls.x, ls.y, ls.z * k);
+            }
+            Report.AppendLine("  2.05 门扇加宽到 " + echoSpan.ToString("F1") + " m（门框间距 " + (jn >= 2 ? (maxZ - minZ).ToString("F1") : "?") + "）");
+        }
             pe.gate = mg;
             Report.AppendLine("  出口门 底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，残影双开才升）");
         }
@@ -2050,7 +2054,7 @@ public static class V2Act1Setup
         "Plate_201_", "Plate_A_Visual", "Chain_CutPoint", "Chain_PullEnd",
         "Prism_Reveal", "Crystal_", "Hide2DBeacon", "Hide3DBeacon", "HideFrag1Beacon",
         "Revealer_", "Act1Hud", "Act1Teleport", "RuntimeDiag", "Laser_Fan_Block_2D",
-        "Tier_Step", "SplitBridgePatch", "Past_Step", "Wall2D_", "Panel_Side",
+        "Step_Tier", "SplitBridgePatch", "Split_Connector_Past_2D", "Past_Step", "Wall2D_", "Panel_Side",
     };
 
     // 生成时创建的光柱/观察者（名字与碎片占位同前缀，按全名删）
