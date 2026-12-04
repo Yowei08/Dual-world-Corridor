@@ -98,6 +98,7 @@ public class ChainWeightMechanism : MonoBehaviour, GetHit
     /// <summary>断链（也可被按钮/调试直接调用）。</summary>
     public void Cut()
     {
+        MechanismSounds.PlayChainCut();
         if (IsCut) return;
         IsCut = true;
 

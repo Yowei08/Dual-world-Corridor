@@ -49,6 +49,7 @@ public class PlayerAttack : MonoBehaviour
     {
         // CD计时
         nextAttackTime = Time.time + CD;
+        CombatSounds.PlayBladeSlash();
 
         // 初步筛选范围内物体
         Collider[] hits = Physics.OverlapSphere(point.position, size);
@@ -79,6 +80,7 @@ public class PlayerAttack : MonoBehaviour
                 if (hit.TryGetComponent<GetHit>(out GetHit component))
                 {
                     component.TakeDamage(damage);
+                    CombatSounds.PlayHitBreak();
                     Pause();
                 }
 

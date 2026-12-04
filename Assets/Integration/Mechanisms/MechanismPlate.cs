@@ -54,6 +54,7 @@ public class MechanismPlate : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        MechanismSounds.PlayGateOpen();
         IMechanismWeight w = other.GetComponentInParent<IMechanismWeight>();
         if (w == null || inside.Contains(w)) return;
         inside.Add(w);

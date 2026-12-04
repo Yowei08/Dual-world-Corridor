@@ -155,5 +155,5 @@ public class GearPairMechanism : MonoBehaviour
     }
 
     public void SetDriverRunning(bool running) { driverRunning = running; }
-    public void ToggleDriver() { driverRunning = !driverRunning; }
+    public void ToggleDriver() { driverRunning = !driverRunning; MechanismSounds.PlayGearLever(); }
 }

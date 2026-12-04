@@ -43,6 +43,7 @@ public class MechanismGate : MonoBehaviour
 
     public void Open()
     {
+        MechanismSounds.PlayGateOpen();
         if (IsOpen) return;
         IsOpen = true;
 
