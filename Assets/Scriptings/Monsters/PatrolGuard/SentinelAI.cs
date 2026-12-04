@@ -35,6 +35,16 @@ public class SentinelAI : MonoBehaviour
     [SerializeField] private float chargeDuration = 1.2f;
     [SerializeField] private float recoverDuration = 1f;
 
+    [Header("Attack")]
+    [Tooltip("冲撞命中玩家造成的伤害")]
+    [SerializeField] private int attackDamage = 1;
+    [Tooltip("冲撞伤害判定距离")]
+    [SerializeField] private float attackRange = 1.6f;
+    [Tooltip("两次冲撞伤害的最小间隔（秒）")]
+    [SerializeField] private float attackCooldown = 1.2f;
+    [Tooltip("命中后把玩家击退多远（冲击的实感来源）")]
+    [SerializeField] private float attackKnockback = 2f;
+
     private static readonly System.Collections.Generic.List<SentinelAI> live =
         new System.Collections.Generic.List<SentinelAI>();
 
@@ -50,6 +60,7 @@ public class SentinelAI : MonoBehaviour
     private float stateEndTime;
     private float observeStartTime;
     private float verticalSpeed;
+    private float nextAttackTime;
 
     private bool isFrozen2D;
     private bool isDead;
@@ -332,12 +343,63 @@ public class SentinelAI : MonoBehaviour
 
     private void UpdateCharge()
     {
+        // 前方是悬崖或墙：别再往前冲了，立即收手，避免一头栽下悬崖
+        if (ShouldTurnAround())
+        {
+            EnterRecover();
+            return;
+        }
+
         Move(chargeDirection, chargeSpeed);
+
+        // 命中玩家后立即收手：有节奏、不呆顶、不穿模
+        if (TryDealDamage())
+        {
+            EnterRecover();
+            return;
+        }
 
         if (Time.time >= stateEndTime)
         {
             EnterRecover();
         }
+    }
+
+    /// <summary>冲撞命中判定：距离 + 冷却，命中后对玩家扣血并击退。返回是否命中。</summary>
+    private bool TryDealDamage()
+    {
+        if (player3D == null || Time.time < nextAttackTime)
+        {
+            return false;
+        }
+
+        if (Vector3.Distance(transform.position, player3D.position) > attackRange)
+        {
+            return false;
+        }
+
+        PlayerHealth health = player3D.GetComponent<PlayerHealth>();
+        if (health == null)
+        {
+            return false;
+        }
+
+        health.TakeDamage(attackDamage);
+        nextAttackTime = Time.time + attackCooldown;
+
+        if (attackKnockback > 0f)
+        {
+            Vector3 away = player3D.position - transform.position;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = transform.forward;
+            away = away.normalized;
+
+            CharacterController cc = player3D.GetComponent<CharacterController>();
+            if (cc != null) cc.Move(away * attackKnockback);
+            else player3D.position += away * attackKnockback;
+        }
+
+        return true;
     }
 
     private void EnterRecover()
