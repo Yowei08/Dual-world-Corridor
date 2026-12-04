@@ -330,6 +330,18 @@ public static class VerifyIntegration
 
         // 光柱：碎片二的两个光柱应初始隐藏，碎片一的应可见
         int beacon1 = CountByName("Fragment_01_Beacon_3D");
+
+        // 碎片二：棱镜导通后 2D/3D 同时出现，哪边捡都解锁
+        MirrorSliderMechanism prism = FindComp<MirrorSliderMechanism>("Mech_203_Prism");
+        if (prism != null)
+        {
+            int listeners = CountListeners(prism.onSolved);
+            Check(listeners >= 4, "棱镜导通挂了 ≥4 个监听（2D/3D 碎片 + 两根光柱）", "count=" + listeners);
+        }
+        FragmentDoubleJump w2b = FindWatcherFor("Fragment_02", true);
+        Check(w2b != null, "碎片二 [2D] 观察者存在");
+        if (w2b != null) Check(w2b.unlockEcho, "碎片二 [2D] 拾取也解锁残影");
+        if (w2 != null) Check(w2.unlockEcho, "碎片二 [3D] 拾取解锁残影");
         Check(beacon1 >= 1, "碎片一光柱存在", "count=" + beacon1);
     }
 
@@ -386,5 +398,10 @@ public static class VerifyIntegration
                 if (watcherIs2D == is2D) return fdj;
             }
         return null;
+    }
+
+    private static int CountListeners(UnityEvent evt)
+    {
+        return evt != null ? evt.GetPersistentEventCount() : 0;
     }
 }

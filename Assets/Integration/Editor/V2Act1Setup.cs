@@ -1281,51 +1281,35 @@ public static class V2Act1Setup
             Report.AppendLine("  碎片二 " + (fragIs2D ? "[2D] " : "[3D] ") + Pos(f) + "（初始隐藏）");
         }
 
-        // 棱镜导通 → 2D 碎片出现
+        // 棱镜导通 → 2D / 3D 两颗碎片同时出现（策划口径：哪边捡都算）
         if (mm.onSolved == null) mm.onSolved = new UnityEvent();
         if (reveal2D != null) UnityEventTools.AddPersistentListener(mm.onSolved, reveal2D.Activate);
+        if (reveal3D != null) UnityEventTools.AddPersistentListener(mm.onSolved, reveal3D.Activate);
         if (beacon2D != null) UnityEventTools.AddPersistentListener(mm.onSolved, beacon2D.Activate);
+        if (beacon3D != null) UnityEventTools.AddPersistentListener(mm.onSolved, beacon3D.Activate);
 
-        // 2D 拾取 → 3D 碎片出现
-        if (fdj2D != null && reveal3D != null)
-        {
-            fdj2D.unlockEcho = false;
-            if (fdj2D.onPickedUp == null) fdj2D.onPickedUp = new UnityEvent();
-            UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, reveal3D.Activate);
-            if (beacon3D != null) UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, beacon3D.Activate);
-            Report.AppendLine("  链条: 棱镜导通→2D碎片出现→拾取→3D碎片出现→拾取→解锁【过去残影】");
+        // 两边都能解锁残影
+        if (fdj2D != null) fdj2D.unlockEcho = true;
+        if (fdj3D != null) fdj3D.unlockEcho = true;
 
-        // 拾取后把对应光柱也关掉（策划：碎片拾取后不要在原地留光柱）
-        if (fdj2D != null && beacon2D != null)
+        // 任意一边捡到 → 另一边的碎片与本侧光柱一起消失
+        if (fdj2D != null)
         {
             if (fdj2D.onPickedUp == null) fdj2D.onPickedUp = new UnityEvent();
-            GameObject b2 = beacon2D.target;
-            if (b2 != null)
-            {
-                GameObject hider2 = new GameObject("Hide2DBeacon");
-                hider2.transform.SetParent(rig.transform, false);
-                ActivateOnEvent hide2 = hider2.AddComponent<ActivateOnEvent>();
-                hide2.target = b2;
-                hide2.setActive = false;
-                UnityEventTools.AddPersistentListener(fdj2D.onPickedUp, hide2.Activate);
-            }
+            AddHider(rig.transform, fdj2D.onPickedUp, reveal3D, "Hide3DFrom2D");
+            AddHider(rig.transform, fdj2D.onPickedUp, beacon2D, "Hide2DBeacon");
+            AddHider(rig.transform, fdj2D.onPickedUp, beacon3D, "Hide3DBeaconA");
         }
 
-        if (fdj3D != null && beacon3D != null)
+        if (fdj3D != null)
         {
             if (fdj3D.onPickedUp == null) fdj3D.onPickedUp = new UnityEvent();
-            GameObject b3 = beacon3D.target;
-            if (b3 != null)
-            {
-                GameObject hider3 = new GameObject("Hide3DBeacon");
-                hider3.transform.SetParent(rig.transform, false);
-                ActivateOnEvent hide3 = hider3.AddComponent<ActivateOnEvent>();
-                hide3.target = b3;
-                hide3.setActive = false;
-                UnityEventTools.AddPersistentListener(fdj3D.onPickedUp, hide3.Activate);
-            }
+            AddHider(rig.transform, fdj3D.onPickedUp, reveal2D, "Hide2DFrom3D");
+            AddHider(rig.transform, fdj3D.onPickedUp, beacon3D, "Hide3DBeacon");
+            AddHider(rig.transform, fdj3D.onPickedUp, beacon2D, "Hide2DBeaconB");
         }
-        }
+
+        Report.AppendLine("  链条: 棱镜导通→2D/3D 碎片同时出现→任一边拾取→另一边消失→解锁【过去残影】");
 
         // 盾卫在 2D 世界里的雕像占位（策划案：切 2D 见其变静止雕像）
         // 注意：只是视觉占位，不加碰撞体 —— 2D 侧视没有深度，雕像挡路会卡死玩家
@@ -2052,6 +2036,19 @@ public static class V2Act1Setup
         aoe.target = target;
         aoe.setActive = true;
         return aoe;
+    }
+
+    /// <summary>把一个"拾取后隐藏某个对象"的监听挂到事件上（目标为空则跳过）。</summary>
+    private static void AddHider(Transform parent, UnityEvent evt, ActivateOnEvent revealer, string name)
+    {
+        if (evt == null || revealer == null || revealer.target == null) return;
+
+        GameObject hider = new GameObject(name);
+        hider.transform.SetParent(parent, false);
+        ActivateOnEvent aoe = hider.AddComponent<ActivateOnEvent>();
+        aoe.target = revealer.target;
+        aoe.setActive = false;
+        UnityEventTools.AddPersistentListener(evt, aoe.Activate);
     }
 
     /// <summary>在子树里找名字包含关键字的第一个变换。</summary>
