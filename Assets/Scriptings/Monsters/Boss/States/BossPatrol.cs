@@ -14,6 +14,9 @@ public class BossPatrol : I_State
     public void OnEnter()
     {
         Debug.Log("BossPatrol");
+        // 巡逻动画
+        BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Patrol);
+        BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Patrol);
         blackboard.start = false;
         blackboard.CD = int.MaxValue;
     }
