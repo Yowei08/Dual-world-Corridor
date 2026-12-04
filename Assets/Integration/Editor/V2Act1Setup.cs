@@ -1290,6 +1290,23 @@ public static class V2Act1Setup
             SerializedProperty nameProp = so.FindProperty("itemName");
             if (nameProp != null) { nameProp.stringValue = "刻度之心"; so.ApplyModifiedPropertiesWithoutUndo(); }
 
+            // 两颗碎片都贴到自己世界的地面上
+            //   3D：Physics.Raycast；2D：Physics2D.Raycast（2D 世界是 Collider2D，3D 射线测不到）
+            {
+                Vector3 fpos = f.position;
+                if (fragIs2D)
+                {
+                    RaycastHit2D h2 = Physics2D.Raycast(new Vector2(fpos.x, fpos.y + 8f), Vector2.down, 30f);
+                    if (h2.collider != null)
+                        f.position = new Vector3(fpos.x, h2.point.y + 1.2f, fpos.z);
+                }
+                else
+                {
+                    float groundY = FloorBelow(new Vector3(fpos.x, fpos.y + 8f, fpos.z), fpos.y + 8f);
+                    f.position = new Vector3(fpos.x, groundY + 1.2f, fpos.z);
+                }
+            }
+
             GameObject watcher = new GameObject("Fragment_02_Watcher" + (fragIs2D ? "_2D" : "_3D"));
             watcher.transform.SetParent(parent, false);
             FragmentDoubleJump fdj = watcher.AddComponent<FragmentDoubleJump>();
