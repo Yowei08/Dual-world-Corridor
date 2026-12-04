@@ -1,3 +1,4 @@
+
 // V2Act1Setup.cs
 // 只做第一展厅（策划案 5.1 / 交接表 1.01~1.06）：
 //   1.02 红毯过坑  —— 由 Yowei 的维度切换 + 白模 2D 红毯本身完成，无需额外组件
@@ -855,6 +856,8 @@ public static class V2Act1Setup
             EnsureDoorCollider2D(whiteDoor2D.gameObject);
                 whiteDoor2D.position = new Vector3(lintel.position.x, whiteDoor2D.position.y, whiteDoor2D.position.z);
             mg.doorPanel2D = whiteDoor2D;
+                whiteDoor2D.gameObject.layer = wall;   // 2D 玩家只和 Wall 层碰撞
+                foreach (Collider2D c2 in whiteDoor2D.GetComponentsInChildren<Collider2D>(true)) c2.enabled = true;
                 foreach (Renderer r2 in whiteDoor2D.GetComponentsInChildren<Renderer>(true)) r2.enabled = true;
             Report.AppendLine("    2D 门扇: " + door2DName);
         }
@@ -872,6 +875,8 @@ public static class V2Act1Setup
                     new Vector3(root.transform.position.x, root.transform.position.y + height * 0.5f, 200.8f));
                 EnsureDoorCollider2D(p2);
                 mg.doorPanel2D = p2.transform;
+                p2.layer = wall;
+                foreach (Collider2D c2 in p2.GetComponentsInChildren<Collider2D>(true)) c2.enabled = true;
                 foreach (Renderer r2 in p2.GetComponentsInChildren<Renderer>(true)) r2.enabled = true;
                 Report.AppendLine("    2D 门扇（自动补）: Panel2D");
             }
@@ -2018,7 +2023,7 @@ public static class V2Act1Setup
         "Plate_201_", "Plate_A_Visual", "Chain_CutPoint", "Chain_PullEnd",
         "Prism_Reveal", "Crystal_", "Hide2DBeacon", "Hide3DBeacon", "HideFrag1Beacon",
         "Revealer_", "Act1Hud", "Act1Teleport", "RuntimeDiag", "Laser_Fan_Block_2D",
-        "Tier_Step", "SplitBridgePatch", "Past_Step",
+        "Tier_Step", "SplitBridgePatch", "Past_Step", "Wall2D_",
     };
 
     // 生成时创建的光柱/观察者（名字与碎片占位同前缀，按全名删）
@@ -2184,6 +2189,7 @@ public static class V2Act1Setup
         }
         return null;
     }
+
 
     private static string NameOf(Transform t) { return t != null ? t.name : "缺失"; }
     private static string Pos(Transform t) { return t != null ? t.position.ToString("F1") : "?"; }
