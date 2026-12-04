@@ -20,9 +20,9 @@ using UnityEngine.SceneManagement;
 
 public static class V2Act1Setup
 {
-    // 生成源永远是"白模原版"（干净白盒）；输出覆盖 Map1_Whitebox_Flow_v2 本身 →
-    // 反复重建不会叠加物体，且场景 GUID 不变（Build Settings 引用不受影响）。
-    private const string SrcPath = "Assets/Scenes/Map1_Whitebox_Flow_v2_白模原版.unity";
+    // 地图里已有队友的美术，直接原地生成。为保证幂等（反复运行不叠加），
+    // 每次先 CleanupGenerated() 删掉本脚本上次生成的对象与组件，再重新接线。
+    private const string SrcPath = "Assets/Scenes/Map1_Whitebox_Flow_v2.unity";
     private const string DstPath = "Assets/Scenes/Map1_Whitebox_Flow_v2.unity";
 
     private static readonly StringBuilder Report = new StringBuilder();
@@ -47,8 +47,11 @@ public static class V2Act1Setup
         problems = 0;
 
         Scene scene = EditorSceneManager.OpenScene(SrcPath, OpenSceneMode.Single);
-        EditorSceneManager.SaveScene(scene, DstPath);
         curScene = scene;
+
+        // 幂等：删掉上一次生成的产物（对象 + 组件），避免叠加两份机关
+        CleanupGenerated(scene);
+        EditorSceneManager.SaveScene(scene, DstPath);
 
         all.Clear();
         foreach (GameObject root in scene.GetRootGameObjects())
@@ -61,7 +64,7 @@ public static class V2Act1Setup
         player2D = Find2D("Player2D");
 
         Report.AppendLine("===== 第一幕机关接入 =====");
-        Report.AppendLine("输出: " + DstPath + "（原场景未修改）");
+        Report.AppendLine("输出: " + DstPath + "（原地清理后重新生成）");
         Report.AppendLine("玩家: 3D=" + NameOf(player3D) + " 2D=" + NameOf(player2D));
 
         GameObject rigRoot = new GameObject("MechanismRigs_Act1");
@@ -1818,8 +1821,9 @@ public static class V2Act1Setup
         }
         Report.AppendLine("  共 " + added + " 份手稿（走近按 E 收集）");
 
-        // ── 存档点 ──
-        Report.AppendLine("--- 存档点 ---");
+        // ── 存档点：改用队友的 SavePoint 系统，本脚本不再创建 ──
+        Report.AppendLine("--- 存档点：使用队友 SavePoint 系统（本脚本不创建）---");
+        return;   // 存档点交给队友的 SavePoint，这里直接返回
 
         GameObject restoreGo = new GameObject("CheckpointRestore");
         CheckpointRestore cr = restoreGo.AddComponent<CheckpointRestore>();
@@ -1880,6 +1884,76 @@ public static class V2Act1Setup
 
             Report.AppendLine("  存档点 " + cpLabels[i] + " @ " + pos.ToString("F1"));
         }
+    }
+
+    // ---------------- 幂等清理 ----------------
+    // 删掉上一次生成的"对象"和"我挂在白模对象上的组件"，让生成可以反复运行而不叠加。
+    // 只删自己造的东西：队友的美术/脚本一律不碰。
+    // 只放"我生成的对象"名字前缀；白模的 Laser_Eye / Fragment_01 等绝不能被误删
+    private static readonly string[] GeneratedPrefixes =
+    {
+        "MechanismRigs_Act1", "Mech_", "Gate_", "Copy_", "Gear2D_", "Seal3_", "SafeZone_",
+        "Plate_201_", "Plate_A_Visual", "Chain_CutPoint", "Chain_PullEnd",
+        "Prism_Reveal", "Crystal_", "Hide2DBeacon", "Hide3DBeacon", "HideFrag1Beacon",
+        "Revealer_", "Act1Hud", "Act1Teleport", "RuntimeDiag", "Laser_Fan_Block_2D",
+        "Tier_Step", "SplitBridgePatch", "Past_Step",
+    };
+
+    // 生成时创建的光柱/观察者（名字与碎片占位同前缀，按全名删）
+    private static readonly string[] GeneratedExactNames =
+    {
+        "Fragment_01_Beacon_3D", "Fragment_01_Beacon_2D",
+        "Fragment_Beacon_2D", "Fragment_Beacon_3D",
+        "Fragment_3D_Watcher", "Fragment_2D_Watcher",
+        "Fragment_02_Watcher_2D", "Fragment_02_Watcher_3D",
+    };
+
+    private static void CleanupGenerated(Scene scene)
+    {
+        int objs = 0, comps = 0;
+
+        // 1) 删除本脚本生成的对象
+        List<GameObject> toDelete = new List<GameObject>();
+        foreach (GameObject root in scene.GetRootGameObjects())
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                foreach (string pre in GeneratedPrefixes)
+                {
+                    if (t.name.StartsWith(pre)) { toDelete.Add(t.gameObject); break; }
+                }
+            }
+        foreach (GameObject go in toDelete)
+        {
+            if (go == null) continue;
+            objs++;
+            Object.DestroyImmediate(go);
+        }
+
+        // 2) 删除挂在白模对象上的我的组件（避免重复添加/事件叠加）
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (MonoBehaviour mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null) continue;
+                if (!IsMyComponent(mb)) continue;
+                comps++;
+                Object.DestroyImmediate(mb, true);
+            }
+        }
+
+        Report.AppendLine("清理: 删除生成对象 " + objs + " 个 / 我方组件 " + comps + " 个");
+    }
+
+    private static bool IsMyComponent(MonoBehaviour mb)
+    {
+        return mb is MechanismGate || mb is MechanismLever || mb is MechanismPlate || mb is MechanismPlate2D
+            || mb is MechanismWeight || mb is DimensionCover || mb is SolvedBeacon || mb is ActivateOnEvent
+            || mb is GrowthBridgeMechanism || mb is GearPairMechanism || mb is MirrorSliderMechanism
+            || mb is PastEchoMechanism || mb is ChainWeightMechanism || mb is ChainCutProxy
+            || mb is WeightDrop2D || mb is ShieldGuard || mb is StaticGuard || mb is LaserCoverMechanism
+            || mb is FragmentDoubleJump || mb is ManuscriptItem || mb is SealAndGate
+            || mb is Act1Hud || mb is Act1Teleport || mb is RuntimeDiag
+            || mb is CheckpointStation || mb is CheckpointRestore;
     }
 
     // ---------------- 工具 ----------------
