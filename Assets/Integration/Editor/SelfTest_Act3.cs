@@ -214,23 +214,13 @@ public static class SelfTest_Act3
                 on + "/" + fr.Length);
         }
 
-        // ── 5) 存档点 ──
-        Log.AppendLine("--- 存档点 ---");
-        CheckpointStation[] cps = Object.FindObjectsByType<CheckpointStation>(FindObjectsSortMode.None);
-        Check(cps.Length == 4, "存档点数量 4", "count=" + cps.Length);
-        foreach (CheckpointStation cp in cps)
-        {
-            Check(cp.player3D != null, "存档点[" + cp.label + "] player3D 已接");
-            Check(cp.radius >= 5f, "存档点[" + cp.label + "] 触发半径≥5", cp.radius.ToString("F1"));
-        }
-
-        CheckpointRestore restore = Object.FindFirstObjectByType<CheckpointRestore>(FindObjectsInactive.Include);
-        Check(restore != null, "CheckpointRestore 存在");
-        if (restore != null)
-        {
-            Check(restore.player3D != null, "CheckpointRestore.player3D 已接");
-            Check(restore.player2D != null, "CheckpointRestore.player2D 已接");
-        }
+        // ── 5) 存档点：改用队友的 SavePoint 系统 ──
+        Log.AppendLine("--- 存档点（队友 SavePoint 系统）---");
+        int savePoints = 0;
+        foreach (GameObject r in SceneManager.GetActiveScene().GetRootGameObjects())
+            foreach (Transform t in r.GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith("SavePoint")) savePoints++;
+        Check(savePoints >= 4, "场景中存在 SavePoint 存档点", "count=" + savePoints);
 
         // ── 6) 手稿 ──
         Log.AppendLine("--- 手稿 ---");
