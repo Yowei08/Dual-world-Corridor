@@ -180,6 +180,7 @@ public class GrowthBridgeMechanism : MonoBehaviour
     /// <summary>浇水（也可被按钮 / 调试调用）。</summary>
     public void Water()
     {
+        MechanismSounds.PlayTreeWater();
         if (IsWatered) return;
         IsWatered = true;
         shatterTimer = 0f;

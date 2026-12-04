@@ -152,6 +152,8 @@ public class Boss : Monster
     // 敌人死亡方法
     public override void Die()
     {
+        BossSounds.PlayBossBreak();
+
         if (dying)
         {
             return;

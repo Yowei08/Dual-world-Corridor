@@ -119,6 +119,7 @@ public class PrismMechanism : MonoBehaviour
     /// <summary>转一个档位（手轮）。绕 X 轴俯仰：2D 投影里角度差仍然可见。</summary>
     public void Rotate(float degrees)
     {
+        MechanismSounds.PlayPrism();
         if (pivot == null) return;
 
         pivot.Rotate(Vector3.right, degrees, Space.Self);

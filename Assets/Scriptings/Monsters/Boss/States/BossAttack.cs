@@ -122,6 +122,7 @@ public class BossAttack : I_State
         keep1 = 3;
         // 攻击1 动画：双手向前伸直、背后圈快速转动
         BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack1);
+        BossSounds.PlayBossLaser();
         BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack1);
     }
 
@@ -151,6 +152,7 @@ public class BossAttack : I_State
         keep2 = 2;
         // 攻击2 动画：双手举起蓄力、背后圈移到手指着的地方快速转动
         BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack2);
+        BossSounds.PlayBossLaser();
         BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack2);
     }
 
@@ -163,6 +165,7 @@ public class BossAttack : I_State
         keep3 = 1; // 持续时间
         // 攻击3 动画：单手伸直、背后圈快速转动
         BossAnimations.Play(blackboard.monster3D.transform, BossAnimations.BossAnim.Attack3);
+        BossSounds.PlayBossLaser();
         BossAnimations.Play(blackboard.monster2D.transform, BossAnimations.BossAnim.Attack3);
     }
 

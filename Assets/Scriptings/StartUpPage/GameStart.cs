@@ -36,6 +36,7 @@ public class GameStart : MonoBehaviour
     // 开始按钮点击
     public void OnStartClicked()
     {
+        UiSounds.PlayClick();
         if (started)
         {
             return;

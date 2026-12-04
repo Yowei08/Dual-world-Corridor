@@ -1,0 +1,64 @@
+场景 = Map1_Whitebox_Flow_v2
+
+=== 运行状态 ===
+  Time.frameCount = 13   deltaTime = 0.0122
+FAIL 游戏在正常推进（未卡死）   13
+
+=== 常驻音源 ===
+  BGM_Hall_3D_Loop  vol=0.7  loadType=Streaming  preload=False
+  BGM_Hall_2D_Loop  vol=0  loadType=Streaming  preload=False
+  AMB_Ruins_Wind_Loop  vol=0.45  loadType=Streaming  preload=False
+  AMB_Past_Clockwork_Loop  vol=0  loadType=Streaming  preload=False
+  循环音源数 = 4
+PASS 4 条常驻音源已就位   4
+
+=== 导入设置（需求表规范）===
+  ✓ BGM/BGM_Hall_3D_Loop  loadType=Streaming（期望 Streaming）
+PASS BGM/BGM_Hall_3D_Loop 导入设置正确   Streaming
+  ✓ BGM/BGM_Sanctum_2D_Loop  loadType=Streaming（期望 Streaming）
+PASS BGM/BGM_Sanctum_2D_Loop 导入设置正确   Streaming
+  ✓ Ambience/AMB_Ruins_Wind_Loop  loadType=Streaming（期望 Streaming）
+PASS Ambience/AMB_Ruins_Wind_Loop 导入设置正确   Streaming
+  ✓ SFX/BossNarrative/SFX_Boss_AttacksAndBreak  loadType=CompressedInMemory（期望 CompressedInMemory）
+PASS SFX/BossNarrative/SFX_Boss_AttacksAndBreak 导入设置正确   CompressedInMemory
+  ✓ SFX/Combat/SFX_Blade_Slash  loadType=DecompressOnLoad（期望 DecompressOnLoad）
+PASS SFX/Combat/SFX_Blade_Slash 导入设置正确   DecompressOnLoad
+
+=== 音效冒烟 ===
+  ✓ 世界切换  SFX_Switch_To3D
+PASS 世界切换 可播放   ok
+  ✓ 脚步  SFX_Step_Stone_01
+PASS 脚步 可播放   ok
+  ✓ 起跳  SFX_Jump_Single
+PASS 起跳 可播放   ok
+  ✓ 受击  SFX_Player_Hurt
+PASS 受击 可播放   ok
+  ✓ 挥刀  SFX_Blade_Slash
+PASS 挥刀 可播放   ok
+  ✓ 命中  SFX_Enemy_HitBreak
+PASS 命中 可播放   ok
+  ✓ 机关齿轮  SFX_Gear_LeverAndTurn
+PASS 机关齿轮 可播放   ok
+  ✓ 铁链  SFX_Chain_CutAndDrop
+PASS 铁链 可播放   ok
+  ✓ Boss 激光段  SFX_Boss_AttacksAndBreak
+PASS Boss 激光段 可播放   ok
+  ✓ Boss 破甲段  SFX_Boss_AttacksAndBreak
+PASS Boss 破甲段 可播放   ok
+  ✓ 碎片  SFX_Fragment_And_Bolt
+PASS 碎片 可播放   ok
+  ✓ UI 点击  SFX_UI_Click
+PASS UI 点击 可播放   ok
+  ✓ UI 悬停  SFX_UI_Hover
+PASS UI 悬停 可播放   ok
+
+=== 音源池 ===
+  SoundKit 池大小 = 16
+PASS 音源池有上限（≤24）   16
+
+=== BGM 接口 ===
+  IsBgmPlaying = True  Is3D = True
+PASS BGM 正在播放   -
+PASS 结局接口存在但未调用   -
+
+结果: PASS=22 FAIL=1
