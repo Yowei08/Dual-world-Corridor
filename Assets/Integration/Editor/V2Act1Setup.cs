@@ -95,18 +95,6 @@ public static class V2Act1Setup
 
         BuildCollectiblesAndCheckpoints(rigRoot.transform);   // 手稿收集 + 每场景存档点
 
-        // 运行期诊断（定位"看不见/不动"，定位完可删）
-        GameObject diagGo = new GameObject("RuntimeDiag");
-        diagGo.transform.SetParent(rigRoot.transform, false);
-        RuntimeDiag diag = diagGo.AddComponent<RuntimeDiag>();
-        diag.fragment3D = Find3D("Fragment_01");
-        foreach (Transform dd in rigRoot.GetComponentsInChildren<Transform>(true))
-        {
-            if (dd.name.StartsWith("Fragment_01_Beacon")) { diag.beacon = dd; break; }
-        }
-        diag.chain = chain201;
-        diag.plate2D = Object.FindFirstObjectByType<MechanismPlate2D>(FindObjectsInactive.Include);
-        diag.player = player3D;
 
         // HUD + 传送
         GameObject hudGo = new GameObject("Act1Hud");
@@ -2118,7 +2106,7 @@ public static class V2Act1Setup
             || mb is PastEchoMechanism || mb is ChainWeightMechanism || mb is ChainCutProxy
             || mb is WeightDrop2D || mb is ShieldGuard || mb is StaticGuard || mb is LaserCoverMechanism
             || mb is FragmentDoubleJump || mb is ManuscriptItem || mb is SealAndGate
-            || mb is Act1Hud || mb is Act1Teleport || mb is RuntimeDiag
+            || mb is Act1Hud || mb is Act1Teleport
             || mb is CheckpointStation || mb is CheckpointRestore;
     }
 
