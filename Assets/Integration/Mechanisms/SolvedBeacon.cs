@@ -14,6 +14,8 @@ public class SolvedBeacon : MonoBehaviour
 
     [Header("引用")]
     public MirrorSliderMechanism prism;
+    [Tooltip("碎片被捡走（该 PickupItem 销毁）后，光柱自动消失")]
+    public PickupItem watchPickup;
 
     [Header("表现")]
     public Color alignedColor = new Color(0.98f, 0.83f, 0.35f);
@@ -36,6 +38,14 @@ public class SolvedBeacon : MonoBehaviour
         {
             Debug.LogWarning("[Beacon] " + name + " 没接 prism 引用");
         }
+    }
+
+    private void Update()
+    {
+        // 碎片被捡走后自动消失（拾取物销毁即触发，不依赖事件连线）
+        if (watchPickup == null) return;
+        Debug.Log("[Beacon] " + name + " 碎片已被拾取，光柱消失");
+        Destroy(gameObject);
     }
 
     private void OnSolved()

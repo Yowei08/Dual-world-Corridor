@@ -263,6 +263,21 @@ public static class VerifyIntegration
             Check(has2D, g.name + " 2D 门扇有实体碰撞");
             Check(!g.disableCollidersOnOpen, g.name + " 靠上移开门（不关碰撞）");
             Check(g.openOffset.y > 5f, g.name + " 抬升高度足够", "y=" + g.openOffset.y.ToString("F1"));
+
+            // 2D 侧必须真的挡得住（切 2D 不能穿过去）
+            if (g.doorPanel2D != null)
+            {
+                float floorY = g.transform.position.y;
+                bool blocked = true;
+                for (int k = 0; k < 3; k++)
+                {
+                    float y = floorY + (k == 0 ? 0.9f : k == 1 ? 1.6f : 3.0f);
+                    RaycastHit2D hit = Physics2D.Raycast(
+                        new Vector2(g.doorPanel2D.position.x - 3f, y), Vector2.right, 6f, 1 << 8);
+                    if (hit.collider == null) { blocked = false; break; }
+                }
+                Check(blocked, g.name + " 2D 侧能挡住玩家（Wall 层）");
+            }
         }
 
         // 2.01 砍点必须在平台上（玩家站上去能砍到）

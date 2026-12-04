@@ -1,3 +1,4 @@
+
 // V2Act1Setup.cs
 // 只做第一展厅（策划案 5.1 / 交接表 1.01~1.06）：
 //   1.02 红毯过坑  —— 由 Yowei 的维度切换 + 白模 2D 红毯本身完成，无需额外组件
@@ -94,18 +95,6 @@ public static class V2Act1Setup
 
         BuildCollectiblesAndCheckpoints(rigRoot.transform);   // 手稿收集 + 每场景存档点
 
-        // 运行期诊断（定位"看不见/不动"，定位完可删）
-        GameObject diagGo = new GameObject("RuntimeDiag");
-        diagGo.transform.SetParent(rigRoot.transform, false);
-        RuntimeDiag diag = diagGo.AddComponent<RuntimeDiag>();
-        diag.fragment3D = Find3D("Fragment_01");
-        foreach (Transform dd in rigRoot.GetComponentsInChildren<Transform>(true))
-        {
-            if (dd.name.StartsWith("Fragment_01_Beacon")) { diag.beacon = dd; break; }
-        }
-        diag.chain = chain201;
-        diag.plate2D = Object.FindFirstObjectByType<MechanismPlate2D>(FindObjectsInactive.Include);
-        diag.player = player3D;
 
         // HUD + 传送
         GameObject hudGo = new GameObject("Act1Hud");
@@ -681,6 +670,43 @@ public static class V2Act1Setup
             float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
             gate201 = BuildGate(null, "Gate_201_Counterweight", lintel, floorY, "A2_3D_Counterweight_Gate_Door_Lift_01").GetComponent<MechanismGate>();
 
+            // 策划要求：门往 +X 挪到石框里，并把门扇宽度补到门洞宽度（不然能从两侧绕过去）
+            Transform stoneFrame = Find3D("A2_3D_Counterweight_Gate_Stone_Frame_01");
+            float doorX = stoneFrame != null ? stoneFrame.position.x : lintel.position.x;
+            float openingW = 10.5f;
+            if (stoneFrame != null)
+            {
+                Renderer[] sfr = stoneFrame.GetComponentsInChildren<Renderer>(true);
+                if (sfr.Length > 0)
+                {
+                    Bounds sfb = sfr[0].bounds;
+                    for (int si = 1; si < sfr.Length; si++) sfb.Encapsulate(sfr[si].bounds);
+                    openingW = Mathf.Max(6f, sfb.size.z - 0.6f);
+                }
+            }
+
+            if (gate201.doorPanel != null)
+            {
+                Vector3 dp = gate201.doorPanel.position;
+                gate201.doorPanel.position = new Vector3(doorX, dp.y, dp.z);
+
+                // 门扇在 Z 方向拉满门洞（只改 Z 缩放，形态不变）
+                Renderer dr = gate201.doorPanel.GetComponentInChildren<Renderer>(true);
+                if (dr != null && dr.bounds.size.z > 0.5f)
+                {
+                    float k = openingW / dr.bounds.size.z;
+                    Vector3 ls = gate201.doorPanel.localScale;
+                    gate201.doorPanel.localScale = new Vector3(ls.x, ls.y, ls.z * k);
+                }
+            }
+            if (gate201.doorPanel2D != null)
+            {
+                Vector3 dp2 = gate201.doorPanel2D.position;
+                gate201.doorPanel2D.position = new Vector3(doorX, dp2.y, dp2.z);
+            }
+
+            Report.AppendLine("  2.01 门扇挪到石框 X=" + doorX.ToString("F1") + "，门扇宽度拉到 " + openingW.ToString("F1") + " m");
+
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
             UnityEventTools.AddPersistentListener(cm.onSolved, gate201.Open);
 
@@ -855,6 +881,8 @@ public static class V2Act1Setup
             EnsureDoorCollider2D(whiteDoor2D.gameObject);
                 whiteDoor2D.position = new Vector3(lintel.position.x, whiteDoor2D.position.y, whiteDoor2D.position.z);
             mg.doorPanel2D = whiteDoor2D;
+                whiteDoor2D.gameObject.layer = wall;   // 2D 玩家只和 Wall 层碰撞
+                foreach (Collider2D c2 in whiteDoor2D.GetComponentsInChildren<Collider2D>(true)) c2.enabled = true;
                 foreach (Renderer r2 in whiteDoor2D.GetComponentsInChildren<Renderer>(true)) r2.enabled = true;
             Report.AppendLine("    2D 门扇: " + door2DName);
         }
@@ -872,6 +900,8 @@ public static class V2Act1Setup
                     new Vector3(root.transform.position.x, root.transform.position.y + height * 0.5f, 200.8f));
                 EnsureDoorCollider2D(p2);
                 mg.doorPanel2D = p2.transform;
+                p2.layer = wall;
+                foreach (Collider2D c2 in p2.GetComponentsInChildren<Collider2D>(true)) c2.enabled = true;
                 foreach (Renderer r2 in p2.GetComponentsInChildren<Renderer>(true)) r2.enabled = true;
                 Report.AppendLine("    2D 门扇（自动补）: Panel2D");
             }
@@ -1110,6 +1140,7 @@ public static class V2Act1Setup
             fdj.player2D = player2D;
             fdj.displayName = "共鸣之眼";
             fdj.hideOnPickup = false;      // 碎片由 PickupItem 自己 Destroy
+            fb.watchPickup = fdj.pickupTag;   // 捡走即销毁光柱
 
             // 拾取后关掉光柱
             if (fdj.onPickedUp == null) fdj.onPickedUp = new UnityEvent();
@@ -1290,6 +1321,7 @@ public static class V2Act1Setup
             SolvedBeacon beacon = beaconGo.AddComponent<SolvedBeacon>();
             beacon.asFragmentBeacon = true;
             beacon.prism = mm;
+            beacon.watchPickup = fdj.pickupTag;   // 捡走即销毁光柱
             ActivateOnEvent beaconRev = MakeRevealer(beaconGo, rig.transform);
 
             if (fragIs2D) { fdj2D = fdj; reveal2D = aoe; beacon2D = beaconRev; }
@@ -2018,7 +2050,7 @@ public static class V2Act1Setup
         "Plate_201_", "Plate_A_Visual", "Chain_CutPoint", "Chain_PullEnd",
         "Prism_Reveal", "Crystal_", "Hide2DBeacon", "Hide3DBeacon", "HideFrag1Beacon",
         "Revealer_", "Act1Hud", "Act1Teleport", "RuntimeDiag", "Laser_Fan_Block_2D",
-        "Tier_Step", "SplitBridgePatch", "Past_Step",
+        "Tier_Step", "SplitBridgePatch", "Past_Step", "Wall2D_", "Panel_Side",
     };
 
     // 生成时创建的光柱/观察者（名字与碎片占位同前缀，按全名删）
@@ -2074,7 +2106,7 @@ public static class V2Act1Setup
             || mb is PastEchoMechanism || mb is ChainWeightMechanism || mb is ChainCutProxy
             || mb is WeightDrop2D || mb is ShieldGuard || mb is StaticGuard || mb is LaserCoverMechanism
             || mb is FragmentDoubleJump || mb is ManuscriptItem || mb is SealAndGate
-            || mb is Act1Hud || mb is Act1Teleport || mb is RuntimeDiag
+            || mb is Act1Hud || mb is Act1Teleport
             || mb is CheckpointStation || mb is CheckpointRestore;
     }
 
@@ -2184,6 +2216,7 @@ public static class V2Act1Setup
         }
         return null;
     }
+
 
     private static string NameOf(Transform t) { return t != null ? t.name : "缺失"; }
     private static string Pos(Transform t) { return t != null ? t.position.ToString("F1") : "?"; }
