@@ -20,6 +20,14 @@ public class ShieldGuard : MonoBehaviour, GetHit
     [Tooltip("正面弹刀时把玩家击退多远")]
     public float knockback = 2.5f;
 
+    [Header("攻击")]
+    [Tooltip("玩家靠近时的盾击伤害")]
+    public int attackDamage = 1;
+    [Tooltip("盾击判定距离")]
+    public float attackRange = 2.2f;
+    [Tooltip("两次盾击的最小间隔（秒）")]
+    public float attackCooldown = 1.5f;
+
     [Header("引用")]
     [Tooltip("外观根（留空用自己）")]
     public Transform body;
@@ -39,6 +47,7 @@ public class ShieldGuard : MonoBehaviour, GetHit
     private DimensionMode lastDim;
     private bool dimInit;
     private float punchTimer = -1f;
+    private float nextAttackTime;
     private Vector3 bodyHomeScale;
 
     private void Awake()
@@ -81,7 +90,10 @@ public class ShieldGuard : MonoBehaviour, GetHit
             }
         }
 
-        // 5) 受击缩放反馈
+        // 5) 盾击：玩家进入攻击范围 → 扣血 + 击退
+        TryShieldBash();
+
+        // 6) 受击缩放反馈
         if (punchTimer >= 0f && body != null)
         {
             punchTimer += Time.deltaTime;
@@ -89,6 +101,40 @@ public class ShieldGuard : MonoBehaviour, GetHit
             body.localScale = bodyHomeScale * (1f + 0.15f * Mathf.Sin(t * Mathf.PI));
             if (t >= 1f) { body.localScale = bodyHomeScale; punchTimer = -1f; }
         }
+    }
+
+    /// <summary>盾击：玩家进入攻击范围时造成伤害并击退。</summary>
+    private void TryShieldBash()
+    {
+        if (player3D == null || Time.time < nextAttackTime)
+        {
+            return;
+        }
+
+        if (Vector3.Distance(transform.position, player3D.position) > attackRange)
+        {
+            return;
+        }
+
+        PlayerHealth health = player3D.GetComponent<PlayerHealth>();
+        if (health == null)
+        {
+            return;
+        }
+
+        health.TakeDamage(attackDamage);
+        nextAttackTime = Time.time + attackCooldown;
+
+        Vector3 away = player3D.position - transform.position;
+        away.y = 0f;
+        if (away.sqrMagnitude < 0.01f) away = transform.forward;
+        away = away.normalized;
+
+        CharacterController cc = player3D.GetComponent<CharacterController>();
+        if (cc != null) cc.Move(away * knockback);
+        else player3D.position += away * knockback;
+
+        Debug.Log("[ShieldGuard] 盾击！玩家 -" + attackDamage + " 血，击退 " + knockback + " m");
     }
 
     public void TakeDamage(int damage)

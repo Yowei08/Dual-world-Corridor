@@ -7,6 +7,13 @@ public class PlayerHealth : MonoBehaviour, GetHit
     public bool is3D;
     public GameObject player;
 
+    [Header("受击保护")]
+    [Tooltip("受击后的无敌时间（秒），防止被多只怪连续命中瞬间打死")]
+    public float invincibleDuration = 0.8f;
+
+    // 和 health 一样是 static：2D/3D 玩家共享同一管血，无敌时间也必须共享，否则切世界会绕过无敌
+    private static float invincibleUntil = -1f;
+
     private void Start()
     {
         
@@ -32,7 +39,14 @@ public class PlayerHealth : MonoBehaviour, GetHit
 
     public void TakeDamage(int damage)
     {
+        // 无敌期间不受伤害：防止被多只怪/连续攻击瞬间打死
+        if (Time.time < invincibleUntil)
+        {
+            return;
+        }
+
         health -= damage;
+        invincibleUntil = Time.time + invincibleDuration;
 
         if (health <= 0)
         {
@@ -69,5 +83,6 @@ public class PlayerHealth : MonoBehaviour, GetHit
         EventManage.Instance.UseDieEvent();
         SetPosition(true);
         health = 3;
+        invincibleUntil = -1f;
     }
 }
