@@ -260,7 +260,7 @@ public static class V2Act1Setup
         if (lintel != null)
         {
             float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
-            gate = BuildGate(parent, "Gate_105_DoubleLock", lintel, floorY).GetComponent<MechanismGate>();
+            gate = BuildGate(parent, "Gate_105_DoubleLock", lintel, floorY, "M_3D_Lift_Gate_Door_Lift").GetComponent<MechanismGate>();
 
             if (gp.onCompleted == null) gp.onCompleted = new UnityEvent();
             UnityEventTools.AddPersistentListener(gp.onCompleted, gate.Open);
@@ -642,30 +642,32 @@ public static class V2Act1Setup
 
         Report.AppendLine("  链条 " + Pos(chain) + "（左键砍，3D 才断）");
 
-        // 可砍点代理：链条在高处（离地 8 m），3D 里够不到；
-        // 这里把可砍点下放到地面高度，并补一根"垂下来的链子"，看起来就是链子的下垂端。
-        float floorY2 = catchY;                                   // 承接平台顶面 6.0
-        Vector3 cutPos = new Vector3(chain.position.x, floorY2 + 1.75f, chain.position.z - 1.7f);
+        // 可砍点：策划要求"在 3D 沿陡坡走上平台，再砍断锁链"。
+        // 白模的 CutGround (245.7, 11.8, 11.3) 就是那个平台，砍点在链子本体高度。
+        Transform cutGround = Find3D("CutGround");
+        float landingY = cutGround != null ? cutGround.position.y : chain.position.y - 2.5f;
+        Vector3 cutPos = new Vector3(chain.position.x, chain.position.y - 0.4f, chain.position.z);
 
         GameObject proxy = new GameObject("Chain_CutPoint");
         proxy.transform.SetParent(chain, false);
         proxy.transform.position = cutPos;
         SphereCollider sc = proxy.AddComponent<SphereCollider>();
-        sc.radius = 0.9f;
+        sc.radius = 1.3f;   // 站在平台上挥砍就能打到
         ChainCutProxy cp = proxy.AddComponent<ChainCutProxy>();
         cp.target = cm;
 
-        // 下垂的链子（视觉），从地面一直到主链底部
+        // 从平台垂下来的一截链子（视觉引导：告诉玩家"砍这里"）
         GameObject pull = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         pull.name = "Chain_PullEnd";
         pull.transform.SetParent(null, false);
-        pull.transform.position = new Vector3(cutPos.x, (floorY2 + chain.position.y - 2f) * 0.5f, cutPos.z);
-        pull.transform.localScale = new Vector3(0.18f, Mathf.Max(0.5f, (chain.position.y - 2f - floorY2) * 0.5f), 0.18f);
+        float pullTop = cutPos.y;
+        float pullBottom = landingY + 0.6f;
+        pull.transform.position = new Vector3(cutPos.x, (pullTop + pullBottom) * 0.5f, cutPos.z);
+        pull.transform.localScale = new Vector3(0.16f, Mathf.Max(0.4f, (pullTop - pullBottom) * 0.5f), 0.16f);
         foreach (Collider c in pull.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
 
-        Report.AppendLine("  可砍点: " + cutPos.ToString("F2") + "（离地 " + (cutPos.y - floorY2).ToString("F2")
-            + " m，半径 0.9）+ 下垂链子");
-
+        Report.AppendLine("  平台(CutGround) y=" + landingY.ToString("F2") + "，可砍点 " + cutPos.ToString("F2")
+            + "（半径 1.3，站在平台上挥砍）+ 垂链到 " + pullBottom.ToString("F2"));
         // 下垂链子也要在砍断时消失
         List<Transform> allVisuals = new List<Transform>(cm.extraVisuals ?? new Transform[0]);
         allVisuals.Add(pull.transform);
@@ -677,7 +679,7 @@ public static class V2Act1Setup
         if (lintel != null)
         {
             float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
-            gate201 = BuildGate(null, "Gate_201_Counterweight", lintel, floorY).GetComponent<MechanismGate>();
+            gate201 = BuildGate(null, "Gate_201_Counterweight", lintel, floorY, "A2_3D_Counterweight_Gate_Door_Lift_01").GetComponent<MechanismGate>();
 
             if (cm.onSolved == null) cm.onSolved = new UnityEvent();
             UnityEventTools.AddPersistentListener(cm.onSolved, gate201.Open);
@@ -766,80 +768,164 @@ public static class V2Act1Setup
     /// <summary>
     /// 建门：门是"横跨走廊"的挡板（薄在前进方向 X、宽在 Z），并且带一道覆盖整条走廊的空气墙。
     /// 全部放 Wall 层 —— 玩家的撞墙检测只认 Wall；放 Ground 会被当成可以站的平台。
-    /// MechanismGate 会关闭 doorPanel 子物体上的所有碰撞体，所以空气墙跟着门一起开。
-    /// </summary>
+    // ------------------------------------------------------------------
+    // 门：只用"实体门扇"。各展厅白模自带门扇（M_3D_Lift_Gate_Door_Lift 等），
+    // 机关完成后把门扇整体向上抬开，碰撞体跟着走；2D 世界那一扇也跟着抬。
+    // 不再放任何隐形空气墙。
+    // ------------------------------------------------------------------
     private static GameObject BuildGate(Transform parent, string name, Transform lintel, float floorY,
-        Vector3? panelScale = null)
+        string doorMeshName = null, float widthOverride = 0f)
     {
-        const float height = 6f;
-        const float width = 8f;
+        // 门洞尺寸按门框（Jamb）实测，没有门框才用默认
+        float width = MeasureGateWidth(lintel, widthOverride > 0f ? widthOverride : 8f);
+        float height = MeasureGateHeight(lintel, 6f);
 
         GameObject root = new GameObject(name);
         root.transform.SetParent(parent, false);
         root.transform.position = new Vector3(lintel.position.x, floorY, lintel.position.z);
 
-        // 可见门板：优先复用白模现成的门模型（和 1.05/2.01 的门同一套美术），没有才退回方块
-        Transform doorModel = Find3D("A2_3D_Echo_Double_Lock_Door_Lift_05");
-        GameObject panel;
+        GameObject panel = null;
 
-        if (doorModel != null)
+        // ① 优先用白模自带的门扇（位置保持原样，只补碰撞体）
+        if (!string.IsNullOrEmpty(doorMeshName))
         {
-            panel = Object.Instantiate(doorModel.gameObject, root.transform);
-            panel.name = "Panel";
-            panel.transform.position = root.transform.position + new Vector3(0f, height * 0.5f, 0f);
-            panel.transform.rotation = Quaternion.identity;
-            panel.transform.localScale = panelScale ?? Vector3.one;
-
-            // 门模型自带的美术组织（父级可能带缩放），用世界包围盒校正到门洞尺寸
-            PanelFit(panel, height, width, root.transform.position + Vector3.up * (height * 0.5f));
-
-            // 保证有碰撞体（没有就补一个贴合网格的 Box）
-            if (panel.GetComponentsInChildren<Collider>(true).Length == 0)
+            Transform whiteDoor = Find3D(doorMeshName);
+            if (whiteDoor != null)
             {
-                BoxCollider bc = panel.AddComponent<BoxCollider>();
-                bc.size = Vector3.one;
+                panel = whiteDoor.gameObject;
+                EnsureDoorCollider(panel);
+                Report.AppendLine("  门扇用白模原件: " + doorMeshName + " @ " + whiteDoor.position.ToString("F1")
+                    + "（门洞 " + width.ToString("F1") + "×" + height.ToString("F1") + "）");
             }
         }
-        else
+
+        // ② 没有原门扇（例如天象厅巨门）才复制一个
+        if (panel == null)
         {
-            panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            panel.name = "Panel";
-            panel.transform.SetParent(root.transform, false);
-            panel.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
-            panel.transform.localScale = panelScale ?? new Vector3(0.4f, height, width);
+            Transform doorModel = Find3D("A2_3D_Echo_Double_Lock_Door_Lift_05");
+            if (doorModel != null)
+            {
+                panel = Object.Instantiate(doorModel.gameObject, root.transform);
+                panel.name = "Panel";
+                panel.transform.rotation = Quaternion.identity;
+                PanelFit(panel, height, width,
+                    root.transform.position + Vector3.up * (height * 0.5f));
+                EnsureDoorCollider(panel);
+                Report.AppendLine("  门扇（复制模型）: " + width.ToString("F1") + "×" + height.ToString("F1"));
+            }
+            else
+            {
+                panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                panel.name = "Panel";
+                panel.transform.SetParent(root.transform, false);
+                panel.transform.position = root.transform.position + Vector3.up * (height * 0.5f);
+                panel.transform.localScale = new Vector3(0.4f, height, width);
+            }
         }
-
-        // 空气墙：堵住整条走廊，防止绕开门框
-        GameObject air = new GameObject("AirWall");
-        air.transform.SetParent(root.transform, false);
-        air.transform.localPosition = new Vector3(0f, height * 0.5f, 0f);
-        BoxCollider ac = air.AddComponent<BoxCollider>();
-        ac.size = new Vector3(0.6f, height + 4f, 44f);
-
-        // 2D 世界同位置也要封住：否则切 2D 能直接从门里走过去
-        GameObject air2D = new GameObject("AirWall2D");
-        air2D.transform.SetParent(root.transform, false);
-
-        float floor2D = floorY;
-        RaycastHit h2;
-        if (Physics.Raycast(new Vector3(root.transform.position.x, floorY + 14f, 200f), Vector3.down,
-                            out h2, 80f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore))
-        {
-            floor2D = h2.point.y;
-        }
-
-        air2D.transform.localPosition = new Vector3(0f, (floor2D - floorY) + height * 0.5f, 200f);
-        BoxCollider2D bc2 = air2D.AddComponent<BoxCollider2D>();
-        bc2.size = new Vector2(1.2f, height);
 
         int wall = LayerMask.NameToLayer("Wall");
         if (wall < 0) wall = 8;
-        foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = wall;
+        if (panel != null) panel.layer = wall;
 
         MechanismGate mg = root.AddComponent<MechanismGate>();
-        mg.doorPanel = root.transform;
-        mg.openOffset = new Vector3(0f, height + 1f, 0f);
+        mg.doorPanel = panel != null ? panel.transform : root.transform;
+        mg.openOffset = new Vector3(0f, height + 1.5f, 0f);
+        mg.disableCollidersOnOpen = false;
+
+        // ③ 2D 世界那一扇：同名把 _3D_ 换成 _2D_；没有就复制一扇（可见门扇，不是空气墙）
+        string door2DName = string.IsNullOrEmpty(doorMeshName) ? null : doorMeshName.Replace("_3D_", "_2D_");
+        Transform whiteDoor2D = string.IsNullOrEmpty(door2DName) ? null : Find2D(door2DName);
+
+        if (whiteDoor2D != null)
+        {
+            EnsureDoorCollider2D(whiteDoor2D.gameObject);
+            mg.doorPanel2D = whiteDoor2D;
+            Report.AppendLine("    2D 门扇: " + door2DName);
+        }
+        else
+        {
+            Transform model2D = Find2D("A2_2D_Counterweight_Gate_Door_Lift_01");
+            if (model2D != null)
+            {
+                GameObject p2 = Object.Instantiate(model2D.gameObject, root.transform);
+                p2.name = "Panel2D";
+                foreach (Collider c in p2.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+                foreach (MonoBehaviour mb in p2.GetComponentsInChildren<MonoBehaviour>(true)) Object.DestroyImmediate(mb);
+                p2.transform.rotation = Quaternion.identity;
+                PanelFit(p2, height, 0.9f,
+                    new Vector3(root.transform.position.x, root.transform.position.y + height * 0.5f, 200.8f));
+                EnsureDoorCollider2D(p2);
+                mg.doorPanel2D = p2.transform;
+                Report.AppendLine("    2D 门扇（自动补）: Panel2D");
+            }
+        }
+
         return root;
+    }
+
+    /// <summary>按门框两根 Jamb 的间距量出通行宽度。</summary>
+    private static float MeasureGateWidth(Transform lintel, float fallback)
+    {
+        float minZ = float.MaxValue, maxZ = float.MinValue;
+        int n = 0;
+        foreach (Transform t in all)
+        {
+            if (t == null || t.name.IndexOf("Jamb", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            if (Mathf.Abs(t.position.x - lintel.position.x) > 1.5f) continue;
+            minZ = Mathf.Min(minZ, t.position.z);
+            maxZ = Mathf.Max(maxZ, t.position.z);
+            n++;
+        }
+        if (n >= 2 && maxZ - minZ > 2f) return maxZ - minZ - 0.8f;
+        return fallback;
+    }
+
+    /// <summary>按门框 Jamb 的高度量出门扇高度。</summary>
+    private static float MeasureGateHeight(Transform lintel, float fallback)
+    {
+        float best = 0f;
+        foreach (Transform t in all)
+        {
+            if (t == null || t.name.IndexOf("Jamb", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            if (Mathf.Abs(t.position.x - lintel.position.x) > 1.5f) continue;
+            foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true))
+                best = Mathf.Max(best, r.bounds.size.y);
+        }
+        return best > 2f ? best : fallback;
+    }
+
+    /// <summary>给 2D 门扇补 BoxCollider2D（挡住 2D 侧的玩家），已有就不动。</summary>
+    private static void EnsureDoorCollider2D(GameObject panel)
+    {
+        if (panel.GetComponentsInChildren<Collider2D>(true).Length > 0) return;
+
+        Renderer[] rs = panel.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length == 0) return;
+
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+
+        BoxCollider2D bc = panel.AddComponent<BoxCollider2D>();
+        bc.offset = panel.transform.InverseTransformPoint(b.center);
+        bc.size = new Vector2(b.size.x, b.size.y);
+    }
+    private static void EnsureDoorCollider(GameObject panel)
+    {
+        if (panel.GetComponentsInChildren<Collider>(true).Length > 0) return;
+
+        Renderer[] rs = panel.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length == 0) return;
+
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+
+        BoxCollider bc = panel.AddComponent<BoxCollider>();
+        Vector3 ls = panel.transform.lossyScale;
+        bc.center = panel.transform.InverseTransformPoint(b.center);
+        bc.size = new Vector3(
+            b.size.x / Mathf.Max(0.01f, ls.x),
+            b.size.y / Mathf.Max(0.01f, ls.y),
+            b.size.z / Mathf.Max(0.01f, ls.z));
     }
 
     /// <summary>把复制来的门模型缩放/对齐到目标门洞（高 h、宽 w），保持它以自身中心为基准。</summary>
@@ -1336,7 +1422,7 @@ public static class V2Act1Setup
         if (lintel != null)
         {
             float floorY = FloorBelow(lintel.position, lintel.position.y - 3f);
-            MechanismGate mg = BuildGate(null, "Gate_205_Echo", lintel, floorY).GetComponent<MechanismGate>();
+            MechanismGate mg = BuildGate(null, "Gate_205_Echo", lintel, floorY, "A2_3D_Echo_Double_Lock_Door_Lift_05").GetComponent<MechanismGate>();
             pe.gate = mg;
             Report.AppendLine("  出口门 底边 y=" + floorY.ToString("F2") + "（横跨走廊 + 空气墙，残影双开才升）");
         }

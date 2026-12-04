@@ -68,6 +68,7 @@ public static class VerifyIntegration
         VerifyAct1();
         VerifyAct2();
         VerifyAct3();
+        VerifyGates();
         VerifyFragments();
 
         Log.AppendLine("");
@@ -238,6 +239,46 @@ public static class VerifyIntegration
             Check(agg.seal2_gears != null, "3.03 封印② 齿轮已接");
             Check(agg.seal3_prism != null, "3.03 封印③ 棱镜已接");
             Check(agg.gate != null, "3.03 巨门已接", agg.gate != null ? agg.gate.name : "null");
+        }
+    }
+
+    private static void VerifyGates()
+    {
+        Log.AppendLine("--- 门（实体门扇，不用空气墙）---");
+
+        int air = 0;
+        foreach (GameObject r in SceneManager.GetActiveScene().GetRootGameObjects())
+            foreach (Transform t in r.GetComponentsInChildren<Transform>(true))
+                if (t.name.Contains("AirWall")) air++;
+        Check(air == 0, "场景中已无空气墙", "count=" + air);
+
+        MechanismGate[] gates = Object.FindObjectsByType<MechanismGate>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Check(gates.Length >= 4, "四道门都在", "count=" + gates.Length);
+
+        foreach (MechanismGate g in gates)
+        {
+            bool has3D = g.doorPanel != null && g.doorPanel.GetComponentsInChildren<Collider>(true).Length > 0;
+            bool has2D = g.doorPanel2D != null && g.doorPanel2D.GetComponentsInChildren<Collider2D>(true).Length > 0;
+            Check(has3D, g.name + " 3D 门扇有实体碰撞");
+            Check(has2D, g.name + " 2D 门扇有实体碰撞");
+            Check(!g.disableCollidersOnOpen, g.name + " 靠上移开门（不关碰撞）");
+            Check(g.openOffset.y > 5f, g.name + " 抬升高度足够", "y=" + g.openOffset.y.ToString("F1"));
+        }
+
+        // 2.01 砍点必须在平台上（玩家站上去能砍到）
+        ChainWeightMechanism cw = Object.FindFirstObjectByType<ChainWeightMechanism>();
+        if (cw != null)
+        {
+            Transform cut = cw.transform.Find("Chain_CutPoint");
+            Transform landing = FindTransform("CutGround", false);
+            Check(cut != null, "2.01 砍点存在");
+            if (cut != null && landing != null)
+            {
+                Check(cut.position.y > landing.position.y + 0.5f, "2.01 砍点在平台上方（站上去能砍）",
+                    "砍点 y=" + cut.position.y.ToString("F1") + " / 平台 y=" + landing.position.y.ToString("F1"));
+                Check(cut.position.y - landing.position.y < 3.5f, "2.01 砍点够得着（高差<3.5m）",
+                    (cut.position.y - landing.position.y).ToString("F2") + " m");
+            }
         }
     }
 
