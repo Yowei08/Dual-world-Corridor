@@ -874,6 +874,8 @@ public static class V2Act1Setup
             }
         }
 
+        FillGateGaps(lintel, panel, floorY, height, wall);
+
         return root;
     }
 
@@ -2149,4 +2151,59 @@ public static class V2Act1Setup
 
     private static string NameOf(Transform t) { return t != null ? t.name : "缺失"; }
     private static string Pos(Transform t) { return t != null ? t.position.ToString("F1") : "?"; }
+    /// <summary>
+    /// 门扇比门洞窄时，两侧各留一条缝（实测 2.01 有 0.95 m），玩家能从缝里绕过去。
+    /// 这里沿 Z 找到门框内壁，把"门扇边缘 → 门框内壁"这段补成实体块（挂在门扇下，随门升）。
+    /// </summary>
+    private static void FillGateGaps(Transform lintel, GameObject panel, float floorY, float height, int wall)
+    {
+        if (panel == null) return;
+
+        Renderer pr = panel.GetComponentInChildren<Renderer>(true);
+        if (pr == null) return;
+
+        float gx = panel.transform.position.x;
+        float panelHalf = Mathf.Max(pr.bounds.extents.z, 0.3f);
+        float thickness = Mathf.Max(0.4f, pr.bounds.size.x);
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Vector3 dir = side > 0 ? Vector3.forward : Vector3.back;
+            Vector3 from = new Vector3(gx, floorY + height * 0.5f, side * (panelHalf + 0.06f));
+            float jamb = panelHalf + 0.06f + FirstObstacle(from, dir, 30f);
+
+            float gap = jamb - panelHalf;
+            if (gap <= 0.1f) continue;
+
+            GameObject fill = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            fill.name = "Panel_Side" + (side > 0 ? "P" : "N");
+            fill.transform.SetParent(panel.transform, true);
+            fill.transform.rotation = Quaternion.identity;
+            fill.transform.position = new Vector3(gx, floorY + height * 0.5f, side * (panelHalf + gap * 0.5f));
+            fill.transform.localScale = new Vector3(thickness, height, gap + 0.30f);
+
+            Renderer fr = fill.GetComponent<Renderer>();
+            if (fr != null && pr.sharedMaterial != null) fr.sharedMaterial = pr.sharedMaterial;
+            fill.layer = wall;
+
+            Report.AppendLine("    补门侧缝 " + fill.name + "：门洞侧 " + jamb.ToString("F2")
+                + " - 门扇侧 " + panelHalf.ToString("F2") + " → 补 " + (gap + 0.30f).ToString("F2") + " m");
+        }
+    }
+
+    /// <summary>沿水平方向找到第一处实体障碍的距离（门框内壁 / 墙体）。</summary>
+    private static float FirstObstacle(Vector3 from, Vector3 dir, float max)
+    {
+        RaycastHit h;
+        if (Physics.Raycast(from, dir, out h, max, ~0, QueryTriggerInteraction.Ignore))
+            return h.distance;
+        return max;
+    }
+    private static float MaxWallDistance(Vector3 from, Vector3 dir, float max)
+    {
+        RaycastHit h;
+        if (Physics.Raycast(from, dir, out h, max, ~0, QueryTriggerInteraction.Ignore))
+            return h.distance;
+        return max;
+    }
 }
