@@ -25,6 +25,8 @@ public class PlayerCenter : MonoBehaviour
     // false = 2D true = 3D
     private bool nowWorld;
 
+    private float CD = 0;
+
     private void Awake()
     {
         Instance = this;
@@ -54,7 +56,10 @@ public class PlayerCenter : MonoBehaviour
 
     private void Update()
     {
-
+        if (CD > 0)
+        {
+            CD -= Time.deltaTime;
+        }
     }
 
     // 更新玩家显示
@@ -73,6 +78,10 @@ public class PlayerCenter : MonoBehaviour
     // 地面检测
     private bool GroundCheck()
     {
+        if (CD > 0)
+        {
+            return false;
+        }
         // 2D->3D，检测3D是否有地面
         if (nowWorld == false)
         {
@@ -184,6 +193,8 @@ public class PlayerCenter : MonoBehaviour
     // 世界切换逻辑
     private void SwitchWorld()
     {
+        // 设置CD
+        CD = 2f;
         nowWorld = WorldSwitchManage.Instance.nowWorld;
         // 切换到2D
         if (nowWorld == false)
