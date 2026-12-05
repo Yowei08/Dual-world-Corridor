@@ -1,40 +1,71 @@
-// GearPairMechanism.cs
-// 双墙齿轮（自写版，读 DimensionState）：
-//   3D：用两轮真实距离判定 —— 白模相隔 44 m，转也不咬
-//   2D：用 2D 副本的屏幕平面对离（X/Y）判定 —— 两个副本相距 5.9 m，半径自动取一半即相切
-// 所以"3D 咬不上、切 2D 就咬上"是算出来的，不是特判。
+// GearPairMechanism.cs  (v2 双世界齿轮机关)
+// 齿轮机关（通用，可给后续关卡复用）
+//
+// 逻辑（按需求重写）：
+//   ① 两个齿轮一开始都不转
+//   ② 3D 里拨开关 → 只有【3D 的两个齿轮】开始转（纯表现，不计通过）
+//   ③ 2D 里拨开关 → 【2D 的两个齿轮】开始转，并判定机关通过
+//   ④ 通过时把 2D / 3D 两个通往下一关的门一起打开
+//   ⑤ 同组两个齿轮转向相反
+//   ⑥ 开关有"两个状态"的动作动画
+//
+// 用法（后续关卡）：挂一个空物体 → 接 4 个齿轮 + 两个开关 + 两个门 → 即可。
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
 public class GearPairMechanism : MonoBehaviour
 {
-    [Header("引用（3D）")]
+    [Header("齿轮（3D）")]
     public Transform driverGear;
     public Transform drivenGear;
 
-    [Header("引用（2D 副本，可选）")]
+    [Header("齿轮（2D 副本）")]
     public Transform driver2D;
     public Transform driven2D;
 
-    [Header("规则")]
-    [Tooltip("2D 副本存在时，自动把半径设成副本间距的一半（保证 2D 投影恰好相切）")]
+    [Header("开关")]
+    [Tooltip("3D 世界里的开关（拨动只影响 3D 齿轮，不算通过）")]
+    public Transform switch3D;
+    [Tooltip("2D 世界里的开关（拨动 = 机关通过）")]
+    public Transform switch2D;
+    [Tooltip("开关拨动的角度（两个状态之间）")]
+    public float switchAngle = 42f;
+    [Tooltip("开关动作时长（秒）")]
+    public float switchAnimTime = 0.25f;
+    [Tooltip("2D 开关的交互半径")]
+    public float interactRadius2D = 4.5f;
+
+    [Header("玩家")]
+    public Transform player2D;
+
+    [Header("要打开的门")]
+    [Tooltip("通过时一起打开的门（2D / 3D 都放进来）")]
+    public MechanismGate[] gatesToOpen;
+
+    [Header("旋转")]
+    [Tooltip("2D 副本存在时，自动把半径设成副本间距的一半")]
     public bool autoFitRadiusFrom2D = true;
     public float driverRadius = 1.65f;
     public float drivenRadius = 1.65f;
 
-    [Header("旋转轴")]
-    [Tooltip("从网格包围盒自动推断盘面法线（最薄的那个方向），齿轮才会在平面内转，而不是像陀螺")]
+    [Tooltip("从网格包围盒自动推断盘面法线（最薄的方向）")]
     public bool autoAxisFromBounds = true;
-    [Tooltip("关掉自动推断时才用这个（世界轴）")]
     public Vector3 fallbackWorldAxis = Vector3.forward;
 
+    [Tooltip("齿轮转速（度/秒）")]
+    public float driverSpeed = 72f;
+
+    [Tooltip("齿间隙（兼容旧接线，表现用）")]
     public float toothGap = 0.15f;
-    public float driverSpeed = 60f;
+    [Tooltip("需要转多少圈（兼容旧接线，判通过由 2D 开关决定）")]
     public float requiredTurns = 1f;
 
     [Header("状态")]
-    public bool driverRunning;
+    public bool driverRunning;              // 兼容旧接线（= 3D 开关状态）
+    public bool spinning3D;                 // 3D 齿轮是否在转
+    public bool spinning2D;                 // 2D 齿轮是否在转
 
     [Header("事件")]
     public UnityEvent onMeshed;
@@ -43,12 +74,24 @@ public class GearPairMechanism : MonoBehaviour
 
     public bool IsMeshed { get; private set; }
     public bool Completed { get; private set; }
+    private bool diagLogged;
+    public float DrivenDegrees { get; private set; }
     public float LastDistance { get; private set; }
     public float GapError { get; private set; }
-    public float DrivenDegrees { get; private set; }
+
+    // 开关动画状态
+    private bool switch3DOn;
+    private bool switch2DOn;
+    private Quaternion switch3DHome;
+    private Quaternion switch2DHome;
+    private Quaternion switch3DTarget;
+    private Quaternion switch2DTarget;
 
     private void Awake()
     {
+        // 有些流程会把机关组件禁用来"暂不生效"，这里强制启用，
+        // 否则 Update 不跑，齿轮就不会转、开关也没有动画。
+        if (!enabled) enabled = true;
         if (onMeshed == null) onMeshed = new UnityEvent();
         if (onUnmeshed == null) onUnmeshed = new UnityEvent();
         if (onCompleted == null) onCompleted = new UnityEvent();
@@ -61,63 +104,173 @@ public class GearPairMechanism : MonoBehaviour
             float sep = ScreenDistance(driver2D.position, driven2D.position);
             driverRadius = drivenRadius = Mathf.Max(0.2f, sep * 0.5f);
         }
+
+        // 记录开关初始姿态（第 1 状态）
+        if (switch3D != null)
+        {
+            switch3DHome = switch3D.localRotation;
+            switch3DTarget = switch3DHome;
+        }
+
+        if (switch2D != null)
+        {
+            switch2DHome = switch2D.localRotation;
+            switch2DTarget = switch2DHome;
+        }
+
+        // 解除静态批处理（否则运行时旋转无效）
+        Unfreeze(driverGear); Unfreeze(drivenGear);
+        CacheCenter(driverGear); CacheCenter(drivenGear);
+        CacheCenter(driver2D); CacheCenter(driven2D);
+        Unfreeze(driver2D); Unfreeze(driven2D);
+
+        // 开局两个齿轮都不转
+        spinning3D = false;
+        spinning2D = false;
+        driverRunning = false;
+    }
+
+    private int lastTickFrame = -1;
+
+    /// <summary>外部全局 ticker 兜底调用；同一帧不会重复执行</summary>
+    public void Tick()
+    {
+        if (lastTickFrame == Time.frameCount) return;
+        lastTickFrame = Time.frameCount;
+        TickCore();
     }
 
     private void Update()
     {
-        bool is2D = DimensionState.Is2D;
-        Transform d1 = (is2D && driver2D != null) ? driver2D : driverGear;
-        Transform d2 = (is2D && driven2D != null) ? driven2D : drivenGear;
-        if (d1 == null || d2 == null) return;
+        Tick();
+    }
 
-        LastDistance = is2D ? ScreenDistance(d1.position, d2.position) : Vector3.Distance(d1.position, d2.position);
-        GapError = Mathf.Abs(LastDistance - (driverRadius + drivenRadius));
-
-        bool now = driverRunning && GapError <= toothGap;
-        if (now != IsMeshed)
+    private void TickCore()
+    {
+        // ---------- 2D 交互：靠近 2D 开关按 E ----------
+        if (!Completed && switch2D != null && DimensionState.ActiveIn(DimensionMode.Past2D) && !DimensionState.Busy)
         {
-            IsMeshed = now;
-            if (now) { if (onMeshed != null) onMeshed.Invoke(); }
-            else { if (onUnmeshed != null) onUnmeshed.Invoke(); }
+            Transform who = (DimensionState.Is2D && player2D != null) ? player2D : null;
+
+            if (who != null)
+            {
+                float sqr = (who.position - switch2D.position).sqrMagnitude;
+
+                if (sqr <= interactRadius2D * interactRadius2D && MechanismInput.InteractDown)
+                {
+                    ToggleSwitch2D();
+                }
+            }
         }
 
-        float dt = Time.deltaTime;
-        Vector3 axis1 = AxisOf(d1);
-        Vector3 axis2 = AxisOf(d2);
+        // ---------- 开关动画（两个状态之间插值） ----------
+        float k = switchAnimTime > 0.01f ? Time.deltaTime / switchAnimTime : 1f;
 
-        if (driverRunning) Spin(d1, axis1, driverSpeed * dt);
-        if (driverRunning && is2D && driver2D != null) Spin(driver2D, AxisOf(driver2D), driverSpeed * dt);
+        if (switch3D != null) switch3D.localRotation = Quaternion.Slerp(switch3D.localRotation, switch3DTarget, k);
+        if (switch2D != null) switch2D.localRotation = Quaternion.Slerp(switch2D.localRotation, switch2DTarget, k);
 
-        if (!IsMeshed) return;
+        // ---------- 齿轮转动 ----------
+        // timeScale=0（暂停/剧情）时也要转，所以用 unscaled 兜底
+        float dt = Time.deltaTime > 0.0001f ? Time.deltaTime : Time.unscaledDeltaTime;
 
-        float ratio = driverRadius / Mathf.Max(0.01f, drivenRadius);
-        float drivenSpeed = -driverSpeed * ratio;
-        Spin(d2, axis2, drivenSpeed * dt);
-        if (is2D && driven2D != null) Spin(driven2D, AxisOf(driven2D), drivenSpeed * dt);
-        DrivenDegrees += Mathf.Abs(drivenSpeed) * dt;
+        if (spinning3D) SpinPair(driverGear, drivenGear, dt);
+        if (spinning2D) SpinPair(driver2D, driven2D, dt);
 
-        if (!Completed && DrivenDegrees >= 360f * Mathf.Max(0.01f, requiredTurns))
+        // 一次性诊断：确认到底转到哪个物体上
+        if ((spinning3D || spinning2D) && !diagLogged)
         {
-            Completed = true;
-            if (onCompleted != null) onCompleted.Invoke();
+            diagLogged = true;
+            Debug.Log("[Gear] 转动目标 driverGear=" + (driverGear != null ? driverGear.name + "@" + driverGear.position.ToString("F1") : "null")
+                + " drivenGear=" + (drivenGear != null ? drivenGear.name : "null")
+                + " driver2D=" + (driver2D != null ? driver2D.name : "null")
+                + " dt=" + dt.ToString("F4") + " timeScale=" + Time.timeScale.ToString("F2"));
+        }
+
+        // ---------- 咬合距离（表现用） ----------
+        bool is2D = DimensionState.Is2D;
+        Transform a = (is2D && driver2D != null) ? driver2D : driverGear;
+        Transform b = (is2D && driven2D != null) ? driven2D : drivenGear;
+
+        if (a != null && b != null)
+        {
+            LastDistance = is2D ? ScreenDistance(a.position, b.position) : Vector3.Distance(a.position, b.position);
+            GapError = Mathf.Abs(LastDistance - (driverRadius + drivenRadius));
         }
     }
 
-    /// <summary>只转"轮盘"部分（Tooth/Outer_Rim/Hub），支架、立柱、横杆保持不动。</summary>
+    // ============================================================ 齿轮
+
+    /// <summary>一对齿轮：主动正转、从动反转（转向相反）</summary>
+    private void SpinPair(Transform driver, Transform driven, float dt)
+    {
+        if (driver != null)
+        {
+            Vector3 ax = AxisOf(driver);
+            Spin(driver, ax, driverSpeed * dt);
+
+            if (!IsMeshed) { IsMeshed = true; if (onMeshed != null) onMeshed.Invoke(); }
+        }
+
+        if (driven != null)
+        {
+            Vector3 ax = AxisOf(driven);
+            float ratio = driverRadius / Mathf.Max(0.01f, drivenRadius);
+            float deg = -driverSpeed * ratio * dt;
+            Spin(driven, ax, deg);
+            DrivenDegrees += Mathf.Abs(deg);
+        }
+    }
+
+    // 齿轮"视觉中心"在本地空间的偏移（开局算一次，之后不再用 AABB，避免抖动/漂移）
+    private static readonly Dictionary<Transform, Vector3> GearLocalCenter = new Dictionary<Transform, Vector3>();
+
+    private static void CacheCenter(Transform gear)
+    {
+        if (gear == null || GearLocalCenter.ContainsKey(gear)) return;
+
+        Bounds b = new Bounds(gear.position, Vector3.zero);
+        bool has = false;
+
+        foreach (Renderer r in gear.GetComponentsInChildren<Renderer>())
+        {
+            if (!has) { b = r.bounds; has = true; }
+            else b.Encapsulate(r.bounds);
+        }
+
+        Vector3 worldCenter = has ? b.center : gear.position;
+        GearLocalCenter[gear] = gear.InverseTransformPoint(worldCenter);
+    }
+
+    /// <summary>
+    /// 只绕"齿轮自己的中心"自转：
+    /// 圆心 = 缓存的本地中心偏移经当前变换得到的点，每帧都跟着自己走，
+    /// 所以既不会公转、也不会漂移。
+    /// </summary>
     private static void Spin(Transform gear, Vector3 worldAxis, float degrees)
     {
         if (gear == null || Mathf.Abs(degrees) < 0.0001f) return;
 
-        int spun = 0;
-        foreach (Transform child in gear)
-        {
-            if (!IsDiscPart(child.name)) continue;
-            child.RotateAround(gear.position, worldAxis, degrees);
-            spun++;
-        }
+        CacheCenter(gear);
 
-        // 万一名字对不上（美术改了命名），退化成整体转，至少方向是对的
-        if (spun == 0) gear.RotateAround(gear.position, worldAxis, degrees);
+        Vector3 center = gear.TransformPoint(GearLocalCenter[gear]);
+        gear.RotateAround(center, worldAxis, degrees);
+    }
+
+    /// <summary>解除静态批处理，否则运行时转动看不到</summary>
+    private static void Unfreeze(Transform t)
+    {
+        if (t == null) return;
+
+        GameObjectUtilityFlags(t);
+        foreach (Transform child in t) GameObjectUtilityFlags(child);
+    }
+
+    private static void GameObjectUtilityFlags(Transform t)
+    {
+        if (t == null) return;
+
+        // static 标记会让网格参与批处理，Transform 改动不再生效
+        t.gameObject.isStatic = false;
     }
 
     private static bool IsDiscPart(string name)
@@ -126,34 +279,183 @@ public class GearPairMechanism : MonoBehaviour
             || name.StartsWith("Gear") || name.StartsWith("Rim");
     }
 
-    /// <summary>齿轮盘面的法线 = 包围盒最薄的那个世界轴。</summary>
     private Vector3 AxisOf(Transform gear)
     {
         if (!autoAxisFromBounds) return fallbackWorldAxis.normalized;
         if (gear == null) return fallbackWorldAxis.normalized;
 
-        Bounds b = new Bounds(gear.position, Vector3.zero);
+        Bounds bounds = new Bounds(gear.position, Vector3.zero);
         bool has = false;
+
         foreach (Renderer r in gear.GetComponentsInChildren<Renderer>())
         {
             if (!r.enabled) continue;
-            if (!has) { b = r.bounds; has = true; }
-            else b.Encapsulate(r.bounds);
+            if (!has) { bounds = r.bounds; has = true; }
+            else bounds.Encapsulate(r.bounds);
         }
+
         if (!has) return fallbackWorldAxis.normalized;
 
-        Vector3 s = b.size;
+        Vector3 s = bounds.size;
         if (s.x <= s.y && s.x <= s.z) return Vector3.right;
         if (s.y <= s.x && s.y <= s.z) return Vector3.up;
         return Vector3.forward;
     }
 
-    /// <summary>2D 侧视：屏幕横轴是 X、纵轴是 Y（白模口径），Z 只是舞台偏移。</summary>
     private static float ScreenDistance(Vector3 a, Vector3 b)
     {
         return new Vector2(a.x - b.x, a.y - b.y).magnitude;
     }
 
-    public void SetDriverRunning(bool running) { driverRunning = running; }
-    public void ToggleDriver() { driverRunning = !driverRunning; MechanismSounds.PlayGearLever(); }
+    // ============================================================ 开关
+
+    /// <summary>旧接线兼容：等同于"拨 3D 开关"（只转 3D 齿轮，不算通过）</summary>
+    public void ToggleDriver() { ToggleSwitch3D(); }
+
+    public void SetDriverRunning(bool running)
+    {
+        if (running) TurnOn3D(); else TurnOff3D();
+    }
+
+    /// <summary>3D 开关：只让 3D 的两个齿轮转起来，不判定通过</summary>
+    public void ToggleSwitch3D()
+    {
+        if (switch3DOn) TurnOff3D(); else TurnOn3D();
+    }
+
+    public void TurnOn3D()
+    {
+        if (!enabled) enabled = true;
+        switch3DOn = true;
+        spinning3D = true;
+        driverRunning = true;
+
+        if (switch3D != null) switch3DTarget = switch3DHome * Quaternion.Euler(0f, 0f, -switchAngle);   // 3D：负向
+
+        MechanismSounds.PlayGearLever();
+        Debug.Log("[Gear] 3D 开关 ON → 只有 3D 齿轮转动（不通过）");
+    }
+
+    public void TurnOff3D()
+    {
+        switch3DOn = false;
+        spinning3D = false;
+        driverRunning = false;
+
+        if (switch3D != null) switch3DTarget = switch3DHome;
+
+        MechanismSounds.PlayGearLever();
+        Debug.Log("[Gear] 3D 开关 OFF");
+    }
+
+    /// <summary>
+    /// 2D 开关：一次互动 = 开，再次互动 = 关。
+    /// 外观方向与 3D 相反（2D 世界是镜像的），所以角度取 +switchAngle。
+    /// </summary>
+    public void ToggleSwitch2D()
+    {
+        if (!enabled) enabled = true;
+        if (switch2DOn) { TurnOff2D(); return; }
+
+        switch2DOn = true;
+        spinning2D = true;
+
+        if (switch2D != null) switch2DTarget = switch2DHome * Quaternion.Euler(0f, 0f, switchAngle);
+
+        MechanismSounds.PlayGearLever();
+        Debug.Log("[Gear] 2D 开关 ON → 2D 齿轮转动 + 机关通过");
+
+        Complete();
+    }
+
+    public void TurnOff2D()
+    {
+        switch2DOn = false;
+        spinning2D = false;
+
+        if (switch2D != null) switch2DTarget = switch2DHome;
+
+        MechanismSounds.PlayGearLever();
+        Debug.Log("[Gear] 2D 开关 OFF → 2D 齿轮停转");
+    }
+
+    public void TurnOn2D()
+    {
+        if (!switch2DOn) ToggleSwitch2D();
+    }
+
+    // ============================================================ 通过
+
+    private void Complete()
+    {
+        if (Completed) return;
+
+        Completed = true;
+
+        // 打开 2D / 3D 两个门
+        if (gatesToOpen != null)
+        {
+            for (int i = 0; i < gatesToOpen.Length; i++)
+            {
+                if (gatesToOpen[i] == null) continue;
+                gatesToOpen[i].Open();
+                Debug.Log("[Gear] 开门: " + gatesToOpen[i].name);
+            }
+        }
+
+        if (onCompleted != null) onCompleted.Invoke();
+    }
+
+    /// <summary>调试/重置</summary>
+    public void ResetMechanism()
+    {
+        Completed = false;
+        switch2DOn = false;
+        switch3DOn = false;
+        spinning2D = false;
+        spinning3D = false;
+        driverRunning = false;
+
+        if (switch3D != null) switch3DTarget = switch3DHome;
+        if (switch2D != null) switch2DTarget = switch2DHome;
+    }
+}
+
+/// <summary>
+/// 全局齿轮驱动器：
+/// 有些流程会把机关物体/组件关掉，导致它自己的 Update 不跑（齿轮就不动）。
+/// 这里用一个常驻对象每帧把所有 GearPairMechanism.Tick() 推一遍，保证一定转。
+/// </summary>
+public class GearTicker : MonoBehaviour
+{
+    private static GearTicker instance;
+    private System.Collections.Generic.List<GearPairMechanism> cache = new System.Collections.Generic.List<GearPairMechanism>();
+    private float scanTimer;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        if (instance != null) return;
+
+        GameObject go = new GameObject("[GearTicker]");
+        Object.DontDestroyOnLoad(go);
+        instance = go.AddComponent<GearTicker>();
+    }
+
+    private void Update()
+    {
+        scanTimer += Time.unscaledDeltaTime;
+
+        if (scanTimer > 1f || cache.Count == 0)
+        {
+            scanTimer = 0f;
+            cache.Clear();
+            cache.AddRange(Object.FindObjectsByType<GearPairMechanism>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        }
+
+        for (int i = 0; i < cache.Count; i++)
+        {
+            if (cache[i] != null) cache[i].Tick();
+        }
+    }
 }

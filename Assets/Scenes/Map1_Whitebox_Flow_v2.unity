@@ -3863,15 +3863,25 @@ MonoBehaviour:
   drivenGear: {fileID: 537940953}
   driver2D: {fileID: 1636642110}
   driven2D: {fileID: 1422224984}
+  switch3D: {fileID: 1028035685}
+  switch2D: {fileID: 352639889}
+  switchAngle: 42
+  switchAnimTime: 0.25
+  interactRadius2D: 4.5
+  player2D: {fileID: 2128503095}
+  gatesToOpen:
+  - {fileID: 1370988653}
   autoFitRadiusFrom2D: 1
   driverRadius: 1.65
   drivenRadius: 1.65
   autoAxisFromBounds: 1
   fallbackWorldAxis: {x: 0, y: 0, z: 1}
-  toothGap: 0.15
   driverSpeed: 60
+  toothGap: 0.15
   requiredTurns: 1
   driverRunning: 0
+  spinning3D: 0
+  spinning2D: 0
   onMeshed:
     m_PersistentCalls:
       m_Calls: []
@@ -134184,15 +134194,25 @@ MonoBehaviour:
   drivenGear: {fileID: 1654282868}
   driver2D: {fileID: 309652648}
   driven2D: {fileID: 142751976}
-  autoFitRadiusFrom2D: 0
+  switch3D: {fileID: 1587885398}
+  switch2D: {fileID: 770567192}
+  switchAngle: 42
+  switchAnimTime: 0.25
+  interactRadius2D: 4.5
+  player2D: {fileID: 2128503095}
+  gatesToOpen:
+  - {fileID: 1634740037}
+  autoFitRadiusFrom2D: 1
   driverRadius: 1.25
   drivenRadius: 1.25
   autoAxisFromBounds: 1
   fallbackWorldAxis: {x: 0, y: 0, z: 1}
-  toothGap: 0.15
   driverSpeed: 60
+  toothGap: 0.15
   requiredTurns: 1
   driverRunning: 0
+  spinning3D: 0
+  spinning2D: 0
   onMeshed:
     m_PersistentCalls:
       m_Calls: []
@@ -218290,7 +218310,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.89, b: 0.62, a: 0.55}
+      maxColor: {r: 1, g: 0.91, b: 0.72, a: 0.62}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
