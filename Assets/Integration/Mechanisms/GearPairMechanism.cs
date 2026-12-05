@@ -34,8 +34,12 @@ public class GearPairMechanism : MonoBehaviour
     public float switchAngle = 42f;
     [Tooltip("开关动作时长（秒）")]
     public float switchAnimTime = 0.25f;
-    [Tooltip("2D 开关的交互半径")]
-    public float interactRadius2D = 4.5f;
+    [Tooltip("2D 开关：左右方向的交互宽度（米，越大越好按）")]
+    public float interactWidth2D = 2.6f;
+    [Tooltip("2D 开关：上下方向的交互高度（米）")]
+    public float interactHeight2D = 1.8f;
+    [Tooltip("2D 开关：纵深容差（2D 同平面，一般用不到太大）")]
+    public float interactRadius2D = 1.2f;
 
     [Header("玩家")]
     public Transform player2D;
@@ -154,9 +158,14 @@ public class GearPairMechanism : MonoBehaviour
 
             if (who != null)
             {
-                float sqr = (who.position - switch2D.position).sqrMagnitude;
+                // 矩形判定：左右更宽、上下更窄（横向靠得近/远都算，纵向仍按开关高度）
+                Vector3 d = who.position - switch2D.position;
 
-                if (sqr <= interactRadius2D * interactRadius2D && MechanismInput.InteractDown)
+                bool inX = Mathf.Abs(d.x) <= interactWidth2D;
+                bool inY = Mathf.Abs(d.y) <= interactHeight2D;
+                bool inZ = Mathf.Abs(d.z) <= Mathf.Max(interactRadius2D, 1.5f);   // 2D 同一平面，给足纵深余量
+
+                if (inX && inY && inZ && MechanismInput.InteractDown)
                 {
                     ToggleSwitch2D();
                 }
@@ -166,8 +175,20 @@ public class GearPairMechanism : MonoBehaviour
         // ---------- 开关动画（两个状态之间插值） ----------
         float k = switchAnimTime > 0.01f ? Time.deltaTime / switchAnimTime : 1f;
 
-        if (switch3D != null) switch3D.localRotation = Quaternion.Slerp(switch3D.localRotation, switch3DTarget, k);
-        if (switch2D != null) switch2D.localRotation = Quaternion.Slerp(switch2D.localRotation, switch2DTarget, k);
+        // 已经开启的开关：硬锁在终点姿态，任何外部动画/再次交互都推不动它
+        if (switch3D != null)
+        {
+            switch3D.localRotation = switch3DOn
+                ? switch3DTarget
+                : Quaternion.Slerp(switch3D.localRotation, switch3DTarget, k);
+        }
+
+        if (switch2D != null)
+        {
+            switch2D.localRotation = switch2DOn
+                ? switch2DTarget
+                : Quaternion.Slerp(switch2D.localRotation, switch2DTarget, k);
+        }
 
         // ---------- 齿轮转动 ----------
         // timeScale=0（暂停/剧情）时也要转，所以用 unscaled 兜底
@@ -314,18 +335,19 @@ public class GearPairMechanism : MonoBehaviour
 
     public void SetDriverRunning(bool running)
     {
-        if (running) TurnOn3D(); else TurnOff3D();
+        // 开关一旦开启就不能再关掉，所以 false 不生效
+        if (running) TurnOn3D();
     }
 
-    /// <summary>3D 开关：只让 3D 的两个齿轮转起来，不判定通过</summary>
-    public void ToggleSwitch3D()
-    {
-        if (switch3DOn) TurnOff3D(); else TurnOn3D();
-    }
+    /// <summary>3D 开关：拨一次就开，之后不可关闭</summary>
+    public void ToggleSwitch3D() { TurnOn3D(); }
 
     public void TurnOn3D()
     {
         if (!enabled) enabled = true;
+
+        if (switch3DOn) return;                 // 已开启 → 忽略
+
         switch3DOn = true;
         spinning3D = true;
         driverRunning = true;
@@ -333,29 +355,21 @@ public class GearPairMechanism : MonoBehaviour
         if (switch3D != null) switch3DTarget = switch3DHome * Quaternion.Euler(0f, 0f, -switchAngle);   // 3D：负向
 
         MechanismSounds.PlayGearLever();
-        Debug.Log("[Gear] 3D 开关 ON → 只有 3D 齿轮转动（不通过）");
+        Debug.Log("[Gear] 3D 开关 ON（不可再关闭）→ 只有 3D 齿轮转动（不通过）");
     }
 
-    public void TurnOff3D()
-    {
-        switch3DOn = false;
-        spinning3D = false;
-        driverRunning = false;
-
-        if (switch3D != null) switch3DTarget = switch3DHome;
-
-        MechanismSounds.PlayGearLever();
-        Debug.Log("[Gear] 3D 开关 OFF");
-    }
+    /// <summary>保留接口：开关不可关闭，这里什么都不做</summary>
+    public void TurnOff3D() { }
 
     /// <summary>
-    /// 2D 开关：一次互动 = 开，再次互动 = 关。
+    /// 2D 开关：拨一次就开，之后不可关闭。
     /// 外观方向与 3D 相反（2D 世界是镜像的），所以角度取 +switchAngle。
     /// </summary>
     public void ToggleSwitch2D()
     {
         if (!enabled) enabled = true;
-        if (switch2DOn) { TurnOff2D(); return; }
+
+        if (switch2DOn) return;                 // 已开启 → 忽略
 
         switch2DOn = true;
         spinning2D = true;
@@ -363,26 +377,15 @@ public class GearPairMechanism : MonoBehaviour
         if (switch2D != null) switch2DTarget = switch2DHome * Quaternion.Euler(0f, 0f, switchAngle);
 
         MechanismSounds.PlayGearLever();
-        Debug.Log("[Gear] 2D 开关 ON → 2D 齿轮转动 + 机关通过");
+        Debug.Log("[Gear] 2D 开关 ON（不可再关闭）→ 2D 齿轮转动 + 机关通过");
 
         Complete();
     }
 
-    public void TurnOff2D()
-    {
-        switch2DOn = false;
-        spinning2D = false;
+    /// <summary>保留接口：开关不可关闭，这里什么都不做</summary>
+    public void TurnOff2D() { }
 
-        if (switch2D != null) switch2DTarget = switch2DHome;
-
-        MechanismSounds.PlayGearLever();
-        Debug.Log("[Gear] 2D 开关 OFF → 2D 齿轮停转");
-    }
-
-    public void TurnOn2D()
-    {
-        if (!switch2DOn) ToggleSwitch2D();
-    }
+    public void TurnOn2D() { ToggleSwitch2D(); }
 
     // ============================================================ 通过
 
@@ -430,6 +433,7 @@ public class GearTicker : MonoBehaviour
 {
     private static GearTicker instance;
     private System.Collections.Generic.List<GearPairMechanism> cache = new System.Collections.Generic.List<GearPairMechanism>();
+    private System.Collections.Generic.List<WallFallToPose> fallers = new System.Collections.Generic.List<WallFallToPose>();
     private float scanTimer;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -451,11 +455,19 @@ public class GearTicker : MonoBehaviour
             scanTimer = 0f;
             cache.Clear();
             cache.AddRange(Object.FindObjectsByType<GearPairMechanism>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+
+            fallers.Clear();
+            fallers.AddRange(Object.FindObjectsByType<WallFallToPose>(FindObjectsInactive.Include, FindObjectsSortMode.None));
         }
 
         for (int i = 0; i < cache.Count; i++)
         {
             if (cache[i] != null) cache[i].Tick();
+        }
+
+        for (int i = 0; i < fallers.Count; i++)
+        {
+            if (fallers[i] != null) fallers[i].Tick();
         }
     }
 }
