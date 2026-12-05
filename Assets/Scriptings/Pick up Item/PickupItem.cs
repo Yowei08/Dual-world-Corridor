@@ -9,6 +9,11 @@ public class PickupItem : MonoBehaviour
     {
         BossSounds.PlayFragment();
         Debug.Log($"[Pickup] {picker.name} picked up {itemName}.");
+
+        // 先广播拾取（机关门等靠它触发），再销毁
+        GuardDropLink link = GetComponent<GuardDropLink>();
+        if (link != null) link.NotifyCollected();
+
         Destroy(gameObject);
     }
 }

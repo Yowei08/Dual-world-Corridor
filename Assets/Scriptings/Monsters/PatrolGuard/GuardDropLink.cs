@@ -8,12 +8,16 @@ public class GuardDropLink : MonoBehaviour
 {
     public string dropId;
 
+    /// <summary>拾取时显式调用（比依赖 OnDestroy 可靠）</summary>
+    public void NotifyCollected()
+    {
+        if (!Application.isPlaying) return;
+        GuardDropFactory.Collect(dropId, gameObject);
+    }
+
     private void OnDestroy()
     {
-        if (!Application.isPlaying || !gameObject.scene.isLoaded)
-        {
-            return;
-        }
+        if (!Application.isPlaying) return;
 
         GuardDropFactory.Collect(dropId, gameObject);
     }
