@@ -26,8 +26,8 @@ public static class GuardDropFactory
     public static void SpawnShieldDrop(Vector3 position, string guardId)
     {
         string dropId = $"ShieldDrop_{guardId}";
+        // 掉落只生成 3D 一份（2D 世界里不再出现拾取物）
         Create3DDrop(position, $"Shield_Drop_{guardId}", ShieldColor, dropId);
-        Create2DDrop(position, $"Shield_Drop_2D_{guardId}", ShieldColor, dropId);
     }
 
     /// <summary>

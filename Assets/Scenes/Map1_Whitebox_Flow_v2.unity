@@ -220378,7 +220378,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.89, b: 0.62, a: 0.55}
+      maxColor: {r: 1, g: 0.91, b: 0.72, a: 0.62}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -241114,19 +241114,19 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1140949379}
+    m_TransformParent: {fileID: 1584153163}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 5a0eca08b0b2e324087065838aaf4e03, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 0.27105415
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5a0eca08b0b2e324087065838aaf4e03, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 327.9
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5a0eca08b0b2e324087065838aaf4e03, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 6.6399994
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5a0eca08b0b2e324087065838aaf4e03, type: 3}
       propertyPath: m_LocalPosition.z
@@ -260345,7 +260345,6 @@ Transform:
   - {fileID: 968760577}
   - {fileID: 464139981}
   - {fileID: 418558836}
-  - {fileID: 1051847814}
   - {fileID: 13371471}
   - {fileID: 1584153163}
   m_Father: {fileID: 66105797}
@@ -305548,7 +305547,7 @@ Camera:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1350864066}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
@@ -359396,8 +359395,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1584153163}
-  - component: {fileID: 1584153166}
-  - component: {fileID: 1584153165}
   - component: {fileID: 1584153164}
   m_Layer: 8
   m_Name: Monster
@@ -359415,90 +359412,30 @@ Transform:
   m_GameObject: {fileID: 1584153162}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 327.95, y: 8.8, z: 0}
+  m_LocalPosition: {x: 328, y: 7, z: 0}
   m_LocalScale: {x: 1, y: 3.6893, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1051847814}
   m_Father: {fileID: 1140949379}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1584153164
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1584153162}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!23 &1584153165
-MeshRenderer:
+--- !u!114 &1584153164
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1584153162}
   m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &1584153166
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1584153162}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c2a7ace649e83a438c0131904eb2790, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Monster2DLinkXY
+  source3D: {fileID: 1543819855}
+  copyX: 1
+  copyY: 1
+  keepOwnZ: 1
+  snapOnAwake: 1
 --- !u!1 &1584716945
 GameObject:
   m_ObjectHideFlags: 0
@@ -455950,6 +455887,8 @@ MonoBehaviour:
   attackCooldown: 1.5
   body: {fileID: 1575557768}
   player3D: {fileID: 0}
+  hideRootOnDeath: 1
+  twin2D: {fileID: 1584153162}
   onBlocked:
     m_PersistentCalls:
       m_Calls: []
