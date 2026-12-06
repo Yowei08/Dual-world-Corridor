@@ -13,6 +13,7 @@ public static class UiKit
 {
     private static Font cachedFont;
     private static Sprite cachedRounded;
+    private static Sprite cachedCircle;
 
     public static Font UiFont()
     {
@@ -69,6 +70,39 @@ public static class UiKit
             100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
         cachedRounded.name = "UiKit_RoundedRect";
         return cachedRounded;
+    }
+
+    /// <summary>白色实心圆（边缘抗锯齿），Image 用 Simple 拉伸即可。</summary>
+    public static Sprite Circle()
+    {
+        if (cachedCircle != null) return cachedCircle;
+
+        const int size = 128;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.ARGB32, false);
+        tex.name = "UiKit_Circle";
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+
+        Color32[] px = new Color32[size * size];
+        Vector2 center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
+        float radius = size * 0.5f - 1f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), center);
+                float a = Mathf.Clamp01(radius - d + 0.5f);   // 边缘 1 px 抗锯齿
+                px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        }
+
+        tex.SetPixels32(px);
+        tex.Apply();
+
+        cachedCircle = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        cachedCircle.name = "UiKit_Circle";
+        return cachedCircle;
     }
 
     /// <summary>建一个铺满父级的 Text（不负责布局，只给字体/对齐/射线三件套）。</summary>
