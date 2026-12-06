@@ -2,10 +2,17 @@ using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour, GetHit
 {
-    private static int health = 3;
+    public const int MaxHealth = 3;
+    private static int health = MaxHealth;
     private float limit = -5f ;
     public bool is3D;
     public GameObject player;
+
+    /// <summary>当前血量（static，2D/3D 玩家共享同一管血），供血条 UI 读取</summary>
+    public static int CurrentHealth
+    {
+        get { return health; }
+    }
 
     [Header("受击保护")]
     [Tooltip("受击后的无敌时间（秒），防止被多只怪连续命中瞬间打死")]
@@ -83,7 +90,7 @@ public class PlayerHealth : MonoBehaviour, GetHit
     {
         EventManage.Instance.UseDieEvent();
         SetPosition(true);
-        health = 3;
+        health = MaxHealth;
         invincibleUntil = -1f;
     }
 }
