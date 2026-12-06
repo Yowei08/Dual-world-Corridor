@@ -7,7 +7,7 @@
 
 using UnityEngine;
 
-public class ManuscriptItem : MonoBehaviour
+public class ManuscriptItem : CanBeUseBehaviour
 {
     [Header("规则")]
     public string displayName = "手稿";
@@ -77,6 +77,13 @@ public class ManuscriptItem : MonoBehaviour
         Collected = true;
         ManuscriptRegistry.OnCollected(this);
     }
+
+    // ---------------- 交互提示（CanBeUse）----------------
+    // 剧情托管的手稿（managedByStory）由 ChronoStory 统一处理，不挂 E 提示。
+
+    public override bool CanUse { get { return !managedByStory && !Collected; } }
+
+    public override float UseRange { get { return radius; } }
 }
 
 /// <summary>手稿收集统计（HUD 用）。</summary>

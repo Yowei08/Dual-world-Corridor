@@ -1,5 +1,5 @@
 using UnityEngine;
-public class PickupItem : MonoBehaviour
+public class PickupItem : CanBeUseBehaviour
 {
     [Header("Item")]
     [SerializeField] private string itemName = "Health Potion";
@@ -16,4 +16,12 @@ public class PickupItem : MonoBehaviour
 
         Destroy(gameObject);
     }
+
+    // ---------------- 交互提示（CanBeUse）----------------
+    // 拾取判定写在 PlayerPickup 里（半径 2 m），提示范围必须跟它对齐，
+    // 否则会出现"提示了但按 E 没反应"。
+
+    public override bool CanUse { get { return true; } }
+
+    public override float UseRange { get { return 2f; } }
 }

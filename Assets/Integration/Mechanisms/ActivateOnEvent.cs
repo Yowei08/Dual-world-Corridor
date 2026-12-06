@@ -1,6 +1,6 @@
 // ActivateOnEvent.cs
 // 把"某个事件发生"翻译成"某个物体出现/消失"。
-// 用于：棱镜导通后让碎片二出现；或让某个门/提示消失。
+// 用于：拾取后让另一世界的碎片副本 / 光柱消失；或让某个门/提示消失。
 
 using UnityEngine;
 using UnityEngine.Events;

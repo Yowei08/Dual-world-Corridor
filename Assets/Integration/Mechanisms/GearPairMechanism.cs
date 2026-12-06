@@ -15,7 +15,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class GearPairMechanism : MonoBehaviour
+public class GearPairMechanism : CanBeUseBehaviour
 {
     [Header("齿轮（3D）")]
     public Transform driverGear;
@@ -421,6 +421,29 @@ public class GearPairMechanism : MonoBehaviour
 
         if (switch3D != null) switch3DTarget = switch3DHome;
         if (switch2D != null) switch2DTarget = switch2DHome;
+    }
+
+    // ---------------- 交互提示（CanBeUse）----------------
+    // 2D 拉杆：机关通过之后不再提示（ToggleSwitch2D 也一起关掉，口径一致）。
+    // 触发器在 2D 世界，所以提示只该在 2D 出现。
+
+    public override bool CanUse { get { return !Completed && switch2D != null; } }
+
+    public override float UseRange { get { return Mathf.Max(interactWidth2D, interactHeight2D) + 1f; } }
+
+    public override Vector3 UseAnchor
+    {
+        get { return switch2D != null ? switch2D.position + Vector3.up * 0.9f : transform.position; }
+    }
+
+    public override DimensionMode UseWorld { get { return DimensionMode.Past2D; } }
+
+    /// <summary>交互点在 2D 拉杆上（本组件挂在 3D 根节点），所以只能比 X/Y，且必须量拉杆本身。</summary>
+    public override float DistanceTo(Vector3 worldPoint)
+    {
+        if (switch2D == null) return float.MaxValue;
+        return Vector2.Distance(new Vector2(worldPoint.x, worldPoint.y),
+            new Vector2(switch2D.position.x, switch2D.position.y));
     }
 }
 

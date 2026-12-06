@@ -1258,8 +1258,9 @@ public static class V2Act1Setup
         cb.prism = mm;
 
         // 碎片二：按白模导航，在 3D 与 2D 两个占位符上生成（位置不动）
-        // 链条：棱镜导通 → 只出现 2D 碎片 → 2D 拾取 → 出现 3D 碎片 → 3D 拾取 → 解锁【过去残影】
-        ActivateOnEvent reveal2D = null, reveal3D = null, beacon2D = null, beacon3D = null;
+        // ★ 常驻显示 ★ 碎片不再"等棱镜导通才出现"（那条设计已废弃）：
+        //   两颗碎片和两根光柱开局就在，拾取后各自消失；棱镜只负责开 2.03 的出口门。
+        GameObject frag2DGo = null, frag3DGo = null, beacon2DGo = null, beacon3DGo = null;
         FragmentDoubleJump fdj2D = null, fdj3D = null;
 
         foreach (bool fragIs2D in new[] { false, true })
@@ -1267,8 +1268,7 @@ public static class V2Act1Setup
             Transform f = fragIs2D ? Find2D("Fragment_02") : Find3D("Fragment_02");
             if (f == null) { Report.AppendLine("  ⚠ 缺 Fragment_02 " + (fragIs2D ? "[2D]" : "[3D]") + " 占位"); continue; }
 
-            f.gameObject.SetActive(false);
-
+            // 常驻：不再 SetActive(false)
             if (fragIs2D)
             {
                 CircleCollider2D cc = f.GetComponent<CircleCollider2D>();
@@ -1320,58 +1320,45 @@ public static class V2Act1Setup
             fdj.unlockEcho = !fragIs2D;          // 只有 3D 那颗才解锁残影
             fdj.hideOnPickup = false;
 
-            GameObject activator = new GameObject("Prism_RevealFragment" + (fragIs2D ? "_2D" : "_3D"));
-            activator.transform.SetParent(rig.transform, false);
-            ActivateOnEvent aoe = activator.AddComponent<ActivateOnEvent>();
-            aoe.target = f.gameObject;
-            aoe.setActive = true;
-
-            // 碎片位置立光柱（与碎片一起出现）
+            // 碎片位置立光柱（与碎片一起常驻，捡走即消失）
             GameObject beaconGo = new GameObject("Fragment_Beacon" + (fragIs2D ? "_2D" : "_3D"));
             beaconGo.transform.SetParent(parent, false);
             beaconGo.transform.position = f.position;
-            beaconGo.SetActive(false);
             SolvedBeacon beacon = beaconGo.AddComponent<SolvedBeacon>();
             beacon.asFragmentBeacon = true;
-            beacon.prism = mm;
+            beacon.prism = null;                  // 光柱与棱镜无关，不订阅 onSolved
             beacon.watchPickup = fdj.pickupTag;   // 捡走即销毁光柱
-            ActivateOnEvent beaconRev = MakeRevealer(beaconGo, rig.transform);
 
-            if (fragIs2D) { fdj2D = fdj; reveal2D = aoe; beacon2D = beaconRev; }
-            else { fdj3D = fdj; reveal3D = aoe; beacon3D = beaconRev; }
+            if (fragIs2D) { fdj2D = fdj; frag2DGo = f.gameObject; beacon2DGo = beaconGo; }
+            else { fdj3D = fdj; frag3DGo = f.gameObject; beacon3DGo = beaconGo; }
 
-            Report.AppendLine("  碎片二 " + (fragIs2D ? "[2D] " : "[3D] ") + Pos(f) + "（初始隐藏）");
+            Report.AppendLine("  碎片二 " + (fragIs2D ? "[2D] " : "[3D] ") + Pos(f) + "（常驻显示）");
         }
 
-        // 棱镜导通 → 2D / 3D 两颗碎片同时出现（策划口径：哪边捡都算）
-        if (mm.onSolved == null) mm.onSolved = new UnityEvent();
-        if (reveal2D != null) UnityEventTools.AddPersistentListener(mm.onSolved, reveal2D.Activate);
-        if (reveal3D != null) UnityEventTools.AddPersistentListener(mm.onSolved, reveal3D.Activate);
-        if (beacon2D != null) UnityEventTools.AddPersistentListener(mm.onSolved, beacon2D.Activate);
-        if (beacon3D != null) UnityEventTools.AddPersistentListener(mm.onSolved, beacon3D.Activate);
+        // 棱镜导通不再牵动碎片/光柱（它们常驻）；onSolved 只留"开 2.03 出口门"这一条。
 
         // 两边都能解锁残影
         if (fdj2D != null) fdj2D.unlockEcho = true;
         if (fdj3D != null) fdj3D.unlockEcho = true;
 
-        // 任意一边捡到 → 另一边的碎片与本侧光柱一起消失
+        // 任意一边捡到 → 另一边的碎片与两侧光柱一起消失（拾取口径，与棱镜无关）
         if (fdj2D != null)
         {
             if (fdj2D.onPickedUp == null) fdj2D.onPickedUp = new UnityEvent();
-            AddHider(rig.transform, fdj2D.onPickedUp, reveal3D, "Hide3DFrom2D");
-            AddHider(rig.transform, fdj2D.onPickedUp, beacon2D, "Hide2DBeacon");
-            AddHider(rig.transform, fdj2D.onPickedUp, beacon3D, "Hide3DBeaconA");
+            AddHider(rig.transform, fdj2D.onPickedUp, frag3DGo, "Hide3DFrom2D");
+            AddHider(rig.transform, fdj2D.onPickedUp, beacon2DGo, "Hide2DBeacon");
+            AddHider(rig.transform, fdj2D.onPickedUp, beacon3DGo, "Hide3DBeaconA");
         }
 
         if (fdj3D != null)
         {
             if (fdj3D.onPickedUp == null) fdj3D.onPickedUp = new UnityEvent();
-            AddHider(rig.transform, fdj3D.onPickedUp, reveal2D, "Hide2DFrom3D");
-            AddHider(rig.transform, fdj3D.onPickedUp, beacon3D, "Hide3DBeacon");
-            AddHider(rig.transform, fdj3D.onPickedUp, beacon2D, "Hide2DBeaconB");
+            AddHider(rig.transform, fdj3D.onPickedUp, frag2DGo, "Hide2DFrom3D");
+            AddHider(rig.transform, fdj3D.onPickedUp, beacon3DGo, "Hide3DBeacon");
+            AddHider(rig.transform, fdj3D.onPickedUp, beacon2DGo, "Hide2DBeaconB");
         }
 
-        Report.AppendLine("  链条: 棱镜导通→2D/3D 碎片同时出现→任一边拾取→另一边消失→解锁【过去残影】");
+        Report.AppendLine("  链条: 碎片二常驻（3D+2D）→ 任一边拾取 → 另一边与光柱消失 → 解锁【过去残影】");
 
         // 2.03 出口门：白模在这里有一个 8.2 m 宽的真门洞（X 379~381，两侧 Col_AutoFit 夹出来的），
         // 把门扇放进这个门缝里，棱镜导通后升起。
@@ -2148,14 +2135,14 @@ public static class V2Act1Setup
     }
 
     /// <summary>把一个"拾取后隐藏某个对象"的监听挂到事件上（目标为空则跳过）。</summary>
-    private static void AddHider(Transform parent, UnityEvent evt, ActivateOnEvent revealer, string name)
+    private static void AddHider(Transform parent, UnityEvent evt, GameObject target, string name)
     {
-        if (evt == null || revealer == null || revealer.target == null) return;
+        if (evt == null || target == null) return;
 
         GameObject hider = new GameObject(name);
         hider.transform.SetParent(parent, false);
         ActivateOnEvent aoe = hider.AddComponent<ActivateOnEvent>();
-        aoe.target = revealer.target;
+        aoe.target = target;
         aoe.setActive = false;
         UnityEventTools.AddPersistentListener(evt, aoe.Activate);
     }

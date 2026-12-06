@@ -24,10 +24,16 @@ public class SolvedBeacon : MonoBehaviour
     private GameObject glow;
     private GameObject pillar;
 
+    // 只有"绑了 watchPickup"的光柱才自动跟随拾取消失；
+    // 碎片一的几根光柱是用 ActivateOnEvent 连线隐藏的（watchPickup 为空），不能被这条逻辑误删。
+    private bool watchesPickup;
+
     private void Start()
     {
         if (asFragmentBeacon) BuildPillar();
         else BuildGlow();
+
+        watchesPickup = watchPickup != null;
 
         if (prism != null)
         {
@@ -42,8 +48,12 @@ public class SolvedBeacon : MonoBehaviour
 
     private void Update()
     {
-        // 碎片被捡走后自动消失（拾取物销毁即触发，不依赖事件连线）
-        if (watchPickup == null) return;
+        // 碎片被捡走后自动消失（拾取物销毁 → 引用变 null）
+        // ★ 判断写反过一次：原来是 watchPickup == null 就 return，等于"碎片还在时把光柱删掉"，
+        //   光柱第一帧就自毁，被藏起来的时候没人发现。现在用 watchesPickup 兜住两种接线方式。
+        if (!watchesPickup) return;
+        if (watchPickup != null) return;
+
         Debug.Log("[Beacon] " + name + " 碎片已被拾取，光柱消失");
         Destroy(gameObject);
     }

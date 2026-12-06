@@ -10,8 +10,9 @@
 //   · 命中持续 holdTime 秒 → 打开机关门（3D 与 2D 门一起）
 
 using UnityEngine;
+using UnityEngine.Events;
 
-public class PrismSliderSwitch : MonoBehaviour
+public class PrismSliderSwitch : CanBeUseBehaviour
 {
     [Header("棱镜")]
     public Transform prism3D;          // 3D 蓝色棱镜（沿 X 往复）
@@ -33,8 +34,13 @@ public class PrismSliderSwitch : MonoBehaviour
     public float holdTime = 3f;        // 命中持续多少秒开门
 
     [Header("门")]
+    [Tooltip("机关自己直接开的门（可空：总门由 LevelMechanismGate 聚合时留空）")]
     public MechanismGate gate3D;
     public MechanismGate gate2D;
+
+    [Header("事件")]
+    [Tooltip("棱镜对准满 holdTime、机关成立的那一刻发一次（锁存，不会重复）")]
+    public UnityEvent onSolved;
 
     [Header("表现")]
     public LineRenderer beam3D;
@@ -55,6 +61,7 @@ public class PrismSliderSwitch : MonoBehaviour
 
     private void Awake()
     {
+        if (onSolved == null) onSolved = new UnityEvent();
         AutoFind();
 
         if (rail != null)
@@ -277,6 +284,7 @@ public class PrismSliderSwitch : MonoBehaviour
 
         // 命中判定
         bool hit = IsHitting();
+        IsAligned = hit;   // 对外暴露实时对齐状态（指示灯读这个，门仍走锁存逻辑）
 
         if (hit && !solved)
         {
@@ -294,6 +302,12 @@ public class PrismSliderSwitch : MonoBehaviour
     private bool lastDim2D = false;
 
     /// <summary>3D 射线可能被挡住；2D 视为无遮挡（只比 X）</summary>
+    /// <summary>
+    /// 棱镜当前是否对准接收器（实时，不锁存）。
+    /// 解开后棱镜依旧可以继续往复，所以这个值会重新变 false——指示灯用它。
+    /// </summary>
+    public bool IsAligned { get; private set; }
+
     private bool IsHitting()
     {
         if (prism3D == null) return false;
@@ -306,6 +320,7 @@ public class PrismSliderSwitch : MonoBehaviour
             return Mathf.Abs(prism2D.position.x - receiver2D.position.x) <= alignTolerance;
         }
 
+        // 设计如此：3D 不判命中，棱镜必须在 2D 世界激活。
         if (receiver3D == null) return false;
 
         Vector3 origin = prism3D.position;
@@ -422,10 +437,14 @@ public class PrismSliderSwitch : MonoBehaviour
         if (solved) return;
         solved = true;
 
-        Debug.Log("[Prism] 激光命中接收器 " + holdTime + " 秒 → 开门");
+        Debug.Log("[Prism] 激光命中接收器 " + holdTime + " 秒 → 机关成立（锁存）");
 
+        // 门是可选的：Act3 的棱镜只是总门三个条件之一，由 LevelMechanismGate 聚合开门，
+        // 这里不能再自己去开别人的门（上一版就是误开了 Act1 的 Gate_203_Prism）。
         if (gate3D != null) gate3D.Open();
         if (gate2D != null) gate2D.Open();
+
+        if (onSolved != null) onSolved.Invoke();
     }
 
     /// <summary>调试/验证：手动切换开关</summary>
@@ -445,6 +464,27 @@ public class PrismSliderSwitch : MonoBehaviour
 
     public bool IsRunning { get { return running; } }
 
+    /// <summary>棱镜机关是否已成立（锁存）。总门的第三个条件读这个，而不是读某扇门开没开。</summary>
+    public bool Solved { get { return solved; } }
+
     /// <summary>调试：直接开门</summary>
     public void ForceSolve() { Solve(); }
+
+    // ---------------- 交互提示（CanBeUse）----------------
+    // 棱镜可以反复调（门开过之后也能继续对准），所以 CanUse 一直是 true。
+
+    public override bool CanUse { get { return handwheel != null; } }
+
+    public override float UseRange { get { return interactRadius; } }
+
+    public override Vector3 UseAnchor
+    {
+        get { return handwheel != null ? handwheel.position + Vector3.up * 0.35f : transform.position; }
+    }
+
+    /// <summary>交互点在 3D 手轮上（本组件挂在根节点），量手轮本身。</summary>
+    public override float DistanceTo(Vector3 worldPoint)
+    {
+        return handwheel == null ? float.MaxValue : Vector3.Distance(worldPoint, handwheel.position);
+    }
 }

@@ -8003,56 +8003,6 @@ Transform:
   - {fileID: 1297538636}
   m_Father: {fileID: 1749065980}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &13857725
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 13857727}
-  - component: {fileID: 13857726}
-  m_Layer: 0
-  m_Name: Revealer_Fragment_Beacon_3D
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &13857726
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 13857725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b93f69f4aeb706049b9d7ef2ab5d2038, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ActivateOnEvent
-  target: {fileID: 575425901}
-  setActive: 1
-  alsoUnlockEcho: 0
-  onApplied:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!4 &13857727
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 13857725}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1900229947}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &13938293
 GameObject:
   m_ObjectHideFlags: 0
@@ -9104,6 +9054,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23ed8b21a0828d24e89632a48dd415dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GearPairMechanism
+  promptRange: 0
+  promptWorld: 0
   driverGear: {fileID: 722290067}
   drivenGear: {fileID: 537940953}
   driver2D: {fileID: 1636642110}
@@ -12491,6 +12443,39 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 32177676}
   m_Mesh: {fileID: -8816930823938535689, guid: 5727ec33a071c8d4484ffc3709e83a93, type: 3}
+--- !u!21 &32915080
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Microsoft YaHei UI
+  m_Shader: {fileID: 10101, guid: 0000000000000000e000000000000000, type: 0}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 1286764596}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats: []
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1 &33172211
 GameObject:
   m_ObjectHideFlags: 0
@@ -44831,7 +44816,7 @@ TextMesh:
   m_FontSize: 36
   m_FontStyle: 1
   m_RichText: 1
-  m_Font: {fileID: 192150767}
+  m_Font: {fileID: 989041407}
   m_Color:
     serializedVersion: 2
     rgba: 4126014207
@@ -44860,7 +44845,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1834253293}
+  - {fileID: 32915080}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -54665,39 +54650,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 192076154}
   m_Mesh: {fileID: 9100521133941408721, guid: 3e41619d6174b9f46a4cad7b5901a169, type: 2}
---- !u!128 &192150767
-Font:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Microsoft YaHei UI
-  serializedVersion: 5
-  m_LineSpacing: 45.720703
-  m_DefaultMaterial: {fileID: 1834253293}
-  m_FontSize: 36
-  m_Texture: {fileID: 947535097}
-  m_AsciiStartOffset: 0
-  m_Tracking: 1
-  m_CharacterSpacing: 0
-  m_CharacterPadding: 1
-  m_ConvertCase: -2
-  m_CharacterRects: []
-  m_KerningValues: []
-  m_PixelScale: 0.1
-  m_FontData: 
-  m_Ascent: 36.5625
-  m_Descent: 0
-  m_DefaultStyle: 0
-  m_FontNames:
-  - Microsoft YaHei UI
-  - Microsoft YaHei
-  - SimHei
-  - Arial
-  m_FallbackFonts: []
-  m_FontRenderingMode: 0
-  m_UseLegacyBoundsCalculation: 0
-  m_ShouldRoundAdvanceValue: 1
 --- !u!1 &192308284
 GameObject:
   m_ObjectHideFlags: 0
@@ -77690,6 +77642,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c7e88867e1548341a1d1bd932cb2aa0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManuscriptItem
+  promptRange: 0
+  promptWorld: 0
   displayName: Cliff_Manuscript
   radius: 3.5
   player: {fileID: 318033181}
@@ -87241,11 +87195,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fe9b289e68112549bbd09a3a9362845, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MechanismLever
+  promptRange: 0
+  promptWorld: 0
   pivot: {fileID: 333190152}
   player: {fileID: 318033181}
   player2D: {fileID: 2128503095}
   interactRadius: 5
   pullAngle: 35
+  oneWay: 1
   onPulled:
     m_PersistentCalls:
       m_Calls:
@@ -87264,6 +87221,7 @@ MonoBehaviour:
   onReleased:
     m_PersistentCalls:
       m_Calls: []
+  logState: 1
 --- !u!1 &333209545
 GameObject:
   m_ObjectHideFlags: 0
@@ -146342,7 +146300,7 @@ TextMesh:
   m_FontSize: 36
   m_FontStyle: 1
   m_RichText: 1
-  m_Font: {fileID: 192150767}
+  m_Font: {fileID: 989041407}
   m_Color:
     serializedVersion: 2
     rgba: 4126014207
@@ -146371,7 +146329,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1834253293}
+  - {fileID: 32915080}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -155591,7 +155549,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SolvedBeacon
   asFragmentBeacon: 1
-  prism: {fileID: 1900229946}
+  prism: {fileID: 0}
   watchPickup: {fileID: 721961477}
   alignedColor: {r: 0.98, g: 0.83, b: 0.35, a: 1}
   solvedColor: {r: 0.35, g: 0.95, b: 0.55, a: 1}
@@ -155604,7 +155562,7 @@ Transform:
   m_GameObject: {fileID: 575425901}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 376.50998, y: 10.2, z: 0.3}
+  m_LocalPosition: {x: 400.75, y: 12.155, z: 0.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -164562,6 +164520,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23ed8b21a0828d24e89632a48dd415dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GearPairMechanism
+  promptRange: 0
+  promptWorld: 0
   driverGear: {fileID: 763650562}
   drivenGear: {fileID: 1654282868}
   driver2D: {fileID: 309652648}
@@ -164574,8 +164534,7 @@ MonoBehaviour:
   interactHeight2D: 1.8
   interactRadius2D: 1.5
   player2D: {fileID: 2128503095}
-  gatesToOpen:
-  - {fileID: 1634740037}
+  gatesToOpen: []
   autoFitRadiusFrom2D: 1
   driverRadius: 1.25
   drivenRadius: 1.25
@@ -166005,6 +165964,7 @@ MonoBehaviour:
   moveLeft: 0
   jump: 0
   attack: 0
+  inputEnabled: 1
 --- !u!1 &595213802
 GameObject:
   m_ObjectHideFlags: 0
@@ -171533,6 +171493,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0734e11f83e9ff24ba761a634deeeaee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  promptRange: 0
+  promptWorld: 0
   itemName: "\u5171\u9E23\u4E4B\u773C"
 --- !u!135 &617978582
 SphereCollider:
@@ -175036,6 +174998,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0734e11f83e9ff24ba761a634deeeaee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  promptRange: 0
+  promptWorld: 0
   itemName: "\u523B\u5EA6\u4E4B\u5FC3"
 --- !u!58 &638945897
 CircleCollider2D:
@@ -192896,56 +192860,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 720352982}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &720497243
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 720497245}
-  - component: {fileID: 720497244}
-  m_Layer: 0
-  m_Name: Prism_RevealFragment_3D
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &720497244
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 720497243}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b93f69f4aeb706049b9d7ef2ab5d2038, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ActivateOnEvent
-  target: {fileID: 721961475}
-  setActive: 1
-  alsoUnlockEcho: 0
-  onApplied:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!4 &720497245
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 720497243}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1900229947}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &720770764
 GameObject:
   m_ObjectHideFlags: 0
@@ -193439,6 +193353,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0734e11f83e9ff24ba761a634deeeaee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  promptRange: 0
+  promptWorld: 0
   itemName: "\u523B\u5EA6\u4E4B\u5FC3"
 --- !u!135 &721961478
 SphereCollider:
@@ -196695,6 +196611,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d68e04568851e2488a7b197b0ebc0ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrowthBridgeMechanism
+  promptRange: 0
+  promptWorld: 0
   waterIn: 1
   growDuration: 1.4
   interactRadius: 4.5
@@ -197112,6 +197030,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c7e88867e1548341a1d1bd932cb2aa0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManuscriptItem
+  promptRange: 0
+  promptWorld: 0
   displayName: Echo_Manuscript
   radius: 3.5
   player: {fileID: 318033181}
@@ -198532,6 +198452,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0734e11f83e9ff24ba761a634deeeaee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
+  promptRange: 0
+  promptWorld: 0
   itemName: "\u5171\u9E23\u4E4B\u773C"
 --- !u!58 &744801516
 CircleCollider2D:
@@ -226936,56 +226858,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 843108517}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &844760556
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 844760558}
-  - component: {fileID: 844760557}
-  m_Layer: 0
-  m_Name: Revealer_Fragment_Beacon_2D
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &844760557
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 844760556}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b93f69f4aeb706049b9d7ef2ab5d2038, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ActivateOnEvent
-  target: {fileID: 1353688466}
-  setActive: 1
-  alsoUnlockEcho: 0
-  onApplied:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!4 &844760558
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 844760556}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1900229947}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &844920839
 GameObject:
   m_ObjectHideFlags: 0
@@ -246801,7 +246673,7 @@ MonoBehaviour:
   seal1_bridge: {fileID: 735247452}
   seal2_gears: {fileID: 589453999}
   seal3_prism: {fileID: 0}
-  gate: {fileID: 1634740037}
+  gate: {fileID: 0}
   debugState: 0
 --- !u!1 &905576034
 GameObject:
@@ -255671,52 +255543,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 947471646}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!28 &947535097
-Texture2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Microsoft YaHei UI
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 4
-  m_Width: 0
-  m_Height: 0
-  m_CompleteImageSize: 0
-  m_MipsStripped: 0
-  m_TextureFormat: 4
-  m_MipCount: 1
-  m_IsReadable: 1
-  m_IsPreProcessed: 0
-  m_IgnoreMipmapLimit: 0
-  m_MipmapLimitGroupName: 
-  m_StreamingMipmaps: 0
-  m_StreamingMipmapsPriority: 0
-  m_VTOnly: 0
-  m_AlphaIsTransparency: 0
-  m_ImageCount: 1
-  m_TextureDimension: 2
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 0
-    m_WrapV: 0
-    m_WrapW: 0
-  m_LightmapFormat: 0
-  m_ColorSpace: 1
-  m_PlatformBlob: 
-  image data: 0
-  _typelessdata: 
-  m_StreamData:
-    serializedVersion: 2
-    offset: 0
-    size: 0
-    path: 
 --- !u!1 &947893079
 GameObject:
   m_ObjectHideFlags: 0
@@ -270218,6 +270044,39 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 988746674}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!128 &989041407
+Font:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Microsoft YaHei UI
+  serializedVersion: 5
+  m_LineSpacing: 45.720703
+  m_DefaultMaterial: {fileID: 32915080}
+  m_FontSize: 36
+  m_Texture: {fileID: 1286764596}
+  m_AsciiStartOffset: 0
+  m_Tracking: 1
+  m_CharacterSpacing: 0
+  m_CharacterPadding: 1
+  m_ConvertCase: -2
+  m_CharacterRects: []
+  m_KerningValues: []
+  m_PixelScale: 0.1
+  m_FontData: 
+  m_Ascent: 36.5625
+  m_Descent: 0
+  m_DefaultStyle: 0
+  m_FontNames:
+  - Microsoft YaHei UI
+  - Microsoft YaHei
+  - SimHei
+  - Arial
+  m_FallbackFonts: []
+  m_FontRenderingMode: 0
+  m_UseLegacyBoundsCalculation: 0
+  m_ShouldRoundAdvanceValue: 1
 --- !u!1 &989127961
 GameObject:
   m_ObjectHideFlags: 0
@@ -270518,7 +270377,7 @@ Transform:
   m_GameObject: {fileID: 990000011}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -30.5, y: 3.12, z: 200}
+  m_LocalPosition: {x: -27.826748, y: 2.638859, z: 0.0000002970919}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -292250,6 +292109,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c7e88867e1548341a1d1bd932cb2aa0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManuscriptItem
+  promptRange: 0
+  promptWorld: 0
   displayName: Manuscript_02_Pedestal
   radius: 3.5
   player: {fileID: 318033181}
@@ -302320,6 +302181,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a7710eef2e83c34ab6b4927e0d41da7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrismSliderSwitch
+  promptRange: 0
+  promptWorld: 0
   prism3D: {fileID: 439616203}
   prism2D: {fileID: 1828169921}
   rail: {fileID: 1488944715}
@@ -302331,8 +302194,11 @@ MonoBehaviour:
   moveSpeed: 2.5
   alignTolerance: 1.2
   holdTime: 3
-  gate3D: {fileID: 258140711}
+  gate3D: {fileID: 0}
   gate2D: {fileID: 0}
+  onSolved:
+    m_PersistentCalls:
+      m_Calls: []
   beam3D: {fileID: 0}
   beam2D: {fileID: 0}
   beamLength: 100
@@ -366712,6 +366578,52 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1286564381}
   m_Mesh: {fileID: -899270956830858322, guid: 3e41619d6174b9f46a4cad7b5901a169, type: 2}
+--- !u!28 &1286764596
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Microsoft YaHei UI
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 0
+  m_Height: 0
+  m_CompleteImageSize: 0
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 0
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 0
+    m_WrapV: 0
+    m_WrapW: 0
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 0
+  _typelessdata: 
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
 --- !u!1 &1287227459
 GameObject:
   m_ObjectHideFlags: 0
@@ -367888,6 +367800,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c7e88867e1548341a1d1bd932cb2aa0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManuscriptItem
+  promptRange: 0
+  promptWorld: 0
   displayName: Manuscript_Winch_Wing
   radius: 3.5
   player: {fileID: 318033181}
@@ -386839,7 +386753,7 @@ Transform:
   m_GameObject: {fileID: 1353688466}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 379, y: 10.199999, z: 200.58}
+  m_LocalPosition: {x: 400.75, y: 12.155, z: 200.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -386858,7 +386772,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SolvedBeacon
   asFragmentBeacon: 1
-  prism: {fileID: 1900229946}
+  prism: {fileID: 0}
   watchPickup: {fileID: 638945896}
   alignedColor: {r: 0.98, g: 0.83, b: 0.35, a: 1}
   solvedColor: {r: 0.35, g: 0.95, b: 0.55, a: 1}
@@ -458408,7 +458322,7 @@ TextMesh:
   m_FontSize: 36
   m_FontStyle: 1
   m_RichText: 1
-  m_Font: {fileID: 192150767}
+  m_Font: {fileID: 989041407}
   m_Color:
     serializedVersion: 2
     rgba: 4126014207
@@ -458437,7 +458351,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1834253293}
+  - {fileID: 32915080}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -475586,7 +475500,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelMechanismGate
   gearLever: {fileID: 1952760870}
-  prismGate: {fileID: 258140711}
+  prismGate: {fileID: 0}
+  prismSwitchRef: {fileID: 1052826563}
   plate2D: {fileID: 2014863028}
   plate3D_A: {fileID: 1642483635}
   plate3D_C: {fileID: 25616096}
@@ -475595,6 +475510,10 @@ MonoBehaviour:
   logState: 1
   standHeight: 2.5
   edgeTolerance: 0.4
+  plateRadius2D: 3.5
+  plateRadius3D: 1.8
+  plateHeight2D: 4
+  plateHeight3D: 2.5
 --- !u!114 &1634740040
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -483700,6 +483619,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c7e88867e1548341a1d1bd932cb2aa0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManuscriptItem
+  promptRange: 0
+  promptWorld: 0
   displayName: Left_Manuscript_Lookout
   radius: 3.5
   player: {fileID: 318033181}
@@ -496695,6 +496616,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d68e04568851e2488a7b197b0ebc0ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrowthBridgeMechanism
+  promptRange: 0
+  promptWorld: 0
   waterIn: 1
   growDuration: 1.2
   interactRadius: 4
@@ -499251,6 +499174,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c7e88867e1548341a1d1bd932cb2aa0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManuscriptItem
+  promptRange: 0
+  promptWorld: 0
   displayName: Manuscript_Vista
   radius: 3.5
   player: {fileID: 318033181}
@@ -500131,11 +500056,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fe9b289e68112549bbd09a3a9362845, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MechanismLever
+  promptRange: 0
+  promptWorld: 0
   pivot: {fileID: 1741098921}
   player: {fileID: 318033181}
   player2D: {fileID: 2128503095}
   interactRadius: 4
   pullAngle: 35
+  oneWay: 1
   onPulled:
     m_PersistentCalls:
       m_Calls:
@@ -500154,6 +500082,7 @@ MonoBehaviour:
   onReleased:
     m_PersistentCalls:
       m_Calls: []
+  logState: 1
 --- !u!1 &1741217949
 GameObject:
   m_ObjectHideFlags: 0
@@ -511726,56 +511655,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1788045644}
   m_Mesh: {fileID: -8816930823938535689, guid: 5727ec33a071c8d4484ffc3709e83a93, type: 3}
---- !u!1 &1788280141
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1788280143}
-  - component: {fileID: 1788280142}
-  m_Layer: 0
-  m_Name: Prism_RevealFragment_2D
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1788280142
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1788280141}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b93f69f4aeb706049b9d7ef2ab5d2038, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ActivateOnEvent
-  target: {fileID: 638945894}
-  setActive: 1
-  alsoUnlockEcho: 0
-  onApplied:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!4 &1788280143
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1788280141}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1900229947}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1789016443
 GameObject:
   m_ObjectHideFlags: 0
@@ -523962,39 +523841,6 @@ Transform:
   - {fileID: 340944141}
   m_Father: {fileID: 1611872385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!21 &1834253293
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Microsoft YaHei UI
-  m_Shader: {fileID: 10101, guid: 0000000000000000e000000000000000, type: 0}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - _MainTex:
-        m_Texture: {fileID: 947535097}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats: []
-    m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1 &1834633346
 GameObject:
   m_ObjectHideFlags: 0
@@ -541703,6 +541549,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d50b9d2814df21c4193e219069490f04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MirrorSliderMechanism
+  promptRange: 0
+  promptWorld: 0
   stepX: 2.5
   alignTolerance: 2.5
   holdTime: 0.25
@@ -541725,54 +541573,6 @@ MonoBehaviour:
   onSolved:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1788280142}
-        m_TargetAssemblyTypeName: ActivateOnEvent, Assembly-CSharp
-        m_MethodName: Activate
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 720497244}
-        m_TargetAssemblyTypeName: ActivateOnEvent, Assembly-CSharp
-        m_MethodName: Activate
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 844760557}
-        m_TargetAssemblyTypeName: ActivateOnEvent, Assembly-CSharp
-        m_MethodName: Activate
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 13857726}
-        m_TargetAssemblyTypeName: ActivateOnEvent, Assembly-CSharp
-        m_MethodName: Activate
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: 
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 258140711}
         m_TargetAssemblyTypeName: MechanismGate, Assembly-CSharp
         m_MethodName: Open
@@ -541798,10 +541598,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 720497245}
-  - {fileID: 13857727}
-  - {fileID: 1788280143}
-  - {fileID: 844760558}
   - {fileID: 66149685}
   - {fileID: 1802721179}
   - {fileID: 911386765}
@@ -541823,6 +541619,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a7710eef2e83c34ab6b4927e0d41da7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrismSliderSwitch
+  promptRange: 0
+  promptWorld: 0
   prism3D: {fileID: 1328141863}
   prism2D: {fileID: 777005294}
   rail: {fileID: 476457978}
@@ -541836,6 +541634,9 @@ MonoBehaviour:
   holdTime: 3
   gate3D: {fileID: 258140711}
   gate2D: {fileID: 0}
+  onSolved:
+    m_PersistentCalls:
+      m_Calls: []
   beam3D: {fileID: 0}
   beam2D: {fileID: 0}
   beamLength: 100
@@ -555758,11 +555559,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3fe9b289e68112549bbd09a3a9362845, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MechanismLever
+  promptRange: 0
+  promptWorld: 0
   pivot: {fileID: 646290996}
   player: {fileID: 318033181}
   player2D: {fileID: 2128503095}
   interactRadius: 4
   pullAngle: 35
+  oneWay: 1
   onPulled:
     m_PersistentCalls:
       m_Calls:
@@ -555781,6 +555585,7 @@ MonoBehaviour:
   onReleased:
     m_PersistentCalls:
       m_Calls: []
+  logState: 1
 --- !u!65 &1952760869
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -555814,6 +555619,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8696e3ff74d45494e9db7814e5c8de6b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelGearLever
+  promptRange: 0
+  promptWorld: 0
   gearA: {fileID: 1302409146}
   gearB: {fileID: 408732542}
   gearSpeed: 90
@@ -621464,7 +621271,6 @@ GameObject:
   - component: {fileID: 2118923354}
   - component: {fileID: 2118923355}
   - component: {fileID: 2118923356}
-  - component: {fileID: 2118923357}
   m_Layer: 0
   m_Name: Gate_205_Echo
   m_TagString: Untagged
@@ -621580,28 +621386,6 @@ MonoBehaviour:
   bodyHeight: 2.5
   edgeTolerance: 0.35
   logState: 1
---- !u!114 &2118923357
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2118923351}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d521b5fa93c661e43ba852550062dcee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelMechanismGate
-  gearLever: {fileID: 0}
-  prismGate: {fileID: 258140711}
-  plate2D: {fileID: 0}
-  plate3D_A: {fileID: 0}
-  plate3D_C: {fileID: 0}
-  masterGate: {fileID: 2118923352}
-  revealWhenDone: {fileID: 1959935674}
-  logState: 1
-  standHeight: 2.5
-  edgeTolerance: 0.4
 --- !u!1001 &2118939844
 PrefabInstance:
   m_ObjectHideFlags: 0

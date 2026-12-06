@@ -14,7 +14,11 @@ public class LevelMechanismGate : MonoBehaviour
     public LevelGearLever gearLever;
 
     [Header("棱镜")]
+    [Tooltip("旧口径：读棱镜门是否已开。新实现请改用 prismSwitchRef")]
     public MechanismGate prismGate;
+
+    [Tooltip("棱镜开关（PrismSliderSwitch）：填了就按它的锁存 Solved 判定，优先于 prismGate")]
+    public PrismSliderSwitch prismSwitchRef;
 
     [Header("压力板（用 Transform 直接判定）")]
     [Tooltip("2D 那块（残影踩）")]
@@ -38,10 +42,75 @@ public class LevelMechanismGate : MonoBehaviour
     public float standHeight = 2.5f;
     public float edgeTolerance = 0.4f;
 
+    [Header("压力板判定范围")]
+    [Tooltip("2D 板半径（只比 X/Y，2D 平面放宽一点）")]
+    public float plateRadius2D = 3.5f;
+
+    [Tooltip("3D 板半径（X/Z）：必须真的站上去，别放太大")]
+    public float plateRadius3D = 1.8f;
+
+    [Tooltip("2D 板高度容差")]
+    public float plateHeight2D = 4.0f;
+
+    [Tooltip("3D 板高度容差")]
+    public float plateHeight3D = 2.5f;
+
     private float logTimer;
 
     public bool GearDone { get { return gearLever != null && (gearLever.Activated || gearLever.IsSpinning); } }
-    public bool PrismDone { get { return prismGate != null && prismGate.IsOpen; } }
+
+    /// <summary>
+    /// 棱镜条件。优先读棱镜开关自己的锁存 Solved（新实现 PrismSliderSwitch）；
+    /// 没填 prismSwitchRef 时才退回"棱镜门是否已开"的旧口径。
+    /// 上一版把 Act3 的棱镜条件接成 Act1 的 Gate_203_Prism，于是 Act1 的棱镜一解开，
+    /// Act3 的棱镜灯也跟着亮了——判据错位，不是表现问题。
+    /// </summary>
+    public bool PrismDone
+    {
+        get
+        {
+            if (prismSwitchRef != null) return prismSwitchRef.Solved;
+            return prismGate != null && prismGate.IsOpen;
+        }
+    }
+
+    private PrismSliderSwitch ResolvePrismSwitch()
+    {
+        if (prismSwitchResolved) return prismSwitch;
+        prismSwitchResolved = true;
+
+        prismSwitch = prismSwitchRef;
+        if (prismSwitch == null && prismGate != null)
+            prismSwitch = prismGate.GetComponentInParent<PrismSliderSwitch>();
+
+        return prismSwitch;
+    }
+
+    /// <summary>
+    /// 棱镜"实时对齐"状态（不锁存）。棱镜按设计只在 2D 世界能命中，
+    /// 所以 3D 下这里一直是 false，这是正常表现。
+    /// </summary>
+    public bool PrismAligned
+    {
+        get
+        {
+            PrismSliderSwitch sw = ResolvePrismSwitch();
+            if (sw == null) return false;
+            return sw.IsAligned;
+        }
+    }
+
+    /// <summary>
+    /// 棱镜格子的指示灯：机关完成（锁存，2D 激活后永久成立）或当前正对准，两者满足其一就亮。
+    /// 机关没完成、也没对准时必须灭——这是"灯跟着机关走"的唯一口径。
+    /// </summary>
+    public bool PrismLit
+    {
+        get { return PrismDone || PrismAligned; }
+    }
+
+    private PrismSliderSwitch prismSwitch;
+    private bool prismSwitchResolved;
 
     /// <summary>2D 板被踩 → 视为 A 板被踩；然后 A 与 C 同时成立才算过</summary>
     public bool PlateDone { get { return (OnPlate(plate2D) || OnPlate(plate3D_A)) && OnPlate(plate3D_C); } }
@@ -81,8 +150,8 @@ public class LevelMechanismGate : MonoBehaviour
         if (plate == null) return false;
 
         bool is2DPlate = plate.position.z > 100f;
-        float r = 3.5f;
-        float h = 4.0f;
+        float r = is2DPlate ? plateRadius2D : plateRadius3D;
+        float h = is2DPlate ? plateHeight2D : plateHeight3D;
 
         Vector3 center = plate.position;
         foreach (var t in PlateProximity.Near(center.x-r,center.x+r))
