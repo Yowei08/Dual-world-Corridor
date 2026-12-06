@@ -1,0 +1,26 @@
+2D 小怪 21 个，3D 小怪 35 个
+2D 玩家 z = 200.00
+
+✓ Sentinel_Shield  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Shield (327.2, 8.0, -5.8)
+✓ Sentinel_Pendulum_Visual  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Pendulum_Visual (328.0, 6.9, -5.8)
+✓ Sentinel_Body  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Body (328.0, 6.9, -5.8)
+✓ Sentinel_Pendulum  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Pendulum (69.5, 4.5, 7.0)
+✓ Sentinel_Head  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Head (69.5, 5.6, 7.0)
+✓ Sentinel_Shield  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Shield (327.2, 8.0, -5.8)
+跳过（已处理）: Sentinel_A
+✓ Sentinel_PendulumGlow  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_PendulumGlow (328.0, 7.3, -5.8)
+✓ Sentinel_BrokenHalo  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_BrokenHalo (328.3, 8.6, -5.8)
+✓ Sentinel_Pendulum  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Pendulum (69.5, 4.5, 7.0)
+✓ Sentinel_BrokenHalo  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_BrokenHalo (328.3, 8.6, -5.8)
+✓ Sentinel_GyroRing  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_GyroRing (64.5, 4.4, -7.3)
+✓ Sentinel_Head  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Head (69.5, 5.6, 7.0)
+✓ Sentinel_EyeGlow  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_EyeGlow (327.7, 8.7, -5.8)
+✓ Sentinel_Body  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Body (328.0, 6.9, -5.8)
+✓ Sentinel_GyroRing  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_GyroRing (64.5, 4.4, -7.3)
+✓ Sentinel_Pendulum_Visual  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_Pendulum_Visual (328.0, 6.9, -5.8)
+✓ Sentinel_B  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_B (69.5, 4.0, 7.0)
+✓ Sentinel_EyeGlow  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_EyeGlow (327.7, 8.7, -5.8)
+⚠ Shield_Sentinel_2D_Projection：2D 已加碰撞，但没找到 3D 对应物
+✓ Sentinel_PendulumGlow  ←  BoxCollider2D 1.2×4 (Wall)，z=200.0    ↔  3D: Sentinel_PendulumGlow (328.0, 7.3, -5.8)
+
+处理完成: 19 组

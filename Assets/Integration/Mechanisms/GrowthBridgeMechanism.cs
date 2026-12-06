@@ -7,6 +7,7 @@
 // 流程：2D 靠近树苗按 E 浇水 → 2D 玻璃碰撞立刻关、0.15 s 后隐藏
 //       → 切回 3D，树桥从无到有长出来，长满后可通行
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -40,6 +41,8 @@ public class GrowthBridgeMechanism : MonoBehaviour
     public Collider[] extraBridgeColliders;
     [Tooltip("跟着树桥一起隐藏/出现的装饰件（例如白模里的树台、栏杆）")]
     public Transform[] extraVisuals;
+
+
 
     [Header("事件")]
     public UnityEvent onWatered;

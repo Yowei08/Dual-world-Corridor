@@ -13,6 +13,13 @@ public static class GuardDropFactory
 
     private static Sprite circleSprite;
 
+    /// <summary>掉落物被拾取（参数为 dropId）。机关门等可以订阅它。</summary>
+    public static event System.Action<string> OnCollected;
+
+    /// <summary>拾取计数（给"轮询式"的门用，避免事件订阅时序问题）</summary>
+    public static int CollectedCount { get; private set; }
+    public static string LastCollectedId { get; private set; }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnPlay()
     {
@@ -26,8 +33,8 @@ public static class GuardDropFactory
     public static void SpawnShieldDrop(Vector3 position, string guardId)
     {
         string dropId = $"ShieldDrop_{guardId}";
+        // 掉落只生成 3D 一份（2D 世界里不再出现拾取物）
         Create3DDrop(position, $"Shield_Drop_{guardId}", ShieldColor, dropId);
-        Create2DDrop(position, $"Shield_Drop_2D_{guardId}", ShieldColor, dropId);
     }
 
     /// <summary>
@@ -41,6 +48,11 @@ public static class GuardDropFactory
         }
 
         activeDrops.Remove(dropId);
+
+        CollectedCount++;
+        LastCollectedId = dropId;
+
+        if (OnCollected != null) OnCollected(dropId);
 
         for (int i = 0; i < drops.Count; i++)
         {
@@ -59,18 +71,21 @@ public static class GuardDropFactory
         Color color,
         string dropId)
     {
-        GameObject drop = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        drop.name = dropName;
+        GameObject drop = new GameObject(dropName);
         drop.transform.position = position + Vector3.up * 1.2f;
-        drop.transform.localScale = Vector3.one * 0.6f;
 
-        SphereCollider collider = drop.GetComponent<SphereCollider>();
-        if (collider != null)
-        {
-            collider.isTrigger = true;
-        }
+        // 钥匙造型（程序化网格）
+        KeyDropModel.Build(drop.transform, color, 2.0f);
 
-        ColorRenderer(drop.GetComponent<Renderer>(), color);
+        // 拾取触发范围
+        SphereCollider collider = drop.AddComponent<SphereCollider>();
+        collider.radius = 0.7f;
+        collider.isTrigger = true;
+        collider.center = new Vector3(0f, 0f, 0.1f);
+
+        // 缓慢自转，容易被注意到
+        drop.AddComponent<DropSpinner>();
+
         AttachPickup(drop, dropId);
     }
 

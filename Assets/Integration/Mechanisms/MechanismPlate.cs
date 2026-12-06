@@ -14,6 +14,9 @@ public class MechanismPlate : MonoBehaviour
     public float requiredWeight = 1f;
     public bool latch = false;
 
+    [Tooltip("忽略维度限制：2D 残余（残影）踩着时切回 3D 仍保持按下")]
+    public bool ignoreDimension = false;
+
     [Header("表现")]
     public Transform plateVisual;
     public float pressDepth = 0.08f;
@@ -33,6 +36,7 @@ public class MechanismPlate : MonoBehaviour
     public float scanInterval = 0.1f;
 
     private float scanTimer;
+    private bool forced;   // 被外部（2D 对应板）强制压下
     private readonly List<IMechanismWeight> inside = new List<IMechanismWeight>();
     private Vector3 visualHome;
     private MaterialPropertyBlock mpb;
@@ -109,7 +113,7 @@ public class MechanismPlate : MonoBehaviour
         for (int i = inside.Count - 1; i >= 0; i--)
         {
             IMechanismWeight w = inside[i];
-            if (w == null) { inside.RemoveAt(i); changed = true; continue; }
+            if (IsDead(w)) { inside.RemoveAt(i); changed = true; continue; }
 
             Component c = w as Component;
             if (c == null) continue;
@@ -135,10 +139,15 @@ public class MechanismPlate : MonoBehaviour
             changed = true;
         }
 
-        if (changed) Refresh();
+        // 每轮扫描都重算一次：位置判定（玩家/残影站在板上）不依赖触发体事件，
+        // 只在 changed 时刷新会导致"人已经站上去但 IsPressed 一直是 false"。
+        Refresh();
     }
 
-    /// <summary>重新统计一次（重量被销毁、被移出维度时也可手动调用）。</summary>
+    /// <summary>
+    /// 真正判定一次：触发体重 + 外部强制 + 位置兜底（玩家/残影站在板上）。
+    /// ignoreDimension = true 时不受当前维度限制（2D 板被残影踩着，切回 3D 也要保持 true）。
+    /// </summary>
     public void Refresh()
     {
         if (latch && IsPressed) return;
@@ -147,11 +156,15 @@ public class MechanismPlate : MonoBehaviour
         for (int i = inside.Count - 1; i >= 0; i--)
         {
             IMechanismWeight w = inside[i];
-            if (w == null) { inside.RemoveAt(i); continue; }
+            if (IsDead(w)) { inside.RemoveAt(i); continue; }
             if (w.Counts) sum += w.Weight;
         }
 
-        bool now = sum >= requiredWeight && DimensionState.ActiveIn(activeIn);
+        bool weightDown = sum >= requiredWeight;
+        bool bodyDown = PlateProximity.Occupied(this);
+        bool dimensionOk = ignoreDimension || DimensionState.ActiveIn(activeIn);
+
+        bool now = (weightDown || forced || bodyDown) && dimensionOk;
         if (now == IsPressed) return;
 
         IsPressed = now;
@@ -162,11 +175,38 @@ public class MechanismPlate : MonoBehaviour
         else { if (onReleased != null) onReleased.Invoke(); }
     }
 
+    /// <summary>
+    /// 重量是否已经失效。接口变量 == null 只能判断"引用为空"，
+    /// 对已 Destroy 的 MonoBehaviour 仍是非空引用，访问其属性会抛 MissingReferenceException。
+    /// </summary>
+    private static bool IsDead(IMechanismWeight w)
+    {
+        if (w == null) return true;
+
+        UnityEngine.Object o = w as UnityEngine.Object;
+        if (o == null) return true;          // 已被销毁
+        return false;
+    }
+
     public void ForceRelease()
     {
         inside.Clear();
+        forced = false;
         Refresh();
     }
+
+    /// <summary>
+    /// 外部强制压下/抬起：2D 对应板被踩时，把 3D 这块也视为被踩。
+    /// 用于「2D 残影踩一块 + 玩家在 3D 踩另一块 → 两块都满足 → 开门」的双板机关。
+    /// </summary>
+    public void ForcePress(bool on)
+    {
+        forced = on;
+        Refresh();
+    }
+
+    /// <summary>当前是否被外部强制压下</summary>
+    public bool IsForced { get { return forced; } }
 
     private void Paint(Color c)
     {

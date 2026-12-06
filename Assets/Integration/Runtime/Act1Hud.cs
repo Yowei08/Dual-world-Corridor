@@ -153,9 +153,21 @@ public class Act1Hud : MonoBehaviour
         }
         else sb.AppendLine("  —");
 
-        GameObject frag2 = GameObject.Find("Fragment_02");
+        // 碎片二可能被隐藏（未放置 / 棱镜未导通），GameObject.Find 对 inactive 返回 null，
+        // 之前因此每次开局都误报"已拾取"。这里按 inactive 也一起找。
+        GameObject frag2 = null;
+        foreach (var g in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (g != null && g.name == "Fragment_02") { frag2 = g; break; }
+        }
+
+        string frag2State;
+        if (frag2 == null) frag2State = "已拾取（对象已销毁）";
+        else if (!frag2.activeInHierarchy) frag2State = "未放置 / 隐藏";
+        else frag2State = "已出现（走过去按 E）";
+
         sb.AppendLine("--- 2.03 碎片二【刻度之心】---   "
-            + (frag2 == null ? "已拾取" : (frag2.activeInHierarchy ? "已出现（走过去按 E）" : "隐藏（棱镜未导通）"))
+            + frag2State
             + "   残影: " + (AbilityState.Echo ? "✅ 已解锁" : "未解锁"));
 
         sb.AppendLine("--- 手稿 / 存档点 ---   手稿: " + ManuscriptRegistry.Collected + " / " + ManuscriptRegistry.Total
