@@ -367,17 +367,18 @@ namespace Timeworn.EditorTools.RoadDressing
                     }
                     else
                     {
-                        curb     = new Color(0.91f, 0.71f, 0.54f); // Workshop_P_Wall
-                        paver    = new Color(0.90f, 0.71f, 0.53f); // Workshop_P_Floor
-                        pillar   = new Color(0.96f, 0.87f, 0.74f); // Warm light trim
-                        runner   = new Color(0.77f, 0.56f, 0.30f); // Workshop_P_Brass
-                        metal    = new Color(0.92f, 0.69f, 0.51f); // Workshop_P_RoofTrim
-                        arch     = new Color(0.77f, 0.51f, 0.45f); // Workshop_P_WallDark
-                        rubble   = new Color(0.82f, 0.60f, 0.51f); // Workshop_P_Stone
-                        glow     = new Color(0.54f, 0.85f, 0.87f); // Workshop_P_Cyan
-                        moss     = new Color(0.52f, 0.73f, 0.67f); // Workshop_P_PaleMint
-                        coolTint = new Color(0.84f, 0.86f, 0.88f);
-                        mistTint = new Color(0.82f, 0.86f, 0.88f);
+                        // Act 2 2D Past: Celadon-Jade & Warm Brass Clockwork Workshop
+                        curb     = new Color(0.56f, 0.76f, 0.71f); // Celadon stone wall
+                        paver    = new Color(0.79f, 0.86f, 0.82f); // Pale jade-ivory floor
+                        pillar   = new Color(0.92f, 0.95f, 0.90f); // Ivory-mint trim
+                        runner   = new Color(0.84f, 0.62f, 0.28f); // Warm workshop brass runner
+                        metal    = new Color(0.90f, 0.71f, 0.35f); // Polished antique brass
+                        arch     = new Color(0.38f, 0.59f, 0.56f); // Deep verdigris pilaster
+                        rubble   = new Color(0.67f, 0.80f, 0.75f); // Pale celadon masonry
+                        glow     = new Color(0.42f, 0.88f, 0.88f); // Luminous teal lantern
+                        moss     = new Color(0.45f, 0.74f, 0.62f); // Verdigris foliage
+                        coolTint = new Color(0.75f, 0.87f, 0.85f);
+                        mistTint = new Color(0.72f, 0.86f, 0.84f);
                     }
                     break;
 
@@ -398,17 +399,18 @@ namespace Timeworn.EditorTools.RoadDressing
                     }
                     else
                     {
-                        curb     = new Color(0.93f, 0.78f, 0.62f); // A3_P_Wall
-                        paver    = new Color(0.91f, 0.73f, 0.59f); // A3_P_Floor
-                        pillar   = new Color(1.00f, 0.95f, 0.84f); // A3_P_Edge
-                        runner   = new Color(0.78f, 0.48f, 0.49f); // A3_P_Roof / Rose accent
-                        metal    = new Color(0.90f, 0.70f, 0.36f); // A3_P_Gold
-                        arch     = new Color(0.90f, 0.63f, 0.68f); // A3_P_Rose
-                        rubble   = new Color(0.86f, 0.58f, 0.64f); // A3_P_RoseGlass
-                        glow     = new Color(0.59f, 0.87f, 0.87f); // A3_P_Cyan
-                        moss     = new Color(0.57f, 0.74f, 0.71f); // A3_P_MintGlass
-                        coolTint = new Color(0.85f, 0.84f, 0.92f);
-                        mistTint = new Color(0.84f, 0.85f, 0.92f);
+                        // Act 3 2D Past: Twilight Lavender-Mauve & Dusk Rose Archives
+                        curb     = new Color(0.72f, 0.61f, 0.77f); // Soft lavender-mauve stone
+                        paver    = new Color(0.88f, 0.80f, 0.87f); // Pale lilac-ivory floor
+                        pillar   = new Color(0.97f, 0.92f, 0.96f); // Moonlit pearl-rose edge
+                        runner   = new Color(0.76f, 0.39f, 0.50f); // Dusk rose-crimson carpet
+                        metal    = new Color(0.92f, 0.75f, 0.42f); // Champagne antique gold
+                        arch     = new Color(0.53f, 0.41f, 0.62f); // Deep twilight violet arch
+                        rubble   = new Color(0.80f, 0.63f, 0.72f); // Dusty rose masonry
+                        glow     = new Color(0.94f, 0.66f, 0.78f); // Warm rose-lantern glow
+                        moss     = new Color(0.56f, 0.72f, 0.75f); // Silver-teal archive leaf
+                        coolTint = new Color(0.79f, 0.72f, 0.86f);
+                        mistTint = new Color(0.76f, 0.68f, 0.84f);
                     }
                     break;
 
@@ -429,17 +431,18 @@ namespace Timeworn.EditorTools.RoadDressing
                     }
                     else
                     {
-                        curb     = new Color(0.95f, 0.77f, 0.65f); // A4_P_Wall
-                        paver    = new Color(0.91f, 0.73f, 0.59f); // A4_P_Floor
-                        pillar   = new Color(1.00f, 0.95f, 0.84f); // A4_P_Edge
-                        runner   = new Color(0.95f, 0.73f, 0.34f); // A4_P_Gold
-                        metal    = new Color(0.95f, 0.73f, 0.34f); // A4_P_Gold
-                        arch     = new Color(0.90f, 0.63f, 0.68f); // A4_P_Rose
-                        rubble   = new Color(0.78f, 0.48f, 0.53f); // A4_P_Roof
-                        glow     = new Color(0.59f, 0.87f, 0.87f); // A4_P_Cyan
-                        moss     = new Color(0.43f, 0.69f, 0.60f); // A4_P_Leaf
-                        coolTint = new Color(0.86f, 0.85f, 0.93f);
-                        mistTint = new Color(0.85f, 0.86f, 0.93f);
+                        // Act 4 2D Past: Celestial Pearl-Ivory, Royal Indigo & Radiant Gold
+                        curb     = new Color(0.90f, 0.92f, 0.97f); // Luminous pearl-ivory marble
+                        paver    = new Color(0.96f, 0.95f, 0.91f); // Gilded alabaster floor
+                        pillar   = new Color(0.99f, 0.99f, 1.00f); // Pure starlight white trim
+                        runner   = new Color(0.28f, 0.36f, 0.62f); // Royal celestial indigo carpet
+                        metal    = new Color(0.97f, 0.79f, 0.32f); // Radiant sacred gold
+                        arch     = new Color(0.34f, 0.43f, 0.68f); // Starlight indigo arch
+                        rubble   = new Color(0.80f, 0.84f, 0.93f); // Silver-blue stone
+                        glow     = new Color(0.99f, 0.88f, 0.46f); // Golden starlight glow
+                        moss     = new Color(0.54f, 0.78f, 0.86f); // Ethereal sky-cyan foliage
+                        coolTint = new Color(0.74f, 0.81f, 0.95f);
+                        mistTint = new Color(0.68f, 0.76f, 0.92f);
                     }
                     break;
             }

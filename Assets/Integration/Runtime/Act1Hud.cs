@@ -22,6 +22,8 @@ public class Act1Hud : MonoBehaviour
     private Text label;
     private Transform p3, p2;
     private Transform cutPoint;
+    private GameObject fragment2;
+    private float nextHudRefresh, nextFragmentLookup;
 
     private void Start()
     {
@@ -46,7 +48,6 @@ public class Act1Hud : MonoBehaviour
     private void Update()
     {
         if (label == null) return;
-        ResolvePlayers();
 
         // 调试键：G 强制开 2.01 的门，H 关门（用于区分"门坏了"还是"谜题没解"）
         if (Input.GetKeyDown(KeyCode.G) && gate201 != null)
@@ -60,6 +61,9 @@ public class Act1Hud : MonoBehaviour
             Debug.Log("[Debug] 强制关闭 2.01 中门");
         }
 
+        if (Time.unscaledTime < nextHudRefresh || !label.isActiveAndEnabled) return;
+        nextHudRefresh = Time.unscaledTime + 0.25f;
+        ResolvePlayers();
         label.text = Build();
     }
 
@@ -155,15 +159,16 @@ public class Act1Hud : MonoBehaviour
 
         // 碎片二可能被隐藏（未放置 / 棱镜未导通），GameObject.Find 对 inactive 返回 null，
         // 之前因此每次开局都误报"已拾取"。这里按 inactive 也一起找。
-        GameObject frag2 = null;
-        foreach (var g in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        if (fragment2 == null && Time.unscaledTime >= nextFragmentLookup)
         {
-            if (g != null && g.name == "Fragment_02") { frag2 = g; break; }
+            nextFragmentLookup = Time.unscaledTime + 2f;
+            foreach (var g in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (g.name == "Fragment_02") { fragment2 = g; break; }
         }
 
         string frag2State;
-        if (frag2 == null) frag2State = "已拾取（对象已销毁）";
-        else if (!frag2.activeInHierarchy) frag2State = "未放置 / 隐藏";
+        if (fragment2 == null) frag2State = "已拾取（对象已销毁）";
+        else if (!fragment2.activeInHierarchy) frag2State = "未放置 / 隐藏";
         else frag2State = "已出现（走过去按 E）";
 
         sb.AppendLine("--- 2.03 碎片二【刻度之心】---   "

@@ -25,9 +25,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.42745098, g: 0.6901961, b: 0.6, a: 1}
+    - _BaseColor: {r: 0.47058824, g: 0.69803923, b: 0.8, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-8801466785436576283
@@ -55,7 +60,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0.37
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
     - _BaseColor: {r: 0.6784314, g: 0.28627452, b: 0.40392157, a: 1}
   m_BuildTextureStacks: []
@@ -85,9 +95,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.9098039, g: 0.7254902, b: 0.5882353, a: 1}
+    - _BaseColor: {r: 0.96862745, g: 0.95686275, b: 0.91764706, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-8517863977951265542
@@ -115,9 +130,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.7764706, g: 0.48235294, b: 0.53333336, a: 1}
+    - _BaseColor: {r: 0.22352941, g: 0.28627452, b: 0.50980395, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-8454586045883436458
@@ -235,9 +255,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5825439815657181051
@@ -265,9 +290,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.70980394, g: 0.4862745, b: 0.5019608, a: 1}
+    - _BaseColor: {r: 0.30588236, g: 0.37254903, b: 0.5882353, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5568981559209932094
@@ -295,9 +325,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.9490196, g: 0.73333335, b: 0.3372549, a: 1}
+    - _BaseColor: {r: 0.96862745, g: 0.78431374, b: 0.29411766, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5354115257183814113
@@ -325,9 +360,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.94509804, g: 0.77254903, b: 0.64705884, a: 1}
+    - _BaseColor: {r: 0.9098039, g: 0.9254902, b: 0.9647059, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5096596022026712282
@@ -385,9 +425,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.9764706, g: 0.88235295, b: 0.81960785, a: 1}
+    - _BaseColor: {r: 0.9019608, g: 0.9254902, b: 0.98039216, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-4395817896700209358
@@ -415,9 +460,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.6666667, g: 0.42745098, b: 0.5058824, a: 1}
+    - _BaseColor: {r: 0.2627451, g: 0.32156864, b: 0.52156866, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-4390118327051285666
@@ -445,9 +495,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.98039216, g: 0.84705883, b: 0.73333335, a: 1}
+    - _BaseColor: {r: 0.9607843, g: 0.91764706, b: 0.7882353, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-4371307451138106806
@@ -475,9 +530,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.5686275, g: 0.7411765, b: 0.7058824, a: 1}
+    - _BaseColor: {r: 0.6392157, g: 0.8627451, b: 0.9607843, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-4332202167026156440
@@ -505,9 +565,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.94509804, b: 0.7647059, a: 1}
+    - _BaseColor: {r: 1, g: 0.9647059, b: 0.78039217, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-3739560737327083242
@@ -565,7 +630,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0.37
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
     - _BaseColor: {r: 0.87058824, g: 0.45882353, b: 0.52156866, a: 1}
   m_BuildTextureStacks: []
@@ -595,7 +665,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0.37
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
     - _BaseColor: {r: 0.30588236, g: 0.34117648, b: 0.4862745, a: 1}
   m_BuildTextureStacks: []
@@ -625,9 +700,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.9411765, b: 0.8784314, a: 1}
+    - _BaseColor: {r: 0.98039216, g: 0.9882353, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-2373345637144586126
@@ -865,9 +945,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.5882353, g: 0.87058824, b: 0.87058824, a: 1}
+    - _BaseColor: {r: 0.43137255, g: 0.79607844, b: 0.96862745, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &1318413380835041715
@@ -895,9 +980,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.9490196, g: 0.78431374, b: 0.74509805, a: 1}
+    - _BaseColor: {r: 0.5411765, g: 0.6156863, b: 0.7882353, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &1369292589851176575
@@ -925,7 +1015,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0.37
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
     - _BaseColor: {r: 0.80784315, g: 0.8666667, b: 0.90588236, a: 1}
   m_BuildTextureStacks: []
@@ -955,9 +1050,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.87058824, g: 0.62352943, b: 0.67058825, a: 1}
+    - _BaseColor: {r: 0.68235296, g: 0.7372549, b: 0.9098039, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &1510581624599821448
@@ -1045,9 +1145,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.9098039, g: 0.6666667, b: 0.57254905, a: 1}
+    - _BaseColor: {r: 0.36078432, g: 0.42352942, b: 0.61960787, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &3388919937252879555
@@ -1075,9 +1180,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.8980392, g: 0.6313726, b: 0.68235296, a: 1}
+    - _BaseColor: {r: 0.87058824, g: 0.7607843, b: 0.83137256, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &3701515075995304646
@@ -1105,9 +1215,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.8745098, g: 0.5686275, b: 0.6509804, a: 1}
+    - _BaseColor: {r: 0.9490196, g: 0.8509804, b: 0.60784316, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &4286427322477044355
@@ -1165,7 +1280,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0.37
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
     - _BaseColor: {r: 0.7647059, g: 0.6, b: 0.3882353, a: 1}
   m_BuildTextureStacks: []
@@ -1195,9 +1315,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.9647059, g: 0.7490196, b: 0.75686276, a: 1}
+    - _BaseColor: {r: 0.48235294, g: 0.59607846, b: 0.83137256, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &4834576387003986376
@@ -1225,9 +1350,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.5882353, g: 0.7019608, b: 0.8117647, a: 1}
+    - _BaseColor: {r: 0.3647059, g: 0.50980395, b: 0.8, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &5450347933043567082
@@ -1255,9 +1385,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.8392157, g: 0.5764706, b: 0.5372549, a: 1}
+    - _BaseColor: {r: 0.8039216, g: 0.8392157, b: 0.9254902, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &8490772223895778606
@@ -1315,8 +1450,13 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.45
+    - _PatternStrength: 0.22
     - _ShadeStrength: 0
+    - _ShadowStrength: 0.36
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.8509804, g: 0.6, b: 0.33333334, a: 1}
+    - _BaseColor: {r: 0.9882353, g: 0.8784314, b: 0.49411765, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

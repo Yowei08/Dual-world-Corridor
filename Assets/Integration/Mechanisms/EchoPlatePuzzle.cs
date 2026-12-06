@@ -119,18 +119,14 @@ public class EchoPlatePuzzle : MonoBehaviour
         Bounds area;
         if (!AreaOf(p, out area)) return false;
 
-        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var t in PlateProximity.Near(area.min.x-0.2f,area.max.x+0.2f))
         {
-            if (t == null) continue;
-            if (t.IsChildOf(p.transform)) continue;      // 板自己的零件不算
-            if (!IsBody(t)) continue;
-
             Vector3 v = t.position;
             if (v.x < area.min.x - 0.2f || v.x > area.max.x + 0.2f) continue;
             if (v.z < area.min.z - 0.2f || v.z > area.max.z + 0.2f) continue;
             if (v.y < area.min.y - 2.2f || v.y > area.max.y + 2.2f) continue;
 
-            return true;
+            if (!t.IsChildOf(p.transform) && IsBody(t)) return true;
         }
         return false;
     }

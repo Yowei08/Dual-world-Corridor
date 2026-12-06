@@ -161,10 +161,9 @@ public class MechanismPlate : MonoBehaviour
         }
 
         bool weightDown = sum >= requiredWeight;
-        bool bodyDown = PlateProximity.Occupied(this);
         bool dimensionOk = ignoreDimension || DimensionState.ActiveIn(activeIn);
 
-        bool now = (weightDown || forced || bodyDown) && dimensionOk;
+        bool now = dimensionOk && (weightDown || forced || PlateProximity.Occupied(this));
         if (now == IsPressed) return;
 
         IsPressed = now;
