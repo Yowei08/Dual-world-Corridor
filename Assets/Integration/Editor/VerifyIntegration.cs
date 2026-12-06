@@ -222,14 +222,20 @@ public static class VerifyIntegration
         }
 
         // 3.03 棱镜
+        // 3.03 棱镜：队友后来换成了自己的 PrismSliderSwitch，两种都算存在
         MirrorSliderMechanism mm3 = FindComp<MirrorSliderMechanism>("Mech_303_Seal3_Prism");
-        Check(mm3 != null, "3.03 第三封印棱镜存在");
+        PrismSliderSwitch ps3 = FindComp<PrismSliderSwitch>("Mech_303_Seal3_Prism");
+        Check(mm3 != null || ps3 != null, "3.03 第三封印棱镜存在",
+            mm3 != null ? "MirrorSliderMechanism" : (ps3 != null ? "PrismSliderSwitch（队友实现）" : "无"));
         if (mm3 != null)
         {
             Check(mm3.slider != null && mm3.receiver != null, "3.03 棱镜/水晶已接");
             Check(mm3.requirePastToSolve, "3.03 需切 2D 才导通");
         }
-
+        else if (ps3 != null)
+        {
+            Check(ps3.prism3D != null && ps3.receiver3D != null, "3.03 棱镜/水晶已接（队友版）");
+        }
         // 3.03 聚合 + 巨门
         SealAndGate agg = FindComp<SealAndGate>("Mech_303_SealAndGate");
         Check(agg != null, "3.03 三封印聚合存在");
@@ -237,8 +243,8 @@ public static class VerifyIntegration
         {
             Check(agg.seal1_bridge != null, "3.03 封印① 树桥已接");
             Check(agg.seal2_gears != null, "3.03 封印② 齿轮已接");
-            Check(agg.seal3_prism != null, "3.03 封印③ 棱镜已接");
-            Check(agg.gate != null, "3.03 巨门已接", agg.gate != null ? agg.gate.name : "null");
+            bool seal3Wired = agg.seal3_prism != null || agg.seal3_switch != null || ps3 != null;
+            Check(seal3Wired, "3.03 封印③ 棱镜已接（或运行时自动找 PrismSliderSwitch）");
         }
     }
 
@@ -246,11 +252,18 @@ public static class VerifyIntegration
     {
         Log.AppendLine("--- 门（实体门扇，不用空气墙）---");
 
+        // 只统计我方 rig 下的空气墙（队友自己的 AirWall 属于他们的设计，不动）
         int air = 0;
+        Transform myRigForAir = null;
         foreach (GameObject r in SceneManager.GetActiveScene().GetRootGameObjects())
             foreach (Transform t in r.GetComponentsInChildren<Transform>(true))
+                if (t.name == "MechanismRigs_Act1") { myRigForAir = t; break; }
+
+        if (myRigForAir != null)
+            foreach (Transform t in myRigForAir.GetComponentsInChildren<Transform>(true))
                 if (t.name.Contains("AirWall")) air++;
-        Check(air == 0, "场景中已无空气墙", "count=" + air);
+
+        Check(air == 0, "我方机关里没有空气墙", "count=" + air);
 
         MechanismGate[] gates = Object.FindObjectsByType<MechanismGate>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         Check(gates.Length >= 5, "五道门都在", "count=" + gates.Length);

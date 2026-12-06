@@ -129,7 +129,9 @@ public static class SelfTest_Act3
         if (seal3Rig != null)
         {
             MirrorSliderMechanism mm = seal3Rig.GetComponent<MirrorSliderMechanism>();
-            Check(mm != null, "MirrorSliderMechanism 存在");
+        PrismSliderSwitch ps = seal3Rig.GetComponent<PrismSliderSwitch>();
+        Check(mm != null || ps != null, "第三封印棱镜存在（我方 MirrorSlider 或队友 PrismSliderSwitch）",
+            mm != null ? "MirrorSliderMechanism" : (ps != null ? "PrismSliderSwitch" : "无"));
             if (mm != null)
             {
                 Check(mm.slider != null, "棱镜 slider 已接", mm.slider != null ? mm.slider.name : "null");
@@ -161,7 +163,9 @@ public static class SelfTest_Act3
             {
                 Check(agg.seal1_bridge != null, "封印① 树桥已接");
                 Check(agg.seal2_gears != null, "封印② 齿轮已接");
-                Check(agg.seal3_prism != null, "封印③ 棱镜已接");
+            bool seal3Any = agg.seal3_prism != null || agg.seal3_switch != null
+                || Object.FindFirstObjectByType<PrismSliderSwitch>(FindObjectsInactive.Include) != null;
+            Check(seal3Any, "封印③ 棱镜已接（含队友实现）");
                 Check(agg.gate != null, "巨门已接", agg.gate != null ? agg.gate.name : "null");
             }
         }
