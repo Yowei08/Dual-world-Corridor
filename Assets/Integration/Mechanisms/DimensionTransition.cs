@@ -21,22 +21,24 @@ public class DimensionTransition : MonoBehaviour
 
     [Header("时长")]
     [Tooltip("整个过渡的时长（秒）")]
-    public float duration = 0.35f;
+    public float duration = 0.5f;
     [Tooltip("扫光走完全屏占前多少比例（0~1），剩下的时间用于余辉淡出")]
     [Range(0.15f, 0.95f)] public float sweepPortion = 0.72f;
 
     [Header("强度")]
-    [Range(0f, 1f)] public float flashStrength = 0.16f;
-    [Range(0f, 1f)] public float vignetteStrength = 0.55f;
-    [Range(0f, 0.08f)] public float aberration = 0.012f;
-    [Range(0f, 20f)] public float fovPunch = 7f;
+    [Range(0f, 1f)] public float flashStrength = 0.26f;
+    [Range(0f, 1f)] public float vignetteStrength = 0.78f;
+    [Range(0f, 0.08f)] public float aberration = 0.022f;
+    [Tooltip("全屏色染强度：越大整屏被染色越明显")]
+    [Range(0f, 1f)] public float washStrength = 0.55f;
+    [Range(0f, 20f)] public float fovPunch = 10f;
 
     [Header("颜色")]
     public Color toPastColor = new Color(1.00f, 0.82f, 0.45f);   // 切去 2D：暖金
     public Color toPresentColor = new Color(0.45f, 0.78f, 1.00f); // 回 3D：冷蓝
 
     [Header("扫光形态")]
-    [Range(0.02f, 0.6f)] public float bandWidth = 0.22f;
+    [Range(0.02f, 0.6f)] public float bandWidth = 0.30f;
     [Range(0.5f, 8f)] public float edgeSharpness = 3f;
 
     [Header("调试")]
@@ -53,7 +55,7 @@ public class DimensionTransition : MonoBehaviour
     private float timer = -1f;
     private int playDir = 1;   // +1 = 切去 2D，-1 = 回 3D
 
-    private int pProgress, pBandX, pColorA, pColorB, pFlash, pVignette, pAberration, pBandWidth, pEdge;
+    private int pProgress, pBandX, pColorA, pColorB, pFlash, pVignette, pAberration, pBandWidth, pEdge, pWash;
 
     private void Awake()
     {
@@ -81,6 +83,7 @@ public class DimensionTransition : MonoBehaviour
         pAberration = Shader.PropertyToID("_Aberration");
         pBandWidth  = Shader.PropertyToID("_BandWidth");
         pEdge       = Shader.PropertyToID("_Edge");
+        pWash       = Shader.PropertyToID("_Wash");
 
         ApplyIdle();
     }
@@ -149,6 +152,7 @@ public class DimensionTransition : MonoBehaviour
         matSafe(pFlash, flashStrength * power);
         matSafe(pVignette, vignetteStrength * power);
         matSafe(pAberration, aberration * power);
+        matSafe(pWash, washStrength * power);
 
         if (activeCamera != null)
         {
@@ -173,6 +177,7 @@ public class DimensionTransition : MonoBehaviour
         matSafe(pFlash, 0f);
         matSafe(pVignette, 0f);
         matSafe(pAberration, 0f);
+        matSafe(pWash, 0f);
         matSafe(pBandX, -0.3f);
         if (overlay != null) overlay.raycastTarget = false;
         if (activeCamera != null) activeCamera.fieldOfView = baseFov;

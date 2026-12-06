@@ -19,6 +19,7 @@ Shader "Integration/DimensionWipe"
         _BandWidth ("Band Width", Range(0.01, 0.6)) = 0.22
         _Edge      ("Edge Sharpness", Range(0.5, 8)) = 3.0
 
+        _Wash      ("Color Wash", Range(0, 1)) = 0
         _Flash     ("Flash", Range(0, 1)) = 0
         _Vignette  ("Vignette", Range(0, 1)) = 0
         _Aberration("Aberration", Range(0, 0.08)) = 0
@@ -66,6 +67,7 @@ Shader "Integration/DimensionWipe"
             float  _BandX;
             float  _BandWidth;
             float  _Edge;
+            float  _Wash;
             float  _Flash;
             float  _Vignette;
             float  _Aberration;
@@ -108,10 +110,11 @@ Shader "Integration/DimensionWipe"
                 float vig = saturate(dot(c, c) * 2.6) * _Vignette;
 
                 // 合成 alpha：闪白 + 扫光 + 暗角
-                float alpha = saturate(band * _Progress * 1.15 + glow * _Progress + vig * 0.85 + _Flash);
+                float washA = _Wash * _Progress * 0.45;
+                float alpha = saturate(band * _Progress * 1.35 + glow * _Progress * 1.3 + vig * 0.9 + _Flash + washA);
 
                 // 扫光区域更亮一点，暗角区域偏黑
-                float3 finalCol = col * (0.55 + band * 1.6) + float3(0.10, 0.10, 0.10) * vig;
+                float3 finalCol = col * (0.60 + band * 2.1 + washA * 1.4) + float3(0.08, 0.08, 0.08) * vig;
                 finalCol = lerp(finalCol, col, bandCol.b * 0.35);
 
                 // 整体闪白时压向白色，避免过曝太脏

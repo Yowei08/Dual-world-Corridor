@@ -36,6 +36,7 @@ Material:
     - _Flash: 0
     - _Progress: 0
     - _Vignette: 0
+    - _Wash: 0
     m_Colors:
     - _ColorA: {r: 1, g: 0.82, b: 0.45, a: 1}
     - _ColorB: {r: 0.45, g: 0.78, b: 1, a: 1}

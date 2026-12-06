@@ -131,13 +131,13 @@ public static class BuildTransitionFx
         DimensionTransition tr = canvasGo.AddComponent<DimensionTransition>();
         tr.overlay = img;
         tr.volume = volume;
-        tr.duration = 0.35f;
+        tr.duration = 0.5f;
         tr.sweepPortion = 0.72f;
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.Refresh();
 
-        Debug.Log("[Fx] 已生成维度切换过渡：Canvas + Overlay + Volume + DimensionTransition（时长 0.35s）");
+        Debug.Log("[Fx] 已生成维度切换过渡：Canvas + Overlay + Volume + DimensionTransition（时长 " + tr.duration + "s）");
     }
 }
