@@ -60,13 +60,6 @@ public class ManuscriptItem : CanBeUseBehaviour
 
         ManuscriptRegistry.OnCollected(this);
 
-        // 捡到手稿 = 自动存档一次（玩家已到达的位置，不能用来跳关）
-        if (player != null)
-        {
-            Vector3 p3 = player.position;
-            CheckpointSystem.Save(p3, new Vector3(p3.x, p3.y, 200f), "手稿《" + displayName + "》");
-        }
-
         Debug.Log("[Manuscript] 已收集《" + displayName + "》 " + spotHint
             + " → " + ManuscriptRegistry.Collected + "/" + ManuscriptRegistry.Total);
     }

@@ -70,6 +70,7 @@ public static class VerifyIntegration
         VerifyAct3();
         VerifySwitches();
         VerifyInteractPrompts();
+        VerifySavePoints();
         VerifyGates();
         VerifyFragments();
 
@@ -256,6 +257,84 @@ public static class VerifyIntegration
         Check(legacyAgg == null || legacyAgg.gate == null,
             "3.03 巨门只有一条开门路径（旧 SealAndGate 已不接门）",
             legacyAgg == null ? "无 SealAndGate" : (legacyAgg.gate == null ? "gate=null" : "gate=" + legacyAgg.gate.name));
+    }
+
+    /// <summary>
+    /// 存档点自检：
+    ///   · 模型不能浮空（模型包围盒底 == 地面高度）
+    ///   · 每个存档点都要有发光表现（SavePointGlow + 点光源 + 2D 对应体），存档前红光、存档后绿光
+    /// </summary>
+    private static void VerifySavePoints()
+    {
+        Log.AppendLine("--- 存档点 ---");
+
+        Physics.SyncTransforms();
+        int groundMask = LayerMask.GetMask("Ground");
+        SavePoint[] all = Object.FindObjectsByType<SavePoint>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Check(all.Length > 0, "场景里有存档点", "count=" + all.Length);
+
+        int onGround = 0;
+        int wired = 0;
+        int hiddenRenderers = 0;
+        List<string> floaters = new List<string>();
+        List<string> unwired = new List<string>();
+
+        foreach (SavePoint sp in all)
+        {
+            // ★ 只统计"可见"渲染体 ★
+            // 存档点根节点上曾经有一个禁用的 1m 占位立方体，把它算进包围盒后
+            // "模型浮空 0.5m"会被量成 0（实际踩过这个坑，别再倒退）
+            float visibleBottom = float.MaxValue;
+            foreach (Renderer r in sp.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null) continue;
+                if (!r.enabled || !r.gameObject.activeInHierarchy) { hiddenRenderers++; continue; }
+                if (r.bounds.size.sqrMagnitude < 1e-6f) continue;
+                visibleBottom = Mathf.Min(visibleBottom, r.bounds.min.y);
+            }
+
+            if (visibleBottom < float.MaxValue)
+            {
+                float groundY = visibleBottom;
+                RaycastHit hit;
+                if (Physics.Raycast(sp.transform.position + Vector3.up * 6f, Vector3.down, out hit,
+                        40f, groundMask, QueryTriggerInteraction.Ignore))
+                {
+                    groundY = hit.point.y;
+                }
+
+                float gap = visibleBottom - groundY;
+                if (Mathf.Abs(gap) <= 0.05f) onGround++;
+                else floaters.Add(sp.name + "(" + gap.ToString("F2") + "m)");
+            }
+
+            SavePointGlow glow = sp.GetComponent<SavePointGlow>();
+            bool complete = glow != null
+                            && glow.crystalRenderer != null
+                            && glow.glowLight != null
+                            && glow.crystal2D != null
+                            && glow.glow2D != null;
+            if (complete) wired++;
+            else unwired.Add(sp.name);
+        }
+
+        Check(floaters.Count == 0, "所有存档点贴着地面（不浮空）",
+              "onGround=" + onGround + "/" + all.Length + (floaters.Count > 0 ? "  浮空: " + string.Join(", ", floaters.ToArray()) : ""));
+
+        Check(hiddenRenderers == 0, "存档点上没有被禁用的隐藏渲染体（会干扰浮空测量）",
+              "count=" + hiddenRenderers);
+
+        Check(wired == all.Length, "每个存档点都接了发光表现（3D 水晶 + 点光 + 2D 对应体）",
+              wired + "/" + all.Length + (unwired.Count > 0 ? "  缺: " + string.Join(", ", unwired.ToArray()) : ""));
+
+        // 2D 对应体都在 2D 平面（z ≈ 200），且只有 SpriteRenderer 不带逻辑
+        int in2DPlane = 0;
+        foreach (SavePoint sp in all)
+        {
+            Transform t = FindTransform(sp.name + "_2D", true);
+            if (t != null && t.position.z > 150f) in2DPlane++;
+        }
+        Check(in2DPlane == all.Length, "每个存档点都有 2D 对应体（纯图片，挂在 2D 平面）", in2DPlane + "/" + all.Length);
     }
 
     /// <summary>

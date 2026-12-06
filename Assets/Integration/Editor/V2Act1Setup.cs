@@ -1567,7 +1567,7 @@ public static class V2Act1Setup
         if (threshold != null)
         {
             float tFloor = FloorBelow(threshold.position, threshold.position.y - 3f);
-            GameObject cp = new GameObject("Act3_Checkpoint");
+            GameObject cp = new GameObject("Laser_RespawnPoint");
             cp.transform.SetParent(parent, false);
             cp.transform.position = new Vector3(threshold.position.x, tFloor + 1.2f, 0f);
             laser.respawnPoint = cp.transform;
@@ -1988,67 +1988,6 @@ public static class V2Act1Setup
 
         // ── 存档点：改用队友的 SavePoint 系统，本脚本不再创建 ──
         Report.AppendLine("--- 存档点：使用队友 SavePoint 系统（本脚本不创建）---");
-        return;   // 存档点交给队友的 SavePoint，这里直接返回
-
-        GameObject restoreGo = new GameObject("CheckpointRestore");
-        CheckpointRestore cr = restoreGo.AddComponent<CheckpointRestore>();
-        cr.player3D = player3D;
-        cr.player2D = player2D;
-
-        string[] cpLabels = { "第一展厅入口", "第二展厅入口", "第三展厅入口", "第四场景入口" };
-        string[] cpAnchors = { "Sprout_And_Stump", "A2_3D_Counterweight_Gate_Door_Lift_01", "Sanctum_Threshold_Lintel", "Seal_Gate_Lintel" };
-        float[] cpOffsets = { -6f, -8f, -6f, -2f };   // 第 4 个放在巨门内侧（门外第四场景还没地板）
-
-        for (int i = 0; i < cpAnchors.Length; i++)
-        {
-            Transform a = Find3D(cpAnchors[i]);
-            if (a == null) { Report.AppendLine("  ⚠ 缺存档点锚点: " + cpAnchors[i]); continue; }
-
-            // 从门梁下方开始打射线，避免命中门梁/拱顶本身
-            float startY = a.position.y + 5f;   // 从锚点上方打，避免地面抬高后从地板下方发射
-            RaycastHit fh;
-            float floorY = Physics.Raycast(new Vector3(a.position.x + cpOffsets[i], startY, 0f), Vector3.down,
-                out fh, 200f, ~0, QueryTriggerInteraction.Ignore) ? fh.point.y : a.position.y - 8f;   // 全层：大厅地面不在 Ground 层
-            Vector3 pos = new Vector3(a.position.x + cpOffsets[i], floorY, 0f);
-
-            // 视觉：地面一个特殊的圆圈（不需要立柱，避免丑）
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = "Checkpoint_" + (i + 1);
-            go.transform.SetParent(parent, false);
-            go.transform.position = pos + Vector3.up * 0.03f;
-            go.transform.localScale = new Vector3(3.4f, 0.02f, 3.4f);   // 半径 1.7 m 的薄圆盘
-            Collider cc = go.GetComponent<Collider>();
-            if (cc != null) Object.DestroyImmediate(cc);
-            Renderer r = go.GetComponent<Renderer>();
-            if (r != null)
-            {
-                r.material.color = new Color(0.35f, 0.75f, 1f, 0.75f);
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-
-            // 内圈（小一号，深色，做出"圆环"观感）
-            GameObject inner = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            inner.name = "Checkpoint_Inner_" + (i + 1);
-            inner.transform.SetParent(go.transform, false);
-            inner.transform.localPosition = new Vector3(0f, 0.6f, 0f);
-            inner.transform.localScale = new Vector3(0.62f, 1.2f, 0.62f);
-            Collider ic = inner.GetComponent<Collider>();
-            if (ic != null) Object.DestroyImmediate(ic);
-            Renderer ir = inner.GetComponent<Renderer>();
-            if (ir != null)
-            {
-                ir.material.color = new Color(0.08f, 0.2f, 0.28f, 0.9f);
-                ir.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-
-            CheckpointStation cp = go.AddComponent<CheckpointStation>();
-            cp.label = cpLabels[i];
-            cp.player3D = player3D;
-            cp.player2D = player2D;
-            cp.radius = 6f;   // 走进去自动存档
-
-            Report.AppendLine("  存档点 " + cpLabels[i] + " @ " + pos.ToString("F1"));
-        }
     }
 
     // ---------------- 幂等清理 ----------------
@@ -2118,8 +2057,7 @@ public static class V2Act1Setup
             || mb is PastEchoMechanism || mb is ChainWeightMechanism || mb is ChainCutProxy
             || mb is WeightDrop2D || mb is ShieldGuard || mb is StaticGuard || mb is LaserCoverMechanism
             || mb is FragmentDoubleJump || mb is ManuscriptItem || mb is SealAndGate
-            || mb is Act1Hud || mb is Act1Teleport
-            || mb is CheckpointStation || mb is CheckpointRestore;
+            || mb is Act1Hud || mb is Act1Teleport;
     }
 
     // ---------------- 工具 ----------------

@@ -187,8 +187,7 @@ public class Act1Hud : MonoBehaviour
             + frag2State
             + "   残影: " + (AbilityState.Echo ? "✅ 已解锁" : "未解锁"));
 
-        sb.AppendLine("--- 手稿 / 存档点 ---   手稿: " + ManuscriptRegistry.Collected + " / " + ManuscriptRegistry.Total
-            + "   存档: " + CheckpointSystem.Label + "（自动保存，掉落自动回退）");
+        sb.AppendLine("--- 手稿 ---   手稿: " + ManuscriptRegistry.Collected + " / " + ManuscriptRegistry.Total);
 
         sb.AppendLine("--- 3.03 三封印 → 天象厅巨门 ---");
         if (seals != null)
