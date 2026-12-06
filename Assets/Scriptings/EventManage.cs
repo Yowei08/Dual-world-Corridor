@@ -27,6 +27,16 @@ public class EventManage
             checkSwitch += func;
         }
     }
+
+    /// <summary>场景卸载时必须移除，否则旧 PlayerCenter 的委托会残留到下一次进游戏。</summary>
+    public void RemoveCheckEvent(Func<bool> func)
+    {
+        if (func != null)
+        {
+            checkSwitch -= func;
+        }
+    }
+
     public bool UseCheckEvent()
     {
         if (checkSwitch != null)
@@ -43,6 +53,16 @@ public class EventManage
             worldSwitch += action;
         }
     }
+
+    /// <summary>场景卸载时必须移除，否则旧对象的 SwitchWorld 会残留。</summary>
+    public void RemoveSwitchEvent(Action action)
+    {
+        if (action != null)
+        {
+            worldSwitch -= action;
+        }
+    }
+
     public void UseSwitchEvent()
     {
         worldSwitch?.Invoke();

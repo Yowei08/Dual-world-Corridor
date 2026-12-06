@@ -129,12 +129,12 @@ public sealed class ChronoStory : MonoBehaviour
         }
     }
     bool SubtitleVisible => passage!=null && !guideOpen && !modal && Time.unscaledTime>=until;
-    float CueDuration() => Mathf.Clamp(0.8f + passage.subtitles[cue].Length * 0.19f, 2.6f, 7f);
+    float CueDuration() => (passage==null || passage.subtitles==null || passage.subtitles.Length==0) ? 2.6f : Mathf.Clamp(0.8f + passage.subtitles[Mathf.Clamp(cue,0,passage.subtitles.Length-1)].Length * 0.19f, 2.6f, 7f);
     void AdvanceSubtitle(float elapsed){
         if(!SubtitleVisible)return;
         secondsLeft-=elapsed;
         if(secondsLeft>0)return;
-        if(++cue==passage.subtitles.Length){passage=null;return;}
+        if(passage.subtitles==null || ++cue>=passage.subtitles.Length){passage=null;return;}
         secondsLeft=CueDuration();
     }
     void BeginVista(){
@@ -293,7 +293,7 @@ public sealed class ChronoStory : MonoBehaviour
                 if(card!=null && card.kind=="note")title+="    "+read.Count+" / 4";
                 Panel(170,402,760,175,title,body,style);
             }
-            if(SubtitleVisible)DrawSubtitle(passage.subtitles[cue],style,320f+Screen.height/(2f*scale));
+            if(SubtitleVisible && passage.subtitles!=null && cue>=0 && cue<passage.subtitles.Length)DrawSubtitle(passage.subtitles[cue],style,320f+Screen.height/(2f*scale));
             if(!guideOpen && !string.IsNullOrEmpty(prompt))Panel(408,SubtitleVisible?507:576,284,48,prompt,"",style);
             if(!SubtitleVisible && !guideOpen && !string.IsNullOrEmpty(relicHint) && (card==null || Time.unscaledTime>=until)){
                 style.alignment=TextAnchor.MiddleRight;

@@ -22,10 +22,17 @@ public class Act1Hud : MonoBehaviour
     private Text label;
     private Transform p3, p2;
     private Transform cutPoint;
+    private GameObject hudRoot;   // 调试面板根节点，F1 切换显隐
 
     private void Start()
     {
         BuildUI();
+
+        // 默认隐藏调试面板，按 F1 才显示，避免游戏画面被这堆信息挡着
+        if (hudRoot != null)
+        {
+            hudRoot.SetActive(false);
+        }
     }
 
     /// <summary>玩家开局可能是隐藏的，GameObject.Find 找不到，这里每帧按需重查（含未激活对象）。</summary>
@@ -45,6 +52,12 @@ public class Act1Hud : MonoBehaviour
 
     private void Update()
     {
+        // F1 显示/隐藏验收调试面板
+        if (Input.GetKeyDown(KeyCode.F1) && hudRoot != null)
+        {
+            hudRoot.SetActive(!hudRoot.activeSelf);
+        }
+
         if (label == null) return;
         ResolvePlayers();
 
@@ -247,6 +260,7 @@ public class Act1Hud : MonoBehaviour
 
         GameObject bg = new GameObject("BG");
         bg.transform.SetParent(canvasGo.transform, false);
+        hudRoot = bg;
         Image img = bg.AddComponent<Image>();
         img.color = new Color(0f, 0f, 0f, 0.6f);
         img.raycastTarget = false;

@@ -38,6 +38,22 @@ public class PlayerCenter : MonoBehaviour
         wallMask = LayerMask.GetMask("Wall");
     }
 
+    private void OnDestroy()
+    {
+        // EventManage 是跨场景常驻的静态对象：不移除的话，退出再进游戏会累积
+        // 指向已销毁对象的旧委托，切世界时直接空引用/误判，导致 2D/3D 转不了
+        if (EventManage.Instance != null)
+        {
+            EventManage.Instance.RemoveCheckEvent(GroundCheck);
+            EventManage.Instance.RemoveSwitchEvent(SwitchWorld);
+        }
+
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     private void Start()
     {
         nowWorld = WorldSwitchManage.Instance.nowWorld;

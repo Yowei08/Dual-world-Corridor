@@ -16,6 +16,20 @@ public class CameraCenter : MonoBehaviour
         EventManage.Instance.AddSwitchEvent(SwitchWorld);
     }
 
+    private void OnDestroy()
+    {
+        // 同上：跨场景常驻的 EventManage 必须移除旧委托，否则重进游戏后切换会残留
+        if (EventManage.Instance != null)
+        {
+            EventManage.Instance.RemoveSwitchEvent(SwitchWorld);
+        }
+
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     private void Start()
     {
         nowWorld = WorldSwitchManage.Instance.nowWorld;

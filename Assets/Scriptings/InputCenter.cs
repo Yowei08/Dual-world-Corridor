@@ -47,6 +47,9 @@ public class InputCenter : MonoBehaviour
     // 玩家攻击
     public bool attack = false;
 
+    // 暂停菜单打开时关闭输入，避免暂停期间玩家还能操作
+    [HideInInspector] public bool inputEnabled = true;
+
     private void Awake()
     {
         // 全局只留一个：重复的只销毁组件，不销毁挂着的物体
@@ -69,6 +72,18 @@ public class InputCenter : MonoBehaviour
 
     private void Update()
     {
+        if (!inputEnabled)
+        {
+            haveMoveInput = false;
+            moveForward = false;
+            moveBack = false;
+            moveRight = false;
+            moveLeft = false;
+            jump = false;
+            attack = false;
+            return;
+        }
+
         haveMoveInput = CheckMoveInput();
         jump = CheckJumpInput();
         SwitchWorld();

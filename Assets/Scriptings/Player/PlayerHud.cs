@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 左上角玩家 HUD：按世界切换两套皮肤（3D 现在=冷色 / 2D 过去=暖色），血量实时同步。
@@ -38,6 +39,7 @@ public class PlayerHud : MonoBehaviour
     private GameObject warmRoot;
     private Image[] coldSegs;
     private Image[] warmSegs;
+    private GameObject canvasRoot;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoCreate()
@@ -55,11 +57,30 @@ public class PlayerHud : MonoBehaviour
     private void Awake()
     {
         BuildUI();
+
+        // Startup 场景直接隐藏，避免创建后第一帧闪现
+        if (SceneManager.GetActiveScene().name == "Startup")
+        {
+            canvasRoot.SetActive(false);
+        }
     }
 
     private void Update()
     {
-        if (coldRoot == null)
+        if (coldRoot == null || canvasRoot == null)
+        {
+            return;
+        }
+
+        // 只在游戏场景（2D/3D）显示血条，Startup 场景隐藏
+        bool inStartup = SceneManager.GetActiveScene().name == "Startup";
+
+        if (canvasRoot.activeSelf == inStartup)
+        {
+            canvasRoot.SetActive(!inStartup);
+        }
+
+        if (inStartup)
         {
             return;
         }
@@ -106,6 +127,7 @@ public class PlayerHud : MonoBehaviour
     {
         GameObject canvasGo = new GameObject("Canvas");
         canvasGo.transform.SetParent(transform, false);
+        canvasRoot = canvasGo;
         Canvas canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 500;

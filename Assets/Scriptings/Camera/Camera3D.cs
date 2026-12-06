@@ -43,6 +43,14 @@ public class Camera3D : MonoBehaviour
 
     private void Update()
     {
+        // 暂停时（timeScale=0）放开鼠标、停止转视角，让暂停菜单能自由移动点选
+        if (Time.timeScale <= 0f)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            return;
+        }
+
         // 点左键锁住鼠标，不然滑到窗口外面就转不动了；Esc放开
         if (Input.GetMouseButtonDown(0))
         {
