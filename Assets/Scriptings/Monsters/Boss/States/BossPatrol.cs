@@ -9,7 +9,7 @@ public class BossPatrol : I_State
     {
         this.blackboard = blackboard as MonsterBlackboard;
     }
-    private float distance = 25f;
+    private float distance = 40f;
 
     public void OnEnter()
     {
@@ -36,7 +36,7 @@ public class BossPatrol : I_State
         float dis3D = (blackboard.player3DTransform.position - blackboard.monster3D.transform.position).magnitude;
 
         // 开始战斗
-        if (dis2D <= distance - 10 || dis3D <= distance)
+        if (dis2D <= distance - 25 || dis3D <= distance)
         {
             blackboard.start = true;
         }
