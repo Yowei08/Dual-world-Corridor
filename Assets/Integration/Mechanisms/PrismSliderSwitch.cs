@@ -284,14 +284,32 @@ public class PrismSliderSwitch : CanBeUseBehaviour
 
         // 命中判定
         bool hit = IsHitting();
-        IsAligned = hit;   // 对外暴露实时对齐状态（指示灯读这个，门仍走锁存逻辑）
 
-        if (hit && !solved)
+        // ★ 口径修正 ★ 只有 2D 算"对准"。
+        // 3D 那条射线只是激光表现（IsHitting 里 3D 会打射线），
+        // 把它当成"对准"会让指示灯在 3D 里乱亮，也会让机关在 3D 里被解开。
+        bool aligned2D = hit && DimensionState.Is2D;
+        IsAligned = aligned2D;
+
+        if (aligned2D && !solved)
         {
-            holdClock += Time.deltaTime;
-            if (holdClock >= holdTime) Solve();
+            // ★ 灵敏度修正 ★
+            // 2D 里棱镜一定是停着的：切维度会强制停表，2D 下也不响应手轮。
+            // 所以"在 2D 命中接收器"就等价于"对准了并且停住了"，直接成立、立刻锁存。
+            //
+            // 旧版这里要求连续命中 holdTime(3 s) 才成立 —— 而棱镜在 3D 以 2.5 m/s 滑行，
+            // 扫过 ±1.2 m 的晶体窗口只有约 0.96 s，玩家永远等不到那 3 秒，
+            // 于是机关基本不会成立、指示灯永远不亮。这就是"指示器不灵敏"的真正原因。
+            if (!running)
+            {
+                Solve();                                  // 停在对准位置 → 立刻成立
+            }
+            else if ((holdClock += Time.deltaTime) >= holdTime)
+            {
+                Solve();                                  // 保守：以后若有"2D 里也会滑"的 rig，仍按 holdTime 等
+            }
         }
-        else if (!hit)
+        else if (!aligned2D)
         {
             holdClock = 0f;
         }
