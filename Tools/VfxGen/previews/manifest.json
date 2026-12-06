@@ -1,0 +1,119 @@
+{
+  "generator": "Tools/VfxGen/boss_attack_handdrawn.py",
+  "seed": 20260214,
+  "style": "hand-drawn (抖墨线 + 排线 + 水彩晕染 + 纸纹, 每帧重画 boil)",
+  "effects": {
+    "1": {
+      "name": "Attack1",
+      "frames": 6,
+      "w": 2000,
+      "h": 100,
+      "S": 3,
+      "ppu": 10,
+      "fps": 14,
+      "title": "粗激光破坏光线",
+      "desc": "横向贯通屏幕的粗激光：水彩光晕 + 墨线勾边 + 白热芯 + 手绘齿轮与碎屑"
+    },
+    "2": {
+      "name": "Attack2",
+      "frames": 6,
+      "w": 600,
+      "h": 600,
+      "S": 3,
+      "ppu": 10,
+      "fps": 14,
+      "title": "方形蓝色矩阵爆炸",
+      "desc": "方形矩阵能量场：稿纸网格 + 单元点火 + 方形发光前锋 + 四角方括号 + 碎裂"
+    },
+    "3": {
+      "name": "Attack3",
+      "frames": 6,
+      "w": 300,
+      "h": 300,
+      "S": 4,
+      "ppu": 30,
+      "fps": 14,
+      "title": "金色激光攻击横截面",
+      "desc": "激光束的迎面截面：同心环带 + 截面刻度 + 光圈叶片 + 熔核裂纹（10x10 世界单位不变）"
+    }
+  },
+  "files": [
+    {
+      "path": "Attack1/Attack1_HD_00.png",
+      "bytes": 197894
+    },
+    {
+      "path": "Attack1/Attack1_HD_01.png",
+      "bytes": 209366
+    },
+    {
+      "path": "Attack1/Attack1_HD_02.png",
+      "bytes": 219450
+    },
+    {
+      "path": "Attack1/Attack1_HD_03.png",
+      "bytes": 214727
+    },
+    {
+      "path": "Attack1/Attack1_HD_04.png",
+      "bytes": 218020
+    },
+    {
+      "path": "Attack1/Attack1_HD_05.png",
+      "bytes": 212707
+    },
+    {
+      "path": "Attack2/Attack2_HD_00.png",
+      "bytes": 136252
+    },
+    {
+      "path": "Attack2/Attack2_HD_01.png",
+      "bytes": 234681
+    },
+    {
+      "path": "Attack2/Attack2_HD_02.png",
+      "bytes": 343997
+    },
+    {
+      "path": "Attack2/Attack2_HD_03.png",
+      "bytes": 444983
+    },
+    {
+      "path": "Attack2/Attack2_HD_04.png",
+      "bytes": 442923
+    },
+    {
+      "path": "Attack2/Attack2_HD_05.png",
+      "bytes": 444873
+    },
+    {
+      "path": "Attack3/Attack3_HD_00.png",
+      "bytes": 151967
+    },
+    {
+      "path": "Attack3/Attack3_HD_01.png",
+      "bytes": 160196
+    },
+    {
+      "path": "Attack3/Attack3_HD_02.png",
+      "bytes": 167768
+    },
+    {
+      "path": "Attack3/Attack3_HD_03.png",
+      "bytes": 171305
+    },
+    {
+      "path": "Attack3/Attack3_HD_04.png",
+      "bytes": 168251
+    },
+    {
+      "path": "Attack3/Attack3_HD_05.png",
+      "bytes": 159471
+    }
+  ],
+  "totalBytes": 4298831,
+  "previews": [
+    "_preview_paper.png",
+    "_preview_dark.png"
+  ]
+}

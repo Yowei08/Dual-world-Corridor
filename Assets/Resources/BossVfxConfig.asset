@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f208851d5f6bc27428b5fe7325dfba14, type: 3}
   m_Name: BossVfxConfig
   m_EditorClassIdentifier: Assembly-CSharp::BossVfxConfig
-  attack1Vfx3D: {fileID: 3472877306637118376, guid: c6b69ed0384083f48aa8e36ac0b57096, type: 3}
-  attack1Vfx2D: {fileID: 1117992387738761727, guid: b222020de4655ab41865ee0673c2c18d, type: 3}
-  attack2Vfx3D: {fileID: 2543561056791506479, guid: 0c7b0149aed2ec542a591ac4ccde9b10, type: 3}
-  attack2Vfx2D: {fileID: 842994887657490117, guid: 718f58609c8dc844ea956a21309647ef, type: 3}
-  attack3Vfx3D: {fileID: 8697045067207775703, guid: 542a1a7ff55bf0b4a83d0c97270d45ac, type: 3}
-  attack3Vfx2D: {fileID: 433431280701227645, guid: 89985c9ab53209c4f94ccf1d50679f11, type: 3}
+  attack1Vfx3D: {fileID: 4212447703112612675, guid: 8cdbbb0faba569d45b07ba8af071dd15, type: 3}
+  attack1Vfx2D: {fileID: 2158803872160884282, guid: 6682624ca19c3fb48894ae2508c12135, type: 3}
+  attack2Vfx3D: {fileID: 6624486415672618956, guid: ef2ed10e0b64c7442bf872a99a896a33, type: 3}
+  attack2Vfx2D: {fileID: 6269343656535153112, guid: b48a6e1e0867cc749883dad3f8f4b995, type: 3}
+  attack3Vfx3D: {fileID: 5075573677216486601, guid: b00e4b1e8f4df2d4fa5992d319ab94e4, type: 3}
+  attack3Vfx2D: {fileID: 1439940841410665311, guid: 55d1e997d7f72df4589f0b8919621996, type: 3}
   showJudgeBox: 0
   showWarningBox: 1
   vfxScale: 1

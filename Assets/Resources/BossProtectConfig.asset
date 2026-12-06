@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b66cf480a8f9bd4ba5f00080f59bf03, type: 3}
   m_Name: BossProtectConfig
   m_EditorClassIdentifier: Assembly-CSharp::BossProtectConfig
-  green3D: {fileID: 5656745899142109, guid: f11efd0e010acaf4484cedc9d6a8c737, type: 3}
-  green2D: {fileID: 7557897381764261440, guid: 47c066b33ea3afe459bfbf78abb57698, type: 3}
-  yellow3D: {fileID: 1247439555188507219, guid: 3b30548499d5a3d468a833deed6eb0e7, type: 3}
-  yellow2D: {fileID: 2258973527708605148, guid: 7e56a140a99f2234ca05b9150d75202b, type: 3}
-  red3D: {fileID: 4577885890395863472, guid: 40668935151817340b55bb97c0a16cff, type: 3}
-  red2D: {fileID: 767322712364327773, guid: 7185d3044a2d1244097d2b8c9ae495f3, type: 3}
+  green3D: {fileID: 6981320537604138450, guid: bc35c846d1f2e5f489b30633015abbc0, type: 3}
+  green2D: {fileID: 1390613542367889544, guid: 2e11eeded7332af48900810191c90832, type: 3}
+  yellow3D: {fileID: 8017751783369244558, guid: 093424ab02542784a9fed8f9083ea378, type: 3}
+  yellow2D: {fileID: 8112630203120061380, guid: 6d703e4d545e78544abedd993cdc53b2, type: 3}
+  red3D: {fileID: 7223796452681258028, guid: d6ad388117d7e684ab35cb62256a20f1, type: 3}
+  red2D: {fileID: 5468776825942935559, guid: 547ccebbbc7992044a22ff9db77ed0fd, type: 3}
   heightOffset: 8
   scale: 1
