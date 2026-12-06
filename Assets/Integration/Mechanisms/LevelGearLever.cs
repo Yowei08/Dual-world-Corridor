@@ -62,23 +62,26 @@ public class LevelGearLever : MonoBehaviour
         }
     }
 
-    /// <summary>纯自转：直接转网格子物体自己的 Z 轴，位置不动</summary>
+    /// <summary>
+    /// 纯自转：只转"带网格渲染器的那个物体"自己的本地 Z 轴。
+    /// 这样旋转轴就是网格自身的轴心，不涉及父物体、也不涉及任何世界中心点。
+    /// </summary>
     private void Spin(Transform gear, float degPerSec)
     {
         if (gear == null) return;
 
-        // 优先转挂网格的子物体，避免父物体轴心偏移导致看起来像公转
+        // 找到真正带网格的物体（可能是自己，也可能是子物体）
         Renderer rd = gear.GetComponent<Renderer>();
-        Transform target = (rd != null) ? gear : gear;
-        if (rd == null)
+        Transform target = rd != null ? gear : null;
+        if (target == null)
         {
-            Transform child = gear.Find("Mesh");
-            if (child != null) target = child;
+            rd = gear.GetComponentInChildren<Renderer>();
+            if (rd != null) target = rd.transform;
         }
+        if (target == null) target = gear;
 
         target.Rotate(0f, 0f, degPerSec * Time.deltaTime, Space.Self);
     }
-
     private void Update()
     {
         // 把手补位
