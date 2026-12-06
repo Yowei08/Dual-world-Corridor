@@ -4,11 +4,52 @@
 // 这里用位置判定兜一层，保证"踩上去一定算被踩"。
 
 using UnityEngine;
+using System.Collections.Generic;
 
 public static class PlateProximity
 {
     private const float HeightAbove = 2.2f;   // 板面上方多少米内算站着
     private const float StepXY = 0.15f;       // 边界容差
+    // All plate types share one broad-phase snapshot per frame. Keep inactive
+    // 2D/3D objects: some puzzles deliberately sample the opposite world.
+    private const float CellWidth = 8f;
+    private static readonly Dictionary<int,List<Transform>> cells = new Dictionary<int,List<Transform>>();
+    private static readonly Stack<List<Transform>> pool = new Stack<List<Transform>>();
+    private static int indexedFrame = -1;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetIndex()
+    {
+        cells.Clear();
+        pool.Clear();
+        indexedFrame = -1;
+    }
+
+    internal static IEnumerable<Transform> Near(float minX, float maxX)
+    {
+        if (indexedFrame != Time.frameCount)
+        {
+            indexedFrame = Time.frameCount;
+            foreach (var bucket in cells.Values) { bucket.Clear(); pool.Push(bucket); }
+            cells.Clear();
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                int key = Mathf.FloorToInt(t.position.x / CellWidth);
+                if (!cells.TryGetValue(key, out var bucket))
+                {
+                    bucket = pool.Count > 0 ? pool.Pop() : new List<Transform>();
+                    cells.Add(key, bucket);
+                }
+                bucket.Add(t);
+            }
+        }
+
+        int last = Mathf.FloorToInt(maxX / CellWidth);
+        for (int key = Mathf.FloorToInt(minX / CellWidth); key <= last; key++)
+            if (cells.TryGetValue(key, out var bucket))
+                foreach (var t in bucket)
+                    if (t) yield return t;
+    }
 
     /// <summary>板上是否有玩家 / 残影</summary>
     public static bool Occupied(MechanismPlate plate)
@@ -18,21 +59,14 @@ public static class PlateProximity
         Bounds area;
         if (!TryGetArea(plate, out area)) return false;
 
-        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var t in Near(area.min.x - StepXY, area.max.x + StepXY))
         {
-            if (t == null) continue;
-
-            // 压力板自身和它的子物体不算（板名里常带 Clone/Plate，会自我误判）
-            if (t == plate.transform || t.IsChildOf(plate.transform)) continue;
-
-            if (!IsBody(t)) continue;
-
             Vector3 p = t.position;
             bool inX = p.x >= area.min.x - StepXY && p.x <= area.max.x + StepXY;
             bool inZ = p.z >= area.min.z - StepXY && p.z <= area.max.z + StepXY;
             bool inY = p.y >= area.min.y - HeightAbove && p.y <= area.max.y + HeightAbove;
 
-            if (inX && inZ && inY) return true;
+            if (inX && inZ && inY && !t.IsChildOf(plate.transform) && IsBody(t)) return true;
         }
 
         return false;

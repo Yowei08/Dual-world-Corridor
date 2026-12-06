@@ -104,9 +104,12 @@ public class PressurePlateDoor : MonoBehaviour
 
         Bounds area = AreaOf(p.root);
 
-        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var t in PlateProximity.Near(area.min.x-edgeTolerance,area.max.x+edgeTolerance))
         {
-            if (t == null) continue;
+            Vector3 v = t.position;
+            if (v.x < area.min.x - edgeTolerance || v.x > area.max.x + edgeTolerance) continue;
+            if (v.z < area.min.z - edgeTolerance || v.z > area.max.z + edgeTolerance) continue;
+            if (v.y < area.min.y - bodyHeight || v.y > area.max.y + bodyHeight) continue;
             if (t.IsChildOf(p.root)) continue;       // 板自己的零件
             if (p.visual != null && t.IsChildOf(p.visual)) continue;
 
@@ -114,11 +117,6 @@ public class PressurePlateDoor : MonoBehaviour
             if (go.StartsWith("Mech_") || go.StartsWith("A2_") || go.StartsWith("A3_")) continue;
             if (go.Contains("Mechanism")) continue;
             if (!IsBody(t)) continue;
-
-            Vector3 v = t.position;
-            if (v.x < area.min.x - edgeTolerance || v.x > area.max.x + edgeTolerance) continue;
-            if (v.z < area.min.z - edgeTolerance || v.z > area.max.z + edgeTolerance) continue;
-            if (v.y < area.min.y - bodyHeight || v.y > area.max.y + bodyHeight) continue;
 
             return true;
         }

@@ -118,7 +118,7 @@ Material:
     - _TileScale: 0.55
     - _TopRimStrength: 0.1
     m_Colors:
-    - _BaseColor: {r: 0.77, g: 0.51, b: 0.45, a: 1}
+    - _BaseColor: {r: 0.38, g: 0.59, b: 0.56, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-7343574636756730227
@@ -196,7 +196,7 @@ Material:
     - _TileScale: 0.6
     - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.95, b: 0.84, a: 1}
+    - _BaseColor: {r: 0.99, g: 0.99, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-6894128409311151910
@@ -360,7 +360,7 @@ Material:
     - _TileScale: 0.7
     - _TopRimStrength: 0.12
     m_Colors:
-    - _BaseColor: {r: 0.86, g: 0.58, b: 0.64, a: 1}
+    - _BaseColor: {r: 0.8, g: 0.63, b: 0.72, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-6391269921887529437
@@ -567,7 +567,7 @@ Material:
     - _TileScale: 0.8
     - _TopRimStrength: 0.2
     m_Colors:
-    - _BaseColor: {r: 0.78, g: 0.48, b: 0.49, a: 1}
+    - _BaseColor: {r: 0.76, g: 0.39, b: 0.5, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5560850917464332503
@@ -731,7 +731,7 @@ Material:
     - _TileScale: 0.7
     - _TopRimStrength: 0.12
     m_Colors:
-    - _BaseColor: {r: 0.82, g: 0.6, b: 0.51, a: 1}
+    - _BaseColor: {r: 0.67, g: 0.8, b: 0.75, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5312078571869933588
@@ -766,7 +766,7 @@ Material:
     - _TileScale: 0.55
     - _TopRimStrength: 0.1
     m_Colors:
-    - _BaseColor: {r: 0.9, g: 0.63, b: 0.68, a: 1}
+    - _BaseColor: {r: 0.53, g: 0.41, b: 0.62, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-5066638974896750393
@@ -806,7 +806,7 @@ Material:
     - _TileScale: 1
     - _Weathering: 0
     m_Colors:
-    - _BaseColor: {r: 0.59, g: 0.87, b: 0.87, a: 1}
+    - _BaseColor: {r: 0.94, g: 0.66, b: 0.78, a: 1}
     - _CoolColor: {r: 0.85, g: 0.84, b: 0.92, a: 1}
     - _MistColor: {r: 0.84, g: 0.85, b: 0.92, a: 1}
     - _MossColor: {r: 0.57, g: 0.74, b: 0.71, a: 1}
@@ -1223,7 +1223,7 @@ Material:
     - _TileScale: 0.55
     - _TopRimStrength: 0.1
     m_Colors:
-    - _BaseColor: {r: 0.9, g: 0.63, b: 0.68, a: 1}
+    - _BaseColor: {r: 0.34, g: 0.43, b: 0.68, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-2487310330881822722
@@ -1344,7 +1344,7 @@ Material:
     - _TileScale: 0.6
     - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.95, b: 0.84, a: 1}
+    - _BaseColor: {r: 0.97, g: 0.92, b: 0.96, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-976237087418157096
@@ -1379,7 +1379,7 @@ Material:
     - _TileScale: 0.55
     - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.93, g: 0.78, b: 0.62, a: 1}
+    - _BaseColor: {r: 0.72, g: 0.61, b: 0.77, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-688836761744547010
@@ -1414,7 +1414,7 @@ Material:
     - _TileScale: 0.6
     - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.96, g: 0.87, b: 0.74, a: 1}
+    - _BaseColor: {r: 0.92, g: 0.95, b: 0.9, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &-603742005923692469
@@ -1449,7 +1449,7 @@ Material:
     - _TileScale: 0.55
     - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.91, g: 0.71, b: 0.54, a: 1}
+    - _BaseColor: {r: 0.56, g: 0.76, b: 0.71, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &2100000
@@ -1527,7 +1527,7 @@ Material:
     - _TileScale: 0.9
     - _TopRimStrength: 0.24
     m_Colors:
-    - _BaseColor: {r: 0.92, g: 0.69, b: 0.51, a: 1}
+    - _BaseColor: {r: 0.9, g: 0.71, b: 0.35, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &1084824355918609667
@@ -1597,7 +1597,7 @@ Material:
     - _TileScale: 0.8
     - _TopRimStrength: 0.2
     m_Colors:
-    - _BaseColor: {r: 0.77, g: 0.56, b: 0.3, a: 1}
+    - _BaseColor: {r: 0.84, g: 0.62, b: 0.28, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &1705278769306470338
@@ -1632,7 +1632,7 @@ Material:
     - _TileScale: 0.52
     - _TopRimStrength: 0.14
     m_Colors:
-    - _BaseColor: {r: 0.91, g: 0.73, b: 0.59, a: 1}
+    - _BaseColor: {r: 0.88, g: 0.8, b: 0.87, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &1959216143339090743
@@ -1753,7 +1753,7 @@ Material:
     - _TileScale: 0.9
     - _TopRimStrength: 0.24
     m_Colors:
-    - _BaseColor: {r: 0.9, g: 0.7, b: 0.36, a: 1}
+    - _BaseColor: {r: 0.92, g: 0.75, b: 0.42, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &2886388085221299035
@@ -1917,7 +1917,7 @@ Material:
     - _TileScale: 0.8
     - _TopRimStrength: 0.2
     m_Colors:
-    - _BaseColor: {r: 0.95, g: 0.73, b: 0.34, a: 1}
+    - _BaseColor: {r: 0.28, g: 0.36, b: 0.62, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &3761646721506193180
@@ -2178,7 +2178,7 @@ Material:
     - _TileScale: 0.7
     - _TopRimStrength: 0.12
     m_Colors:
-    - _BaseColor: {r: 0.78, g: 0.48, b: 0.53, a: 1}
+    - _BaseColor: {r: 0.8, g: 0.84, b: 0.93, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &5158382728355584796
@@ -2213,7 +2213,7 @@ Material:
     - _TileScale: 0.52
     - _TopRimStrength: 0.14
     m_Colors:
-    - _BaseColor: {r: 0.91, g: 0.73, b: 0.59, a: 1}
+    - _BaseColor: {r: 0.96, g: 0.95, b: 0.91, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &5270748894596741056
@@ -2248,7 +2248,7 @@ Material:
     - _TileScale: 0.55
     - _TopRimStrength: 0.18
     m_Colors:
-    - _BaseColor: {r: 0.95, g: 0.77, b: 0.65, a: 1}
+    - _BaseColor: {r: 0.9, g: 0.92, b: 0.97, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &5765092086031808712
@@ -2447,7 +2447,7 @@ Material:
     - _TileScale: 0.9
     - _TopRimStrength: 0.24
     m_Colors:
-    - _BaseColor: {r: 0.95, g: 0.73, b: 0.34, a: 1}
+    - _BaseColor: {r: 0.97, g: 0.79, b: 0.32, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &6300495673870461887
@@ -2560,7 +2560,7 @@ Material:
     - _TileScale: 0.52
     - _TopRimStrength: 0.14
     m_Colors:
-    - _BaseColor: {r: 0.9, g: 0.71, b: 0.53, a: 1}
+    - _BaseColor: {r: 0.79, g: 0.86, b: 0.82, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!21 &7099582482031463876
@@ -2600,7 +2600,7 @@ Material:
     - _TileScale: 1
     - _Weathering: 0
     m_Colors:
-    - _BaseColor: {r: 0.54, g: 0.85, b: 0.87, a: 1}
+    - _BaseColor: {r: 0.42, g: 0.88, b: 0.88, a: 1}
     - _CoolColor: {r: 0.84, g: 0.86, b: 0.88, a: 1}
     - _MistColor: {r: 0.82, g: 0.86, b: 0.88, a: 1}
     - _MossColor: {r: 0.52, g: 0.73, b: 0.67, a: 1}
@@ -2877,7 +2877,7 @@ Material:
     - _TileScale: 1
     - _Weathering: 0
     m_Colors:
-    - _BaseColor: {r: 0.59, g: 0.87, b: 0.87, a: 1}
+    - _BaseColor: {r: 0.99, g: 0.88, b: 0.46, a: 1}
     - _CoolColor: {r: 0.86, g: 0.85, b: 0.93, a: 1}
     - _MistColor: {r: 0.85, g: 0.86, b: 0.93, a: 1}
     - _MossColor: {r: 0.43, g: 0.69, b: 0.6, a: 1}

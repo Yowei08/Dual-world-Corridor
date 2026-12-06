@@ -84,19 +84,16 @@ public class LevelMechanismGate : MonoBehaviour
         float r = 3.5f;
         float h = 4.0f;
 
-        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        Vector3 center = plate.position;
+        foreach (var t in PlateProximity.Near(center.x-r,center.x+r))
         {
-            if (t == null) continue;
-            if (t == plate || t.IsChildOf(plate)) continue;
-            if (!IsBody(t)) continue;
-
-            Vector3 d = t.position - plate.position;
+            Vector3 d = t.position - center;
 
             if (Mathf.Abs(d.x) > r) continue;
             if (Mathf.Abs(d.y) > h) continue;
             if (!is2DPlate && Mathf.Abs(d.z) > r) continue;
 
-            return true;
+            if (!t.IsChildOf(plate) && IsBody(t)) return true;
         }
         return false;
     }
