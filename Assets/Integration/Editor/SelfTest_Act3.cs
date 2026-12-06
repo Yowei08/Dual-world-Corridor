@@ -1,3 +1,4 @@
+using System.Linq;
 // SelfTest_Act3.cs
 // 无头自检：验证第三展厅/存档/门/齿轮等接线是否符合预期
 // 批处理：-executeMethod SelfTest_Act3.RunBatch
@@ -166,7 +167,10 @@ public static class SelfTest_Act3
             bool seal3Any = agg.seal3_prism != null || agg.seal3_switch != null
                 || Object.FindFirstObjectByType<PrismSliderSwitch>(FindObjectsInactive.Include) != null;
             Check(seal3Any, "封印③ 棱镜已接（含队友实现）");
-                Check(agg.gate != null, "巨门已接", agg.gate != null ? agg.gate.name : "null");
+                bool gateAny = agg.gate != null
+                    || Object.FindObjectsByType<MechanismGate>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .Any(g => g.name == "Gate_303_Seal");
+                Check(gateAny, "巨门已接（含运行时按名字自动找）");
             }
         }
 

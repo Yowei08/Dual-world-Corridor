@@ -38,6 +38,7 @@ public class SealAndGate : MonoBehaviour
 
     private void Update()
     {
+        EnsureGate();
         bool s1 = seal1_bridge != null && seal1_bridge.IsGrown;
         bool s2 = seal2_gears != null && seal2_gears.Completed;
         bool s3 = seal3_prism != null ? seal3_prism.IsSolved : ReadSwitchSolved();
@@ -90,5 +91,16 @@ public class SealAndGate : MonoBehaviour
         System.Reflection.FieldInfo f = typeof(PrismSliderSwitch).GetField(
             "solved", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         return f != null && (bool)f.GetValue(seal3_switch);
+    }
+
+    /// <summary>gate 没接时按名字自动找（队友重做场景后引用会丢）。</summary>
+    private void EnsureGate()
+    {
+        if (gate != null) return;
+
+        foreach (MechanismGate g in Object.FindObjectsByType<MechanismGate>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (g.name == "Gate_303_Seal") { gate = g; break; }
+        }
     }
 }
