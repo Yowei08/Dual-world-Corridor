@@ -184,6 +184,36 @@ public class PrismSliderSwitch : MonoBehaviour
                       + " 棱镜=" + (prism3D != null ? "OK" : "null") + " 接收器=" + (receiver3D != null ? "OK" : "null"));
     }
 
+    /// <summary>按轨道实际长度刷新活动范围（每帧调用，保证跟得上轨道变化）</summary>
+    private void RefreshRange()
+    {
+        if (rail == null) return;
+
+        Bounds b;
+        var col = rail.GetComponent<Collider>();
+        if (col != null) b = col.bounds;
+        else
+        {
+            Renderer rr = rail.GetComponent<Renderer>();
+            if (rr == null) rr = rail.GetComponentInChildren<Renderer>();
+            if (rr == null) return;
+            b = rr.bounds;
+        }
+
+        float lo = b.min.x;
+        float hi = b.max.x;
+        if (hi - lo < 0.05f) return;
+
+        minX = lo;
+        maxX = hi;
+
+        if (prism3D != null)
+        {
+            Renderer pr = prism3D.GetComponentInChildren<Renderer>();
+            if (pr != null) prismHalfWidth = Mathf.Max(0.2f, pr.bounds.extents.x);
+        }
+    }
+
     private void Update()
     {
         EnsureInit();
@@ -206,8 +236,8 @@ public class PrismSliderSwitch : MonoBehaviour
             }
         }
 
-        // 交互：站在手轮旁按 E 启停
-        if (!solved && handwheel != null && player3D != null && !DimensionState.Is2D && !DimensionState.Busy)
+        // 交互：站在手轮旁按 E 启停（门开过之后依然可以继续调整棱镜）
+        if (handwheel != null && player3D != null && !DimensionState.Is2D && !DimensionState.Busy)
         {
             bool near = Vector3.Distance(player3D.position, handwheel.position) <= interactRadius;
             if (near && MechanismInput.InteractDown)
@@ -223,8 +253,13 @@ public class PrismSliderSwitch : MonoBehaviour
             Vector3 p = prism3D.position;
             p.x += dir * moveSpeed * Time.deltaTime;
 
-            float lo = minX;
-            float hi = maxX;
+            // 每帧按轨道实际长度重算活动范围（轨道可能没碰撞体/被替换过）
+            RefreshRange();
+
+            // 棱镜要走满整根轨道：留出自身半宽，避免尾端悬空
+            float lo = minX + prismHalfWidth;
+            float hi = maxX - prismHalfWidth;
+            if (hi < lo) { lo = minX; hi = maxX; }
 
             if (p.x >= hi) { p.x = hi; dir = -1; }
             if (p.x <= lo) { p.x = lo; dir = 1; }
