@@ -62,6 +62,19 @@ public class PlayerHealth : MonoBehaviour, GetHit
         }
     }
 
+    /// <summary>
+    /// 回血（血包用）。不会超过 <see cref="MaxHealth"/>，返回实际回复量（满血时是 0）。
+    /// 只碰血量，不动无敌计时和死亡流程。
+    /// </summary>
+    public static int Heal(int amount)
+    {
+        if (amount <= 0) return 0;
+
+        int before = health;
+        health = Mathf.Min(MaxHealth, health + amount);
+        return health - before;
+    }
+
     private void SetPosition(bool isStart)
     {
         Vector3 pos = PlayerSavePointManage.Instance.Get(isStart).position;

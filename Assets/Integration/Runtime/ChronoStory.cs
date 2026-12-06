@@ -120,11 +120,6 @@ public sealed class ChronoStory : MonoBehaviour
             if(read.Add(e.node) && points[1].TryGetValue(e.node,out var node)){
                 var item=node.GetComponent<ManuscriptItem>();
                 if(item) item.RecordReading();
-                Vector3 here = players[Side].position;
-                Transform counterpart = points[1].TryGetValue(noteAnchor, out var matched) ? matched : node;
-                Vector3 present = Side == 1 ? here : counterpart.position + Vector3.up * .8f;
-                Vector3 previous = Side == 0 ? here : new Vector3(here.x, here.y, players[0].position.z);
-                CheckpointSystem.Save(present, previous, e.title);
             }
         }
     }

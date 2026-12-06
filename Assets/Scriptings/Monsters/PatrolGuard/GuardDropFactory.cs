@@ -37,6 +37,92 @@ public static class GuardDropFactory
         Create3DDrop(position, $"Shield_Drop_{guardId}", ShieldColor, dropId);
     }
 
+    // ============================================================ 红色血包
+
+    private static readonly Color HealthPackColor = new Color(0.88f, 0.10f, 0.12f, 1f);
+    private static readonly Color CrossColor = new Color(0.98f, 0.98f, 0.98f, 1f);
+
+    /// <summary>
+    /// 小怪 / 盾巡卫死亡时掉一个红色血包（拾取回 1 点血）。
+    ///
+    /// 注意：血包**不挂 GuardDropLink**，也就不进 GuardDropFactory.Collect 的计数 ——
+    /// 否则 GateOpensOnShieldDrop（盾巡卫掉落被拾取就开门）会把血包当成钥匙掉落。
+    /// 位置在 2D 平面（z &gt; 100）时生成 2D 圆形版本，3D 时生成药箱模型，两边都能被拾取。
+    /// </summary>
+    public static GameObject SpawnHealthPack(Vector3 position, string ownerId)
+    {
+        return position.z > 100f
+            ? Create2DHealthPack(position, ownerId)
+            : Create3DHealthPack(position, ownerId);
+    }
+
+    private static GameObject Create3DHealthPack(Vector3 position, string ownerId)
+    {
+        GameObject pack = new GameObject("HealthPack_" + ownerId);
+        pack.transform.position = position + Vector3.up * 1.1f;
+
+        // 红色药箱
+        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        body.name = "Body";
+        body.transform.SetParent(pack.transform, false);
+        body.transform.localScale = new Vector3(0.55f, 0.42f, 0.5f);
+        Object.Destroy(body.GetComponent<Collider>());
+        ColorRenderer(body.GetComponent<Renderer>(), HealthPackColor);
+
+        // 白色十字（正反面各一个，旋转时也认得出是血包）
+        AddCrossBar(pack.transform, new Vector3(0.30f, 0.09f, 0.02f), new Vector3(0f, 0f, -0.26f));
+        AddCrossBar(pack.transform, new Vector3(0.09f, 0.30f, 0.02f), new Vector3(0f, 0f, -0.26f));
+        AddCrossBar(pack.transform, new Vector3(0.30f, 0.09f, 0.02f), new Vector3(0f, 0f, 0.26f));
+        AddCrossBar(pack.transform, new Vector3(0.09f, 0.30f, 0.02f), new Vector3(0f, 0f, 0.26f));
+
+        SphereCollider collider = pack.AddComponent<SphereCollider>();
+        collider.radius = 0.7f;
+        collider.isTrigger = true;
+        collider.center = new Vector3(0f, 0f, 0.1f);
+
+        pack.AddComponent<DropSpinner>();
+
+        AttachHealthPack(pack);
+        return pack;
+    }
+
+    private static GameObject Create2DHealthPack(Vector3 position, string ownerId)
+    {
+        GameObject pack = new GameObject("HealthPack2D_" + ownerId);
+        pack.transform.position = new Vector3(position.x, position.y + 1.2f, 200f);
+        pack.transform.localScale = Vector3.one * 1.2f;
+
+        SpriteRenderer renderer = pack.AddComponent<SpriteRenderer>();
+        renderer.sprite = GetCircleSprite();
+        renderer.color = HealthPackColor;
+        renderer.sortingOrder = 20;
+
+        CircleCollider2D collider = pack.AddComponent<CircleCollider2D>();
+        collider.radius = 0.6f;
+        collider.isTrigger = true;
+
+        AttachHealthPack(pack);
+        return pack;
+    }
+
+    private static void AddCrossBar(Transform parent, Vector3 size, Vector3 localPos)
+    {
+        GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bar.name = "Cross";
+        bar.transform.SetParent(parent, false);
+        bar.transform.localPosition = localPos;
+        bar.transform.localScale = size;
+        Object.Destroy(bar.GetComponent<Collider>());
+        ColorRenderer(bar.GetComponent<Renderer>(), CrossColor);
+    }
+
+    /// <summary>血包共用的挂接：PickupItem（按 E 拾取 + 走近出 E 提示）+ HealthPack（回血）。</summary>
+    private static void AttachHealthPack(GameObject pack)
+    {
+        pack.AddComponent<PickupItem>();
+        pack.AddComponent<HealthPack>();
+    }
+
     /// <summary>
     /// 任意一份掉落被销毁时，清掉同 dropId 的另一份。
     /// </summary>
