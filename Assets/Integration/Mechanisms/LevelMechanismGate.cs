@@ -129,22 +129,23 @@ public class LevelMechanismGate : MonoBehaviour
     private static bool IsBody(Transform t)
     {
         string go = t.name;
+
         if (go.StartsWith("Mech_")) return false;
         if (go.Contains("Mechanism")) return false;
+        if (go.Contains("Point")) return false;
+        if (go.Contains("SavePoint") || go.Contains("Checkpoint")) return false;
+        if (go.Contains("Plate") || go.Contains("Gate") || go.Contains("Gear") || go.Contains("Prism")) return false;
 
-        if (go.Contains("Player")) return true;
-        if (go.Contains("Echo")) return true;
-        if (go.Contains("Clone")) return true;
-        if (t.gameObject.CompareTag("Player")) return true;
+        if (go.StartsWith("Player")) return true;
+        if (go.StartsWith("PastEcho")) return true;
 
         foreach (var c in t.GetComponents<Component>())
         {
             if (c == null) continue;
             string n = c.GetType().Name;
-            if (n.Contains("Player")) return true;
-            if (n.Contains("Clone")) return true;
-            if (n.Contains("Echo") && !n.Contains("Mechanism")) return true;
+            if (n == "PlayerController2D" || n == "PlayerController3D" || n == "PlayerHealth") return true;
         }
+
         return false;
     }
 }
