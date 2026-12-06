@@ -17868,6 +17868,40 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 73066690}
   m_Mesh: {fileID: 1957128466133557419, guid: 5d44f5e3e25c2bf4ebd7149d895a6ff2, type: 2}
+--- !u!1 &73599421
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 73599422}
+  m_Layer: 0
+  m_Name: Light3D
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &73599422
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73599421}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -0.59, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 103429316}
+  - {fileID: 1071539869}
+  - {fileID: 151060832}
+  m_Father: {fileID: 1634740038}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &73712537
 GameObject:
   m_ObjectHideFlags: 0
@@ -20925,7 +20959,7 @@ Transform:
   m_LocalScale: {x: 1.1, y: 1.1, z: 0.18}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1634740038}
+  m_Father: {fileID: 473287940}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &85356526
 MeshRenderer:
@@ -26261,7 +26295,7 @@ Transform:
   m_LocalScale: {x: 1.1, y: 1.1, z: 0.18}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1634740038}
+  m_Father: {fileID: 73599422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &103429317
 MeshRenderer:
@@ -37300,7 +37334,7 @@ Transform:
   m_LocalScale: {x: 1.1, y: 1.1, z: 0.18}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1634740038}
+  m_Father: {fileID: 73599422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &151060833
 MeshRenderer:
@@ -44164,7 +44198,7 @@ Transform:
   m_LocalScale: {x: 1.1, y: 1.1, z: 0.18}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1634740038}
+  m_Father: {fileID: 473287940}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &178530290
 MeshRenderer:
@@ -108097,6 +108131,40 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 472945472}
   m_Mesh: {fileID: -417255291973432403, guid: 4f1165d1b14b46f4e933c5a9bee1b48a, type: 2}
+--- !u!1 &473287939
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 473287940}
+  m_Layer: 0
+  m_Name: Light2D
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &473287940
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 473287939}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 178530289}
+  - {fileID: 1586292781}
+  - {fileID: 85356525}
+  m_Father: {fileID: 1634740038}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &473586046
 GameObject:
   m_ObjectHideFlags: 0
@@ -247980,7 +248048,7 @@ Transform:
   m_LocalScale: {x: 1.1, y: 1.1, z: 0.18}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1634740038}
+  m_Father: {fileID: 73599422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &1071539870
 MeshRenderer:
@@ -361804,7 +361872,7 @@ Transform:
   m_LocalScale: {x: 1.1, y: 1.1, z: 0.18}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1634740038}
+  m_Father: {fileID: 473287940}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &1586292782
 MeshRenderer:
@@ -372640,12 +372708,8 @@ Transform:
   m_Children:
   - {fileID: 173191954}
   - {fileID: 1550484044}
-  - {fileID: 103429316}
-  - {fileID: 1071539869}
-  - {fileID: 151060832}
-  - {fileID: 178530289}
-  - {fileID: 1586292781}
-  - {fileID: 85356525}
+  - {fileID: 73599422}
+  - {fileID: 473287940}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1634740039

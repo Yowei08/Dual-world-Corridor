@@ -30,6 +30,11 @@ public class LevelGearLever : MonoBehaviour
 
     public bool Activated { get; private set; }
 
+    /// <summary>2D 齿轮是否真的在转（角度有变化）</summary>
+    public bool IsSpinning { get; private set; }
+
+    private float lastGearAngle;
+
     private Quaternion handleHome;
     private bool homed;
     private float logTimer;
@@ -102,11 +107,19 @@ public class LevelGearLever : MonoBehaviour
             }
         }
 
-        // 齿轮自转：绕自身视觉中心转，不产生位移（不是公转）
+        // 齿轮自转
         if (Activated)
         {
             Spin(gearA, gearSpeed);
             Spin(gearB, gearSpeedB);
+        }
+
+        // 是否真的在转（供指示灯/总门读取）
+        if (gearA != null)
+        {
+            float a = gearA.localEulerAngles.z;
+            IsSpinning = Mathf.Abs(Mathf.DeltaAngle(a, lastGearAngle)) > 0.01f;
+            lastGearAngle = a;
         }
 
         // 把手动画

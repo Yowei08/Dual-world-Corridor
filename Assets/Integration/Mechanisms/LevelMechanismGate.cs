@@ -40,7 +40,7 @@ public class LevelMechanismGate : MonoBehaviour
 
     private float logTimer;
 
-    public bool GearDone { get { return gearLever != null && gearLever.Activated; } }
+    public bool GearDone { get { return gearLever != null && (gearLever.Activated || gearLever.IsSpinning); } }
     public bool PrismDone { get { return prismGate != null && prismGate.IsOpen; } }
 
     /// <summary>2D 板被踩 → 视为 A 板被踩；然后 A 与 C 同时成立才算过</summary>
