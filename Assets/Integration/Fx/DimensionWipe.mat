@@ -30,7 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Aberration: 0
-    - _BandWidth: 0.22
+    - _BandWidth: 0.3
     - _BandX: -0.3
     - _Edge: 3
     - _Flash: 0
@@ -39,6 +39,6 @@ Material:
     - _Wash: 0
     m_Colors:
     - _ColorA: {r: 1, g: 0.82, b: 0.45, a: 1}
-    - _ColorB: {r: 0.45, g: 0.78, b: 1, a: 1}
+    - _ColorB: {r: 1, g: 0.82, b: 0.45, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

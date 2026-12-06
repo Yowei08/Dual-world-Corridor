@@ -1,6 +1,6 @@
 // BuildTransitionFx.cs
 // 一键生成「维度切换过渡」所需的场景物件（幂等，可反复运行）：
-//   1. 材质 Assets/Integration/Fx/DimensionWipe.mat（用 Integration/DimensionWipe 着色器）
+//   1. 材质 Assets/Integration/Fx/DimensionRush.mat（用 Integration/DimensionRush 着色器）
 //   2. VolumeProfile Assets/Integration/Fx/DimensionTransitionProfile.asset（色差 + 暗角 + 色彩）
 //   3. 场景里的 DimensionFx_Canvas / DimensionFx_Overlay / DimensionFx_Volume + DimensionTransition 组件
 // 只创建自己的对象（前缀 DimensionFx_），不动队友的任何东西。
@@ -17,9 +17,9 @@ public static class BuildTransitionFx
 {
     private const string ScenePath = "Assets/Scenes/Map1_Whitebox_Flow_v2.unity";
     private const string FxDir = "Assets/Integration/Fx";
-    private const string MatPath = FxDir + "/DimensionWipe.mat";
+    private const string MatPath = FxDir + "/DimensionRush.mat";
     private const string ProfilePath = FxDir + "/DimensionTransitionProfile.asset";
-    private const string ShaderName = "Integration/DimensionWipe";
+    private const string ShaderName = "Integration/DimensionRush";
 
     [MenuItem("Tools/机关 v2/14. 生成维度切换过渡（A 档）", false, 14)]
     public static void RunMenu() { Run(); }
@@ -132,7 +132,8 @@ public static class BuildTransitionFx
         tr.overlay = img;
         tr.volume = volume;
         tr.duration = 0.5f;
-        tr.sweepPortion = 0.72f;
+        tr.washStrength = 0f;   // 不用整屏铺色
+        tr.expandPortion = 0.7f;
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
