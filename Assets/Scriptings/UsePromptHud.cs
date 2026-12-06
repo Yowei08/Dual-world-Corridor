@@ -52,8 +52,6 @@ public class UsePromptHud : MonoBehaviour
     private bool visible;
     private float showT;
 
-    private static Sprite cachedKeySprite;
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoCreate()
     {
@@ -250,7 +248,7 @@ public class UsePromptHud : MonoBehaviour
         GameObject keyGo = new GameObject("Keycap");
         keyGo.transform.SetParent(rootGo.transform, false);
         keycap = keyGo.AddComponent<Image>();
-        keycap.sprite = KeySprite();
+        keycap.sprite = UiKit.RoundedRect();
         keycap.type = Image.Type.Sliced;
         keycap.raycastTarget = false;
         Stretch(keyGo.GetComponent<RectTransform>());
@@ -259,7 +257,7 @@ public class UsePromptHud : MonoBehaviour
         GameObject glyphGo = new GameObject("Glyph");
         glyphGo.transform.SetParent(rootGo.transform, false);
         glyph = glyphGo.AddComponent<Text>();
-        glyph.font = UiFont();
+        glyph.font = UiKit.UiFont();
         glyph.text = "E";
         glyph.fontSize = Mathf.RoundToInt(keySize * 0.62f);
         glyph.fontStyle = FontStyle.Bold;
@@ -273,7 +271,7 @@ public class UsePromptHud : MonoBehaviour
         GameObject tagGo = new GameObject("WorldTag");
         tagGo.transform.SetParent(rootGo.transform, false);
         worldTag = tagGo.AddComponent<Text>();
-        worldTag.font = UiFont();
+        worldTag.font = UiKit.UiFont();
         worldTag.text = "3D";
         worldTag.fontSize = Mathf.RoundToInt(keySize * 0.30f);
         worldTag.fontStyle = FontStyle.Bold;
@@ -299,56 +297,5 @@ public class UsePromptHud : MonoBehaviour
         rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
-    }
-
-    private static Font UiFont()
-    {
-        // Unity 6 的 Arial.ttf 已经没了（GetBuiltinResource 会抛 ArgumentException），
-        // 内置字体只剩 LegacyRuntime.ttf；拿不到再退到系统字体。
-        Font f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (f == null) f = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Segoe UI", "Arial" }, 32);
-        return f;
-    }
-
-    /// <summary>程序化圆角键帽（9 宫格），不依赖任何美术资源；只生成一次。</summary>
-    private static Sprite KeySprite()
-    {
-        if (cachedKeySprite != null) return cachedKeySprite;
-
-        const int size = 64;
-        const int radius = 18;
-        Texture2D tex = new Texture2D(size, size, TextureFormat.ARGB32, false);
-        tex.name = "UsePrompt_Keycap";
-        tex.wrapMode = TextureWrapMode.Clamp;
-        tex.filterMode = FilterMode.Bilinear;
-
-        Color32[] px = new Color32[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float a = 1f;
-
-                int cx = Mathf.Min(x, size - 1 - x);
-                int cy = Mathf.Min(y, size - 1 - y);
-                if (cx < radius && cy < radius)
-                {
-                    float dx = radius - cx;
-                    float dy = radius - cy;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-                    a = Mathf.Clamp01(radius - d + 0.5f);       // 边缘 1 px 抗锯齿
-                }
-
-                px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
-            }
-        }
-
-        tex.SetPixels32(px);
-        tex.Apply();
-
-        cachedKeySprite = Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f),
-            100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
-        cachedKeySprite.name = "UsePrompt_Keycap";
-        return cachedKeySprite;
     }
 }

@@ -459,6 +459,14 @@ public static class VerifyIntegration
         Check(b2 != null && b2.gameObject.activeSelf, "碎片二光柱 [2D] 常驻显示",
               b2 == null ? "null" : (b2.gameObject.activeSelf.ToString() + " z=" + b2.position.z.ToString("F0")));
 
+        // 光柱必须立在碎片中心（曾经偏过 1.5 m / 24 m，正对玩家的"光束没对上"）
+        CheckBeamOnFragment(b3, f2, "碎片二光柱 [3D]");
+        CheckBeamOnFragment(b2, f2b, "碎片二光柱 [2D]");
+
+        Transform f1t = FindTransform("Fragment_01", false);
+        CheckBeamOnFragment(FindTransform("Fragment_01_Beacon_3D", false), f1t, "碎片一光柱 [3D]");
+        CheckBeamOnFragment(FindTransform("Fragment_01_Beacon_2D", false), f1t, "碎片一光柱 [2D]");
+
         // 棱镜只负责开 2.03 出口门：碎片 / 光柱不再挂在 onSolved 上
         MirrorSliderMechanism prism = FindComp<MirrorSliderMechanism>("Mech_203_Prism");
         if (prism != null)
@@ -472,6 +480,21 @@ public static class VerifyIntegration
         Check(w2b != null, "碎片二 [2D] 观察者存在");
         if (w2b != null) Check(w2b.unlockEcho, "碎片二 [2D] 拾取也解锁残影");
         if (w2 != null) Check(w2.unlockEcho, "碎片二 [3D] 拾取解锁残影");
+    }
+
+    /// <summary>碎片光柱是否立在碎片中心（X/Y 平面距离，2D/3D 都适用）。</summary>
+    private static void CheckBeamOnFragment(Transform beacon, Transform fragment, string what)
+    {
+        if (beacon == null || fragment == null)
+        {
+            Check(false, what, "参考对象缺失");
+            return;
+        }
+
+        Vector2 a = new Vector2(beacon.position.x, beacon.position.y);
+        Vector2 b = new Vector2(fragment.position.x, fragment.position.y);
+        float d = Vector2.Distance(a, b);
+        Check(d < 0.2f, what + " 立在碎片中心", d.ToString("F2") + " m");
     }
 
     /// <summary>棱镜导通事件里是否还牵着"碎片 / 光柱"（改成常驻后应该一条都没有）。</summary>
