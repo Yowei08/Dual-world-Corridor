@@ -53,6 +53,13 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
+        // 开始界面不响应 Esc：避免弹出暂停菜单（只在游戏场景生效）
+        if (SceneManager.GetActiveScene().name == "Startup")
+        {
+            if (isOpen) Close();
+            return;
+        }
+
         // Esc 开关（timeScale=0 时输入仍然有效）
         if (Input.GetKeyDown(KeyCode.Escape))
         {
