@@ -33,14 +33,7 @@ public class LevelGearLever : CanBeUseBehaviour
     [Tooltip("允许交互的最大垂直高差（米）。必须在同一层平台上：站在上下层平台扳不到（E 提示也不出）")]
     public float verticalTolerance = 1.5f;
 
-    [Tooltip("必须站在拉杆这一层的平台上：玩家脚下地面与拉杆平台的高差上限（米）。防止在下层平台往上跳够到拉杆")]
-    public float tierTolerance = 0.4f;
-
     public bool startOn = false;
-
-    // 拉杆所在平台的高度（Awake 用 2D 射线自动量；量不到就退化成只用 verticalTolerance）
-    private float leverFloorY;
-    private bool leverFloorFound;
 
     [Header("调试")]
     public bool logState = true;
@@ -76,34 +69,8 @@ public class LevelGearLever : CanBeUseBehaviour
         CacheHandle();
         spinTargetA = ResolveSpinTarget(gearA);
         spinTargetB = ResolveSpinTarget(gearB);
-        DetectLeverFloor();
 
         if (startOn) Activate();
-    }
-
-    /// <summary>量一下拉杆脚下平台的高度（2D 世界用 Collider2D，3D 射线打不到）</summary>
-    private void DetectLeverFloor()
-    {
-        leverFloorFound = false;
-
-        Vector3 origin = handle != null ? handle.position : transform.position;
-
-        leverFloorFound = GroundTier.TryFloor2D(new Vector2(origin.x, origin.y + 0.05f), 8f, transform, out leverFloorY);
-    }
-
-    /// <summary>
-    /// 玩家是不是"踩在拉杆这一层的平台上"。
-    /// 口径：脚底取碰撞体包围盒底面（不是从身上打射线，那个会被平台顶骗到），
-    ///       再从脚底往上抬一点点往下打 0.4m 的短射线确认踩实。
-    ///   · 从下层往上跳、跳到空中 → 脚下 0.4m 内没有地面 → false
-    ///   · 站在别的层平台 → 高差超 tierTolerance → false
-    /// </summary>
-    private bool PlayerOnSameTier()
-    {
-        if (player2D == null) return false;
-        if (!leverFloorFound) return true;      // 没量到平台高度就不额外限制
-
-        return GroundTier.IsStandingOn(player2D, leverFloorY, tierTolerance);
     }
 
     private void CacheHandle()
@@ -188,10 +155,7 @@ public class LevelGearLever : CanBeUseBehaviour
             // 垂直高差限制：必须在同一层平台上，站在上下层不能扳
             bool sameTier = Mathf.Abs(player2D.position.y - handle.position.y) <= verticalTolerance;
 
-            // 还要求"踩在平台地面上"：在下层平台往上跳、跳到半空都不算
-            bool onTier = PlayerOnSameTier();
-
-            if (sameTier && onTier && d <= interactRadius && MechanismInput.InteractDown) Activate();
+            if (sameTier && d <= interactRadius && MechanismInput.InteractDown) Activate();
         }
 
         // 齿轮自转：两个引用指向同一个物体时只转一次，
@@ -240,12 +204,6 @@ public class LevelGearLever : CanBeUseBehaviour
     public override float DistanceTo(Vector3 worldPoint)
     {
         if (Mathf.Abs(worldPoint.y - UseAnchor.y) > verticalTolerance)
-        {
-            return float.MaxValue;
-        }
-
-        // 站在下层平台往上跳（或者干脆悬空）时不做判定：E 提示不出现、交互也过不了
-        if (!PlayerOnSameTier())
         {
             return float.MaxValue;
         }
