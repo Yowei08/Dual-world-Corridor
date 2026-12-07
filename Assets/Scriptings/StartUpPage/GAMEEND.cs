@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 public class GAMEEND : MonoBehaviour
 {
     // EXIT 显示宽度（像素），高度按图片比例
-    private const float ExitWidth = 420f;
+    private const float ExitWidth = 315f;
     // 图是 1297 × 490（纵向压缩 70% 版）
     private const float SpriteAspect = 490f / 1297f;
 
@@ -47,6 +47,13 @@ public class GAMEEND : MonoBehaviour
 
     private static void CreateExit()
     {
+        // Logo（拾光回廊）与 START 一起整体下移，保持相对间距
+        GameObject logo = GameObject.Find("ImageText");
+        if (logo != null && logo.TryGetComponent(out RectTransform logoRt))
+        {
+            logoRt.anchoredPosition = new Vector2(logoRt.anchoredPosition.x, 190f);
+        }
+
         if (GameObject.Find("ExitButton") != null)
         {
             return;
@@ -65,6 +72,15 @@ public class GAMEEND : MonoBehaviour
             Debug.LogWarning("[GAMEEND] StartButton 没有 RectTransform");
             return;
         }
+
+        // START 缩到 75%：场景没重载时也能生效（已经缩过就不再动）
+        if (Mathf.Abs(srcRt.sizeDelta.x - 860f) < 1f)
+        {
+            srcRt.sizeDelta = new Vector2(645f, 432.75f);
+        }
+
+        // START 整体下移一点（EXIT 会跟着往下走）
+        srcRt.anchoredPosition = new Vector2(srcRt.anchoredPosition.x, -80f);
 
         GameObject exitGo = new GameObject("ExitButton");
         exitGo.transform.SetParent(srcRt.parent, false);
