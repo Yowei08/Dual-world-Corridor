@@ -29,9 +29,9 @@ public class GameFinish : CanBeUseBehaviour
     [Tooltip("Resources 下的视频路径（不带扩展名）")]
     public string videoPath = "GameLast/GameLast";
 
-    [Tooltip("视频音轨放大倍数：1 = 原样，2.8 ≈ +9dB")]
+    [Tooltip("视频音轨放大倍数：1 = 原样，4.0 ≈ +12dB（带软削波，不会炸）")]
     [Range(0.5f, 6f)]
-    public float videoAudioGain = 2.8f;
+    public float videoAudioGain = 4f;
 
     [Tooltip("强制观看比例")]
     public float aspectWidth = 16f;
@@ -56,6 +56,12 @@ public class GameFinish : CanBeUseBehaviour
     /// <summary>整局终局流程是否正在跑（静态：防止 3D/2D 两份同时触发）</summary>
     private static bool running;
 
+    /// <summary>
+    /// 终局是否正在进行（静态）。别的 HUD（例如 ChronoStory 画在屏幕底部的交互提示条）
+    /// 读它来在动画播放期间闭嘴 —— 只影响"是否画提示"，不参与任何玩法逻辑。
+    /// </summary>
+    public static bool EndingActive { get; private set; }
+
     private Transform player3D;
     private Transform player2D;
 
@@ -65,6 +71,7 @@ public class GameFinish : CanBeUseBehaviour
     private VideoPlayer videoPlayer;
     private RenderTexture renderTarget;
     private float savedTimeScale = 1f;
+    private bool musicSilenced;
     private readonly List<Behaviour> suspended = new List<Behaviour>();
 
     // ---------------- CanBeUse ----------------
@@ -170,6 +177,7 @@ public class GameFinish : CanBeUseBehaviour
 
         Finished = true;
         running = true;
+        EndingActive = true;
 
         Debug.Log("[GameFinish] 拾取最后一枚碎片 → 播放终局视频: Resources/" + videoPath);
 
@@ -288,12 +296,50 @@ public class GameFinish : CanBeUseBehaviour
         savedTimeScale = Time.timeScale;
         Time.timeScale = 0f;
 
+        // 和 Boss 入场视频一个口径：视频期间所有背景音乐让位给视频自带音轨
+        SilenceMusic();
+
         suspended.Clear();
         Suspend<PlayerController2D>();
         Suspend<PlayerController3D>();
         Suspend<PlayerAttack>();
         Suspend<PlayerHealth>();
         Suspend<InputCenter>();
+    }
+
+    // ---------------- 背景音乐 ----------------
+
+    /// <summary>
+    /// 压掉所有背景音乐（Boss 战那套 + 场景 BGM），让终局视频的音轨独占。
+    /// 与 BossStartVideo 用的是同一对接口：BossBattleAudio.SuspendForVideo / BackgroundMusic.Suppress。
+    /// </summary>
+    private void SilenceMusic()
+    {
+        if (musicSilenced)
+        {
+            return;
+        }
+
+        musicSilenced = true;
+
+        BossBattleAudio.SuspendForVideo();   // 停 Boss 战 BGM / 伴奏 / 环境音
+        BackgroundMusic.Suppress(true);      // 场景 BGM 直接压死（不只是淡出）
+
+        Debug.Log("[GameFinish] 终局视频开始：已暂停全部背景音乐");
+    }
+
+    /// <summary>恢复背景音乐（正常流程用不到——播完就切场景了；中途销毁时兜底）</summary>
+    private void RestoreMusic()
+    {
+        if (!musicSilenced)
+        {
+            return;
+        }
+
+        musicSilenced = false;
+
+        BackgroundMusic.Suppress(false);
+        BossBattleAudio.ResumeAfterVideo();
     }
 
     private void Suspend<T>() where T : Behaviour
@@ -443,6 +489,9 @@ public class GameFinish : CanBeUseBehaviour
 
     private void OnDestroy()
     {
+        EndingActive = false;
+        RestoreMusic();
+
         // 中途被销毁（切场景/退出）时别把 timeScale 留在 0
         if (running && Time.timeScale <= 0f)
         {
