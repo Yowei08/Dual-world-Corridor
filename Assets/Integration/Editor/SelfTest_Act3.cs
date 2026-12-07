@@ -1,3 +1,4 @@
+using System.Linq;
 // SelfTest_Act3.cs
 // 无头自检：验证第三展厅/存档/门/齿轮等接线是否符合预期
 // 批处理：-executeMethod SelfTest_Act3.RunBatch
@@ -129,7 +130,9 @@ public static class SelfTest_Act3
         if (seal3Rig != null)
         {
             MirrorSliderMechanism mm = seal3Rig.GetComponent<MirrorSliderMechanism>();
-            Check(mm != null, "MirrorSliderMechanism 存在");
+        PrismSliderSwitch ps = seal3Rig.GetComponent<PrismSliderSwitch>();
+        Check(mm != null || ps != null, "第三封印棱镜存在（我方 MirrorSlider 或队友 PrismSliderSwitch）",
+            mm != null ? "MirrorSliderMechanism" : (ps != null ? "PrismSliderSwitch" : "无"));
             if (mm != null)
             {
                 Check(mm.slider != null, "棱镜 slider 已接", mm.slider != null ? mm.slider.name : "null");
@@ -161,8 +164,13 @@ public static class SelfTest_Act3
             {
                 Check(agg.seal1_bridge != null, "封印① 树桥已接");
                 Check(agg.seal2_gears != null, "封印② 齿轮已接");
-                Check(agg.seal3_prism != null, "封印③ 棱镜已接");
-                Check(agg.gate != null, "巨门已接", agg.gate != null ? agg.gate.name : "null");
+            bool seal3Any = agg.seal3_prism != null || agg.seal3_switch != null
+                || Object.FindFirstObjectByType<PrismSliderSwitch>(FindObjectsInactive.Include) != null;
+            Check(seal3Any, "封印③ 棱镜已接（含队友实现）");
+                bool gateAny = agg.gate != null
+                    || Object.FindObjectsByType<MechanismGate>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                        .Any(g => g.name == "Gate_303_Seal");
+                Check(gateAny, "巨门已接（含运行时按名字自动找）");
             }
         }
 

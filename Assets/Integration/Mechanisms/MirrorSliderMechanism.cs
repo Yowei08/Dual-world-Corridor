@@ -4,12 +4,12 @@
 //   棱镜滑到与接收水晶同 X 时，激光直射水晶 → 导通。
 //   判定范围做得比较宽（|ΔX| <= alignTolerance），但不是无限大。
 //   导通只认 2D（策划案要求切 2D 让阳光束直射水晶）。
-//   导通后由外部事件在碎片占位符处生成碎片二。
+//   导通后开 2.03 的出口门（碎片二改成常驻显示，与棱镜无关了）。
 
 using UnityEngine;
 using UnityEngine.Events;
 
-public class MirrorSliderMechanism : MonoBehaviour
+public class MirrorSliderMechanism : CanBeUseBehaviour
 {
     [Header("规则")]
     [Tooltip("每次摇手轮，棱镜沿 X 移动多少")]
@@ -210,5 +210,23 @@ public class MirrorSliderMechanism : MonoBehaviour
         if (Time.time - lastHintTime < 2f) return;
         lastHintTime = Time.time;
         Debug.Log("[Mirror] " + message);
+    }
+
+    // ---------------- 交互提示（CanBeUse）----------------
+    // 导通之后不再提示：这台的摇轮在 Act1 只需要解一次。
+
+    public override bool CanUse { get { return !IsSolved; } }
+
+    public override float UseRange { get { return interactRadius; } }
+
+    public override Vector3 UseAnchor
+    {
+        get { return slider != null ? slider.position + Vector3.up * 0.6f : transform.position; }
+    }
+
+    /// <summary>交互点在 3D 棱镜上（本组件挂在根节点），量棱镜本身。</summary>
+    public override float DistanceTo(Vector3 worldPoint)
+    {
+        return slider == null ? float.MaxValue : Vector3.Distance(worldPoint, slider.position);
     }
 }

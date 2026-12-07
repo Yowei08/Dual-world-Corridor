@@ -53,7 +53,7 @@ public static class MergeAudit
         AuditWallGears();
         AuditFloorProps();
         Audit2DWalls();
-        AuditCheckpoints();
+        AuditGeneratedOverview();
         ProbeGateFloor();
 
         Log.AppendLine("");
@@ -66,7 +66,7 @@ public static class MergeAudit
     {
         string n = t.name;
         return n.StartsWith("Gate_") || n.StartsWith("Mech_") || n.StartsWith("Copy_")
-            || n.StartsWith("Checkpoint_") || n.StartsWith("SafeZone_") || n.StartsWith("Seal3_")
+            || n.StartsWith("SafeZone_") || n.StartsWith("Seal3_")
             || n.StartsWith("AirWall") || n.StartsWith("Act1") || n.StartsWith("MechanismRigs")
             || n.StartsWith("Plate_") || n.StartsWith("Laser_") || n.StartsWith("Chain_")
             || n.StartsWith("Fragment_") || n.StartsWith("Prism_Reveal") || n.Contains("_Beacon")
@@ -207,16 +207,6 @@ public static class MergeAudit
             }
         }
 
-        // 存档点光柱
-        foreach (CheckpointStation cp in Object.FindObjectsByType<CheckpointStation>(FindObjectsSortMode.None))
-        {
-            RaycastHit fh;
-            bool hasFloor = Physics.Raycast(cp.transform.position + Vector3.up * 2f, Vector3.down,
-                out fh, 30f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore);
-            Log.AppendLine("  存档点[" + cp.label + "] 立柱位置 " + cp.transform.position.ToString("F1")
-                + (hasFloor ? "  离地 " + (cp.transform.position.y - fh.point.y).ToString("F2") + " m" : "  下方无地面"));
-            if (!hasFloor) problems++;
-        }
     }
 
     /// <summary>2D 墙：是否和 2D 白模几何重叠到把可走区域堵死。</summary>
@@ -274,7 +264,7 @@ public static class MergeAudit
             }
         }
     }
-    private static void AuditCheckpoints()
+    private static void AuditGeneratedOverview()
     {
         Log.AppendLine("--- 生成物总览 ---");
         int gen = 0;

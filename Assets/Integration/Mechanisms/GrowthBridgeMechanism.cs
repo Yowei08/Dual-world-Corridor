@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class GrowthBridgeMechanism : MonoBehaviour
+public class GrowthBridgeMechanism : CanBeUseBehaviour
 {
     [Header("规则")]
     [Tooltip("只能在 2D 浇水")]
@@ -212,5 +212,27 @@ public class GrowthBridgeMechanism : MonoBehaviour
             bridge3D.localScale = new Vector3(bridgeHomeScale.x, 0.02f, bridgeHomeScale.z);
         }
         if (bridgeCollider != null) bridgeCollider.enabled = false;
+    }
+
+    // ---------------- 交互提示（CanBeUse）----------------
+    // 提示挂在树苗上、只在 2D 显示；浇过水就不再提示（Update 里那条浇水分支也一起失效）。
+
+    public override bool CanUse { get { return !IsWatered; } }
+
+    public override float UseRange { get { return interactRadius; } }
+
+    public override Vector3 UseAnchor
+    {
+        get { return sapling != null ? sapling.position + Vector3.up * 0.9f : transform.position; }
+    }
+
+    public override DimensionMode UseWorld { get { return waterIn; } }
+
+    /// <summary>交互点在 2D 树苗上（本组件挂在根节点），所以只比 X/Y。</summary>
+    public override float DistanceTo(Vector3 worldPoint)
+    {
+        if (sapling == null) return float.MaxValue;
+        return Vector2.Distance(new Vector2(worldPoint.x, worldPoint.y),
+            new Vector2(sapling.position.x, sapling.position.y));
     }
 }

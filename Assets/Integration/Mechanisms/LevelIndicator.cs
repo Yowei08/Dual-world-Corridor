@@ -28,7 +28,9 @@ public class LevelIndicator : MonoBehaviour
     {
         if (gateLogic == null) return;
 
-        bool[] state = { gateLogic.GearDone, gateLogic.PrismDone, gateLogic.PlateDone };
+        // 棱镜格子：机关完成即亮（2D 激活后锁存），正在对准时也亮。
+        // 齿轮/压力板同理——灯只反映"对应机关是否完成/满足"。
+        bool[] state = { gateLogic.GearDone, gateLogic.PrismLit, gateLogic.PlateDone };
 
         for (int i = 0; i < 3; i++)
         {

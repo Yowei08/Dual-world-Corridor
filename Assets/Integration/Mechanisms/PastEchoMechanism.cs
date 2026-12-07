@@ -26,8 +26,12 @@ public class PastEchoMechanism : MonoBehaviour
     public MechanismGate gate;
 
     [Header("表现")]
-    public Color echoColor = new Color(0.98f, 0.82f, 0.35f, 0.85f);
+    [Tooltip("残影颜色（SpriteRenderer 染色）：默认纯蓝半透明")]
+    public Color echoColor = new Color(0f, 0f, 1f, 0.55f);
+    [Tooltip("留空则用 SpriteRenderer 直接染色（推荐）；填了材质则整块换成该材质")]
     public Material echoMaterial;
+    [Tooltip("残影用的 Idle 帧下标（取 2D 玩家 PlayerVisualSprite2D.idleFrames）")]
+    public int idleFrameIndex = 0;
 
     [Header("调试")]
     [Tooltip("每秒打印一次 aHeld / bHeld / 维度状态")]
@@ -131,28 +135,28 @@ public class PastEchoMechanism : MonoBehaviour
         Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
         if (who == null) return null;
 
-        echo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        echo.name = "PastEcho_Clone";
+        // ★ 残影实体：不再是胶囊体，而是"2D 玩家 Idle 图的蓝色半透明剪影" ★
+        echo = new GameObject("PastEcho_Clone");
         echo.transform.position = who.position + Vector3.up * 0.05f;
-        echo.transform.localScale = new Vector3(0.8f, 0.9f, 0.8f);
 
-        Renderer r = echo.GetComponent<Renderer>();
-        if (r != null)
-        {
-            if (echoMaterial != null) r.sharedMaterial = echoMaterial;
-            else r.material.color = echoColor;
-        }
+        // 先建外观（DimensionCover 在 Awake 里缓存 Renderer，必须最后加）
+        BuildVisual(echo.transform, who);
 
-        // 有碰撞、有重量，但只在 2D 算数
+        // 有碰撞、有重量，但只在 2D 算数（踏板认的是 3D 触发器 + Rigidbody）
         Rigidbody body = echo.AddComponent<Rigidbody>();
         body.isKinematic = true;
         body.useGravity = false;
+
+        CapsuleCollider cap = echo.AddComponent<CapsuleCollider>();
+        cap.radius = 0.4f;
+        cap.height = 1.6f;
+        cap.center = new Vector3(0f, 0.8f, 0f);
 
         MechanismWeight w = echo.AddComponent<MechanismWeight>();
         w.weight = 1f;
         w.activeIn = DimensionMode.Past2D;
 
-        // 残影自己只在 2D 可见
+        // 残影自己只在 2D 可见（必须在视觉体建好之后加）
         DimensionCover cover = echo.AddComponent<DimensionCover>();
         cover.existsIn = DimensionMode.Past2D;
         cover.toggleRenderers = true;
@@ -174,6 +178,54 @@ public class PastEchoMechanism : MonoBehaviour
 
         if (onEchoSpawned != null) onEchoSpawned.Invoke();
         return echo;
+    }
+
+    /// <summary>
+    /// 残影外观：取 2D 玩家身上 PlayerVisualSprite2D 的 Idle 帧原图，
+    /// 用 SpriteRenderer + 纯蓝半透明染色，画一个"定在原地的自己"。
+    /// 位置 / 朝向 / 排序全部照抄玩家本体（只换颜色），这样残影和本体完全同尺寸同站位。
+    /// </summary>
+    private void BuildVisual(Transform root, Transform who)
+    {
+        PlayerVisualSprite2D vis = who.GetComponentInChildren<PlayerVisualSprite2D>(true);
+        SpriteRenderer src = vis != null && vis.spriteRenderer != null
+            ? vis.spriteRenderer
+            : who.GetComponentInChildren<SpriteRenderer>(true);
+
+        Sprite sprite = null;
+        if (vis != null && vis.idleFrames != null && vis.idleFrames.Length > 0)
+        {
+            sprite = vis.idleFrames[Mathf.Clamp(idleFrameIndex, 0, vis.idleFrames.Length - 1)];
+        }
+        if (sprite == null && src != null) sprite = src.sprite;
+
+        if (sprite == null)
+        {
+            Debug.LogWarning("[PastEcho] 找不到 2D 玩家的 Idle 图（idleFrames 为空），残影会没有外观");
+        }
+
+        GameObject visual = new GameObject("Visual");
+        visual.transform.SetParent(root, false);
+
+        SpriteRenderer sr = visual.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color = echoColor;                       // 纯蓝半透明
+        if (echoMaterial != null) sr.sharedMaterial = echoMaterial;
+
+        if (src != null)
+        {
+            sr.sortingLayerID = src.sortingLayerID;
+            sr.sortingOrder = src.sortingOrder - 1; // 压在玩家本体下面，别把人盖住
+            sr.flipX = src.flipX;
+
+            visual.transform.position = src.transform.position;
+            visual.transform.rotation = src.transform.rotation;
+            visual.transform.localScale = src.transform.lossyScale;
+        }
+        else
+        {
+            visual.transform.localPosition = new Vector3(0f, 0.1f, -0.15f);
+        }
     }
 
     public void Despawn()

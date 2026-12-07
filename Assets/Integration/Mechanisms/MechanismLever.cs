@@ -1,10 +1,21 @@
 // MechanismLever.cs
-// 拉杆：玩家靠近按 E 切换一次，触发 UnityEvent。用于白模的 Central_Lever / Bell_Lever。
+// 拉杆：玩家靠近按 E 扳动，触发 UnityEvent。用于白模的 Central_Lever / Bell_Lever。
+//
+// ★ 单向齿轮开关（oneWay = true，默认）★
+//   齿轮开关的策划口径是「只能开、不能关」，所以这里的三个约束必须同时成立：
+//     ① 只能开不能关   —— 第一次扳下后 IsPulled 永久为 true，代码里没有任何写回 false 的路径
+//     ② 开启后关掉交互 —— CanInteract 变 false，之后的 E 输入连判定都不再走（不是"判了再忽略"）
+//     ③ 动画不回退     —— 把手在扳下的那一帧就定在终点姿态，Update 里不再每帧重写，
+//                        也不存在"松手回 0"的分支；任何外部脚本推开它都由
+//                        LevelGearLever 的定格逻辑负责拉回，绝不会回到初始角
+//
+//   为什么要这么写：上一版是"按 E 来回切换"，第二次按 E 会把 pivot.localRotation 写回 0°。
+//   齿轮已经在转、门已经开，把手却弹回去，玩家会以为开关被关掉了 —— 这是纯逻辑错误。
 
 using UnityEngine;
 using UnityEngine.Events;
 
-public class MechanismLever : MonoBehaviour
+public class MechanismLever : CanBeUseBehaviour
 {
     [Header("引用")]
     public Transform pivot;
@@ -16,21 +27,48 @@ public class MechanismLever : MonoBehaviour
     public float interactRadius = 4f;
     public float pullAngle = 35f;
 
+    [Header("单向锁存")]
+    [Tooltip("勾上 = 齿轮开关语义：只能开不能关，开启后交互关闭，把手姿态不可回退")]
+    public bool oneWay = true;
+
     [Header("事件")]
     public UnityEvent onPulled;
     public UnityEvent onReleased;
 
+    [Header("调试")]
+    public bool logState = true;
+
     public bool IsPulled { get; private set; }
+
+    /// <summary>
+    /// 现在还能不能按 E 扳它。单向拉杆一旦扳下就恒为 false（HUD/提示可以读它决定是否显示提示）。
+    /// </summary>
+    public bool CanInteract { get; private set; }
+
+    private Quaternion pivotHome;
+    private bool pivotHomeCaptured;
 
     private void Awake()
     {
         if (onPulled == null) onPulled = new UnityEvent();
         if (onReleased == null) onReleased = new UnityEvent();
+        CanInteract = true;
+        CaptureHome();
+    }
+
+    private void CaptureHome()
+    {
+        if (pivotHomeCaptured || pivot == null) return;
+        pivotHome = pivot.localRotation;
+        pivotHomeCaptured = true;
     }
 
     private void Update()
     {
         if (DimensionState.Busy) return;
+
+        // ② 开启后关掉交互：直接短路，连距离判定都不做
+        if (oneWay && !CanInteract) return;
 
         Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
         if (who == null) return;
@@ -42,14 +80,78 @@ public class MechanismLever : MonoBehaviour
         if ((who.position - leverPos).sqrMagnitude > interactRadius * interactRadius) return;
         if (!MechanismInput.InteractDown) return;
 
-        IsPulled = !IsPulled;
+        if (oneWay) PullOnce();
+        else Toggle();
+    }
 
-        if (pivot != null)
+    /// <summary>
+    /// 单向扳下。幂等：已经扳下之后再调用不会重复触发事件、不会改变姿态。
+    /// （Play 模式自检直接调它，不需要真的按键盘。）
+    /// </summary>
+    public void PullOnce()
+    {
+        if (oneWay)
         {
-            pivot.localRotation = Quaternion.Euler(0f, 0f, IsPulled ? pullAngle : 0f);
+            if (!CanInteract || IsPulled) return;
+
+            IsPulled = true;
+            CanInteract = false;      // ② 之后按 E 彻底没反应
+            LockPulledPose();         // ③ 姿态当场定格，此后不再写
+            if (onPulled != null) onPulled.Invoke();
+            if (logState) Debug.Log("[Lever] " + name + " 扳下 → 单向锁定（不可关闭，交互已关闭）");
+            return;
         }
 
-        if (IsPulled) { if (onPulled != null) onPulled.Invoke(); }
-        else { if (onReleased != null) onReleased.Invoke(); }
+        // 兼容旧的双向拉杆
+        if (!IsPulled) Pull();
+    }
+
+    /// <summary>双向拉杆：拉下（oneWay = false 时可用）</summary>
+    public void Pull()
+    {
+        if (IsPulled) return;
+        IsPulled = true;
+        if (pivot != null) pivot.localRotation = Quaternion.Euler(0f, 0f, pullAngle);
+        if (onPulled != null) onPulled.Invoke();
+    }
+
+    /// <summary>双向拉杆：松开（oneWay = true 时不允许回退，这里无效）</summary>
+    public void Release()
+    {
+        if (oneWay) return;           // ① 单向开关没有"关"这条路
+        if (!IsPulled) return;
+        IsPulled = false;
+        if (pivot != null) pivot.localRotation = Quaternion.Euler(0f, 0f, 0f);
+        if (onReleased != null) onReleased.Invoke();
+    }
+
+    private void Toggle()
+    {
+        if (IsPulled) Release();
+        else Pull();
+    }
+
+    /// <summary>③ 把把手钉在扳下姿态：相对初始角再转 pullAngle，之后没有任何回写</summary>
+    private void LockPulledPose()
+    {
+        if (pivot == null) return;
+        CaptureHome();
+        pivot.localRotation = pivotHome * Quaternion.Euler(0f, 0f, pullAngle);
+    }
+
+    // ---------------- 交互提示（CanBeUse）----------------
+    // 单向开关扳下后 CanUse = false：E 提示会跟着交互一起消失，不用另外写一套判断。
+
+    public override bool CanUse { get { return !oneWay || CanInteract; } }
+
+    public override float UseRange { get { return interactRadius; } }
+
+    public override Vector3 UseAnchor
+    {
+        get
+        {
+            if (pivot != null) return pivot.position + Vector3.up * 0.35f;
+            return transform.position + Vector3.up * 1.2f;
+        }
     }
 }

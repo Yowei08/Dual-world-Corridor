@@ -62,7 +62,14 @@ public class FragmentDoubleJump : MonoBehaviour
             foreach (Collider2D c in GetComponentsInChildren<Collider2D>(true)) c.enabled = false;
         }
         UnlockDoubleJump();
-        Debug.Log("[Fragment] 拾取碎片一【" + displayName + "】：已解锁二段跳");
+
+        // 能力解锁弹窗（碎片一 = 二段跳；碎片二 = 过去残影）
+        string toast = unlockEcho
+            ? "已激活过去残影（鼠标右键释放）"
+            : "已激活二段跳";
+        PickupToast.Show(toast);
+
+        Debug.Log("[Fragment] 拾取【" + displayName + "】：" + toast);
         if (onPickedUp != null) onPickedUp.Invoke();
     }
 
