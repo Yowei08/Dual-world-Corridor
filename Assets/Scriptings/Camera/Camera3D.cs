@@ -44,7 +44,9 @@ public class Camera3D : MonoBehaviour
     private void Update()
     {
         // 暂停时（timeScale=0）放开鼠标、停止转视角，让暂停菜单能自由移动点选
-        if (Time.timeScale <= 0f)
+        // 注意：攻击顿帧（PlayerAttack）也会把 timeScale 临时设成 0，那不是暂停。
+        // 以前只判 timeScale<=0，结果每命中一次小怪鼠标就被放出来，顿帧结束后也没人收回。
+        if (Time.timeScale <= 0f && !PlayerAttack.HitStopActive)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
