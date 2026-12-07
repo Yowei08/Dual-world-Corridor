@@ -17,6 +17,14 @@ public class PlayerAttack : MonoBehaviour
     private float pause = 0.05f;
     private bool isPausing;
 
+    /// <summary>
+    /// 顿帧期间 <see cref="Time.timeScale"/> 会被临时设成 0。
+    /// 但 "timeScale == 0" 同时也是别的系统判断"游戏暂停"的依据（Camera3D 会因此放开鼠标、
+    /// UsePromptHud 会因此藏提示），所以必须让外界能区分"顿帧"和"真暂停"。
+    /// 不加这个标记的表现就是：每打到一次小怪，鼠标指针就被放出来，而且顿帧结束后没人收回。
+    /// </summary>
+    public static bool HitStopActive { get; private set; }
+
     // 攻击判定生成位置
     public Transform point;
     private InputCenter input { get { return InputCenter.Instance; }  }
@@ -105,11 +113,25 @@ public class PlayerAttack : MonoBehaviour
     private IEnumerator PauseCoroutine()
     {
         isPausing = true;
+        HitStopActive = true;
         float originalTimeScale = Time.timeScale;
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(pause);
         Time.timeScale = originalTimeScale;
+        HitStopActive = false;
         isPausing = false;
+    }
+
+    private void OnDisable()
+    {
+        // 兜底：协程被中断（对象失活/销毁）时，别让 HitStopActive 挂在 true，
+        // 也别把 timeScale 留在 0（否则暂停菜单再也放不出鼠标，甚至整局卡死）
+        if (HitStopActive)
+        {
+            HitStopActive = false;
+            if (Time.timeScale <= 0f) Time.timeScale = 1f;
+            isPausing = false;
+        }
     }
 
     // 让攻击范围可见：选中这个组件（或在 Scene 视图打开 Gizmos）就能看到

@@ -79,7 +79,9 @@ public class UsePromptHud : MonoBehaviour
     private void Update()
     {
         // 开场页 / 暂停时不提示
-        if (SceneManager.GetActiveScene().name == "Startup" || Time.timeScale <= 0.0001f)
+        // （攻击顿帧也会把 timeScale 设成 0，那不算暂停，否则每次命中怪物 E 提示会闪一下）
+        if (SceneManager.GetActiveScene().name == "Startup"
+            || (Time.timeScale <= 0.0001f && !PlayerAttack.HitStopActive))
         {
             Hide();
             return;
