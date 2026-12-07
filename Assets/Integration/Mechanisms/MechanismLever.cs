@@ -29,6 +29,9 @@ public class MechanismLever : CanBeUseBehaviour
     [Tooltip("允许交互的最大垂直高差（米）。必须在同一层平台上：站在上下层平台扳不到（E 提示也不出）")]
     public float verticalTolerance = 1.5f;
 
+    [Tooltip("必须站在拉杆这一层的平台上：玩家脚下地面与拉杆平台的高差上限（米）。防止在下层平台往上跳够到拉杆")]
+    public float tierTolerance = 0.4f;
+
     public float pullAngle = 35f;
 
     [Header("单向锁存")]
@@ -52,12 +55,46 @@ public class MechanismLever : CanBeUseBehaviour
     private Quaternion pivotHome;
     private bool pivotHomeCaptured;
 
+    // 拉杆所在平台的高度（防"在下层平台往上跳也能够到"）
+    private float leverFloorY;
+    private bool leverFloorFound;
+
     private void Awake()
     {
         if (onPulled == null) onPulled = new UnityEvent();
         if (onReleased == null) onReleased = new UnityEvent();
         CanInteract = true;
         CaptureHome();
+    }
+
+    private void Start()
+    {
+        DetectTierFloor();
+    }
+
+    /// <summary>量一下拉杆脚下平台的高度：按拉杆所在平面选 2D / 3D 物理</summary>
+    private void DetectTierFloor()
+    {
+        Vector3 p = UseAnchor;
+
+        if (p.z >= GroundTier.World2DZ)
+        {
+            leverFloorFound = GroundTier.TryFloor2D(new Vector2(p.x, p.y + 0.05f), 8f, transform, out leverFloorY);
+        }
+        else
+        {
+            leverFloorFound = GroundTier.TryFloor3D(new Vector3(p.x, p.y + 0.05f, p.z), 20f, transform, out leverFloorY);
+        }
+    }
+
+    /// <summary>玩家是否踩在拉杆这一层的平台上（腾空/别的层都不算）</summary>
+    private bool PlayerOnSameTier(Transform who)
+    {
+        if (who == null) return false;
+        if (!leverFloorFound) DetectTierFloor();
+        if (!leverFloorFound) return true;      // 量不到平台就不额外限制
+
+        return GroundTier.IsStandingOn(who, leverFloorY, tierTolerance);
     }
 
     private void CaptureHome()
@@ -83,6 +120,9 @@ public class MechanismLever : CanBeUseBehaviour
 
         // 垂直高差限制：必须在同一层平台上
         if (Mathf.Abs(who.position.y - UseAnchor.y) > verticalTolerance) return;
+
+        // 还必须真的踩在拉杆这一层的地面上（在下层平台往上跳不算）
+        if (!PlayerOnSameTier(who)) return;
 
         if ((who.position - leverPos).sqrMagnitude > interactRadius * interactRadius) return;
         if (!MechanismInput.InteractDown) return;
@@ -153,10 +193,17 @@ public class MechanismLever : CanBeUseBehaviour
 
     public override float UseRange { get { return interactRadius; } }
 
-    /// <summary>垂直高差超过阈值就当作"够不着"：E 提示不显示，交互判定也过不了。</summary>
+    /// <summary>垂直高差或"没站在拉杆这层平台"就当作够不着：E 提示不显示，交互判定也过不了。</summary>
     public override float DistanceTo(Vector3 worldPoint)
     {
         if (Mathf.Abs(worldPoint.y - UseAnchor.y) > verticalTolerance)
+        {
+            return float.MaxValue;
+        }
+
+        Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
+
+        if (who != null && !PlayerOnSameTier(who))
         {
             return float.MaxValue;
         }

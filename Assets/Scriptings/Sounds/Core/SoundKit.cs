@@ -94,6 +94,12 @@ public static class SoundKit
             return null;
         }
 
+        // ★ 关键：复用音源前先撤掉它身上没完成的淡变 ★
+        // 切世界时场景 BGM 会做交叉淡变，淡变任务每帧都在写 source.volume；
+        // 如果这个音源被 TakeSource 拿去播 boss 攻击音，淡变会把音量继续压到目标值（常常是 0），
+        // 表现就是"切世界之后攻击音效丢失"。
+        Host.CancelFade(source);
+
         source.clip = clip;
         source.loop = false;
         source.pitch = Mathf.Clamp(pitch, 0.2f, 3f);
@@ -138,6 +144,11 @@ public static class SoundKit
         source.playOnAwake = false;
         source.spatialBlend = 0f;
         source.volume = Mathf.Clamp01(volume);
+
+        // 常驻音源（BGM / 环境音）不参与一次性音效的复用，
+        // 否则 SFX 会把正在淡变的 BGM 抢过来，或者被 BGM 的淡变压掉音量。
+        Host.Reserve(source);
+
         return source;
     }
 
@@ -191,6 +202,23 @@ public class SoundKitHost : MonoBehaviour
     private readonly List<AudioSource> pool = new List<AudioSource>();
     private readonly List<FadeTask> fades = new List<FadeTask>();
 
+    // 常驻音源（BGM / 环境音）：一次性音效不许复用它们
+    private readonly List<AudioSource> reserved = new List<AudioSource>();
+
+    /// <summary>把音源标记成"常驻"，之后 TakeSource 不会再拿它播一次性音效</summary>
+    public void Reserve(AudioSource source)
+    {
+        if (source != null && !reserved.Contains(source))
+        {
+            reserved.Add(source);
+        }
+    }
+
+    private bool IsReserved(AudioSource source)
+    {
+        return source != null && reserved.Contains(source);
+    }
+
     private class FadeTask
     {
         public AudioSource source;
@@ -231,7 +259,17 @@ public class SoundKitHost : MonoBehaviour
     {
         for (int i = 0; i < pool.Count; i++)
         {
-            if (pool[i] != null && !pool[i].isPlaying)
+            // 常驻音源（BGM/环境音）和带未完成淡变的音源都不参与复用
+            if (pool[i] != null && !pool[i].isPlaying && !IsReserved(pool[i]) && !HasFade(pool[i]))
+            {
+                return pool[i];
+            }
+        }
+
+        // 第二遍：允许借用"带淡变但没在播"的（取用时会被 CancelFade 撤掉淡变）
+        for (int i = 0; i < pool.Count; i++)
+        {
+            if (pool[i] != null && !pool[i].isPlaying && !IsReserved(pool[i]))
             {
                 return pool[i];
             }
@@ -246,6 +284,16 @@ public class SoundKitHost : MonoBehaviour
         }
 
         return NewSource();
+    }
+
+    private bool HasFade(AudioSource source)
+    {
+        for (int i = 0; i < fades.Count; i++)
+        {
+            if (fades[i].source == source) return true;
+        }
+
+        return false;
     }
 
     /// <summary>新建音源</summary>
