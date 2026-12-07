@@ -154,6 +154,9 @@ public sealed class ChronoStory : MonoBehaviour
         AdvanceSubtitle(Time.deltaTime);
         if(modal){TerminalInput();return;}
         prompt="";
+        // 终局通关视频播放期间不画底部交互提示（[E] 检视中枢终端 会挡住动画画面）。
+        // 只跳过"提示"这一段，玩法/输入/剧情流程一律不动。
+        if (GameFinish.EndingActive) { relicHint=""; return; }
         bool press=MechanismInput.InteractDown;
         relicHint = "";
         if (card != null && card.kind == "note"){

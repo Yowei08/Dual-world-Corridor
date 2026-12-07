@@ -21,6 +21,18 @@ public class BossStartVideo : MonoBehaviour
     [Tooltip("Resources 下的视频路径（不带扩展名）")]
     public string videoPath = "BossStartVideo/BossReady";
 
+    [Header("音频")]
+    [Tooltip("视频自带音轨的放大倍数：1 = 原样，2.2 ≈ +6.8dB，3.2 ≈ +10dB")]
+    [Range(0.5f, 6f)]
+    public float videoAudioGain = 2.2f;
+
+    [Tooltip("和视频一起播的配乐（Resources 路径，不带扩展名）")]
+    public string musicPath = "BossSounds/Boss/BossReady_Intro_Music";
+
+    [Tooltip("配乐音量（压在人声/视频音轨下面当铺底）")]
+    [Range(0f, 1f)]
+    public float musicVolume = 0.6f;
+
     [Header("观看比例")]
     [Tooltip("强制观看比例：16:9")]
     public float aspectWidth = 16f;
@@ -46,6 +58,10 @@ public class BossStartVideo : MonoBehaviour
     private float playTimer;
     private float savedTimeScale = 1f;
     private VideoClip clip;
+    private AudioClip musicClip;
+    private AudioSource musicSource;
+    private bool musicStarted;
+    private float musicResyncTimer;
 
     // 播放期间被挂起的游戏逻辑脚本（播完原样恢复）
     private readonly List<Behaviour> suspended = new List<Behaviour>();
@@ -89,6 +105,14 @@ public class BossStartVideo : MonoBehaviour
         {
             Debug.LogWarning("[BossStartVideo] 找不到视频: Resources/" + videoPath);
         }
+
+        // 配乐（和视频叠播的 10 秒铺底）
+        musicClip = Resources.Load<AudioClip>(musicPath);
+
+        if (musicClip == null)
+        {
+            Debug.LogWarning("[BossStartVideo] 找不到配乐: Resources/" + musicPath + "（视频音轨照常播）");
+        }
     }
 
     private void Update()
@@ -102,6 +126,46 @@ public class BossStartVideo : MonoBehaviour
             }
 
             UpdateVideoLayout();
+
+            // 配乐等视频真正滚起来（isPlaying 且 time 已经走过去）再起，
+            // 并把它对齐到视频当前进度，保证音画同步（prepare 阶段的 frame 不可信）
+            if (!musicStarted && musicSource != null && musicSource.clip != null
+                && player != null && player.isPlaying && player.time > 0.05)
+            {
+                musicStarted = true;
+
+                float startAt = (float)player.time;
+                if (startAt > 0f && startAt < musicSource.clip.length - 0.1f)
+                {
+                    musicSource.time = startAt;
+                }
+
+                musicSource.Play();
+            }
+
+            // 漂移校正：视频解码跟不上真实时间（编辑器掉帧 + skipOnDrop）时，
+            // 按真实时间走的配乐会慢慢跑到前面。每 1s 量一次，偏差超过 0.15s 就把配乐拉回视频时钟。
+            if (musicStarted && musicSource != null && musicSource.isPlaying
+                && player != null && player.isPlaying)
+            {
+                musicResyncTimer += Time.unscaledDeltaTime;
+
+                if (musicResyncTimer >= 1f)
+                {
+                    musicResyncTimer = 0f;
+
+                    float target = (float)player.time;
+                    float off = musicSource.time - target;
+
+                    if (target > 0.05f && Mathf.Abs(off) > 0.15f)
+                    {
+                        // 实测正常情况偏移一直在 ±0.08s 内，只有解码严重掉帧才会走到这里
+                        Debug.Log("[BossStartVideo] 音画漂移校正: music=" + musicSource.time.ToString("F2")
+                            + " → video=" + target.ToString("F2") + "（偏移 " + off.ToString("F2") + "）");
+                        musicSource.time = target;
+                    }
+                }
+            }
 
             if (player != null && player.isPlaying)
             {
@@ -181,7 +245,12 @@ public class BossStartVideo : MonoBehaviour
 
         playing = true;
         started = false;
+        musicStarted = false;
+        musicResyncTimer = 0f;
         playTimer = 0f;
+
+        // 视频自带音轨独占：先把 Boss 战 BGM 压掉，播完在 Finish() 里接回来
+        BossBattleAudio.SuspendForVideo();
 
         // 暂停全部游戏逻辑
         PauseAllLogic();
@@ -259,7 +328,9 @@ public class BossStartVideo : MonoBehaviour
 
         float wait = 0f;
 
-        while (!player.isPrepared && wait < 5f)
+        // 冷启动解码 5MB 的 H.264 可能要好几秒（实测首次 Prepare 会超过 5s），
+        // 超时太短会直接跳过整段入场动画，所以给到 20s；期间画面是黑底，不会穿帮。
+        while (!player.isPrepared && wait < 20f)
         {
             wait += Time.unscaledDeltaTime;
             yield return null;
@@ -267,13 +338,16 @@ public class BossStartVideo : MonoBehaviour
 
         if (!player.isPrepared)
         {
-            Debug.LogWarning("[BossStartVideo] 视频准备超时，跳过动画");
+            Debug.LogWarning("[BossStartVideo] 视频准备超时（>20s），跳过动画");
             Finish();
             yield break;
         }
 
         player.Play();
         started = true;
+
+        // 配乐不在这里起：视频 Prepare 完之后首帧还有一点延迟，
+        // 这里直接 Play() 会让配乐比画面早 1 秒多。改在 Update 里等"视频真的出帧"再起。
     }
 
     // ============================================================ UI
@@ -342,6 +416,25 @@ public class BossStartVideo : MonoBehaviour
         player.SetTargetAudioSource(0, audio);
         player.EnableAudioTrack(0, true);
 
+        // 视频自带音轨偏小：同物体挂增益滤波把它推大（volume 上限是 1，推不上去）
+        // 注意：AudioGainBoost 用的是 OnAudioFilterRead，Unity 规定"一个物体只能有一个 AudioSource
+        // 走这个过滤器"，所以下面配乐必须放到**子物体**上，否则会报
+        // "GameObject has multiple AudioSources..."，视频音频管线也会错乱（prepare 卡住）。
+        AudioGainBoost boost = canvasRoot.AddComponent<AudioGainBoost>();
+        boost.gain = Mathf.Clamp(videoAudioGain, 0.5f, 6f);
+        boost.softClip = true;
+
+        // 配乐：单独一个子物体，和视频同时起，压在视频音轨下面
+        GameObject musicGo = new GameObject("IntroMusic");
+        musicGo.transform.SetParent(canvasRoot.transform, false);
+
+        musicSource = musicGo.AddComponent<AudioSource>();
+        musicSource.clip = musicClip;
+        musicSource.playOnAwake = false;
+        musicSource.loop = false;
+        musicSource.spatialBlend = 0f;
+        musicSource.volume = Mathf.Clamp01(musicVolume);
+
         raw.texture = targetTexture;
         UpdateVideoLayout();
     }
@@ -403,6 +496,12 @@ public class BossStartVideo : MonoBehaviour
             player = null;
         }
 
+        if (musicSource != null)
+        {
+            musicSource.Stop();
+            musicSource = null;
+        }
+
         if (canvasRoot != null)
         {
             Destroy(canvasRoot);
@@ -420,6 +519,9 @@ public class BossStartVideo : MonoBehaviour
 
         // 恢复所有被挂起的游戏逻辑 + timeScale
         ResumeAllLogic();
+
+        // 视频结束：如果已经在 Boss 战里，把战斗 BGM 接上
+        BossBattleAudio.ResumeAfterVideo();
     }
 
     private void OnDestroy()
@@ -432,6 +534,7 @@ public class BossStartVideo : MonoBehaviour
         if (playing)
         {
             ResumeAllLogic();
+            BossBattleAudio.ResumeAfterVideo();   // 别让视频中途销毁把 BGM 一直压着
         }
     }
 }

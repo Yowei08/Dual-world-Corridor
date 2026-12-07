@@ -25,6 +25,10 @@ public class MechanismLever : CanBeUseBehaviour
 
     [Header("规则")]
     public float interactRadius = 4f;
+
+    [Tooltip("允许交互的最大垂直高差（米）。必须在同一层平台上：站在上下层平台扳不到（E 提示也不出）")]
+    public float verticalTolerance = 1.5f;
+
     public float pullAngle = 35f;
 
     [Header("单向锁存")]
@@ -76,6 +80,9 @@ public class MechanismLever : CanBeUseBehaviour
         // 2D 世界里玩家的 z 固定在 200 附近，而拉杆在 z≈0：判定前先把拉杆投到玩家所在的平面
         Vector3 leverPos = transform.position;
         if (DimensionState.Is2D) leverPos.z = who.position.z;
+
+        // 垂直高差限制：必须在同一层平台上
+        if (Mathf.Abs(who.position.y - UseAnchor.y) > verticalTolerance) return;
 
         if ((who.position - leverPos).sqrMagnitude > interactRadius * interactRadius) return;
         if (!MechanismInput.InteractDown) return;
@@ -145,6 +152,17 @@ public class MechanismLever : CanBeUseBehaviour
     public override bool CanUse { get { return !oneWay || CanInteract; } }
 
     public override float UseRange { get { return interactRadius; } }
+
+    /// <summary>垂直高差超过阈值就当作"够不着"：E 提示不显示，交互判定也过不了。</summary>
+    public override float DistanceTo(Vector3 worldPoint)
+    {
+        if (Mathf.Abs(worldPoint.y - UseAnchor.y) > verticalTolerance)
+        {
+            return float.MaxValue;
+        }
+
+        return base.DistanceTo(worldPoint);
+    }
 
     public override Vector3 UseAnchor
     {

@@ -29,6 +29,10 @@ public class LevelGearLever : CanBeUseBehaviour
     [Header("交互")]
     public Transform player2D;
     public float interactRadius = 4.5f;
+
+    [Tooltip("允许交互的最大垂直高差（米）。必须在同一层平台上：站在上下层平台扳不到（E 提示也不出）")]
+    public float verticalTolerance = 1.5f;
+
     public bool startOn = false;
 
     [Header("调试")]
@@ -143,11 +147,15 @@ public class LevelGearLever : CanBeUseBehaviour
         // ② 交互：靠近按 E（开启之后这条分支永远走不到）
         if (CanInteract && player2D != null && handle != null)
         {
+            // 水平距离（2D 世界 z 固定在 200 附近，拉杆在别的平面，判 XY 就够）
             float d = Vector3.Distance(
                 new Vector3(player2D.position.x, player2D.position.y, 0f),
                 new Vector3(handle.position.x, handle.position.y, 0f));
 
-            if (d <= interactRadius && MechanismInput.InteractDown) Activate();
+            // 垂直高差限制：必须在同一层平台上，站在上下层不能扳
+            bool sameTier = Mathf.Abs(player2D.position.y - handle.position.y) <= verticalTolerance;
+
+            if (sameTier && d <= interactRadius && MechanismInput.InteractDown) Activate();
         }
 
         // 齿轮自转：两个引用指向同一个物体时只转一次，
@@ -188,6 +196,20 @@ public class LevelGearLever : CanBeUseBehaviour
     public override bool CanUse { get { return CanInteract; } }
 
     public override float UseRange { get { return interactRadius; } }
+
+    /// <summary>
+    /// 垂直高差超过阈值就当作"够不着"：E 提示不显示、任何按距离做的判定也过不了。
+    /// 这样"必须站在对应平台上"这一条对提示和交互是同一个口径。
+    /// </summary>
+    public override float DistanceTo(Vector3 worldPoint)
+    {
+        if (Mathf.Abs(worldPoint.y - UseAnchor.y) > verticalTolerance)
+        {
+            return float.MaxValue;
+        }
+
+        return base.DistanceTo(worldPoint);
+    }
 
     public override Vector3 UseAnchor
     {
