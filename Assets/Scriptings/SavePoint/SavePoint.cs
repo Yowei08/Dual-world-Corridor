@@ -44,12 +44,26 @@ public class SavePoint : MonoBehaviour
         float dz = p.z - transform.position.z;
         float dy = Mathf.Abs(p.y - transform.position.y);
 
-        bool near = (dx * dx + dz * dz) <= triggerRadius * triggerRadius && dy <= verticalBand;
+        bool near3D = (dx * dx + dz * dz) <= triggerRadius * triggerRadius && dy <= verticalBand;
 
-        // 2D 玩家越过存档点所在 x 也算"到达过"（保留原有的走过即存档口径）
-        bool passedIn2D = player2D.transform.position.x >= transform.position.x;
+        // 2D 玩家靠近 2D 那份存档点也算到达（玩家在 2D 世界走过去时触发）。
+        // ★ 必须用"距离"，不能用"x 坐标比大小" ★
+        //   以前写的是 player2D.x >= transform.position.x：2D 玩家的 x 是关卡绝对进度，
+        //   一旦走过就永远成立；而死亡重生时只有 3D 玩家被传回出生点，2D 玩家的 x 不动，
+        //   于是死亡把 isUsed 清成 false 的下一帧，所有 x 在 2D 玩家左侧的存档点立刻又被置回 true ——
+        //   表现就是"死亡重置存档点失效 / 存档点颜色变不回红"。
+        //   另外 2D 玩家在 3D 世界里是未激活的，加 activeInHierarchy 判断后，
+        //   待在 3D 世界时不会用那个"停着的 2D 玩家"去触发任何存档点。
+        bool near2D = false;
 
-        if (near || passedIn2D)
+        if (player2D.activeInHierarchy)
+        {
+            Vector2 a = new Vector2(player2D.transform.position.x, player2D.transform.position.y);
+            Vector2 b = new Vector2(transform.position.x, transform.position.y);
+            near2D = Vector2.Distance(a, b) <= triggerRadius;
+        }
+
+        if (near3D || near2D)
         {
             PlayerSavePointManage.Instance.Save(transform);
             isUsed = true;
