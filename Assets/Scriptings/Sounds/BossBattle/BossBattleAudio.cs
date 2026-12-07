@@ -4,14 +4,18 @@ using UnityEngine;
 /// Boss 战音频控制（独立脚本）—— 脚本：Scriptings/Sounds/BossBattle｜音频：Resources/BossSounds/Boss
 ///
 /// 一整套 Boss 战音频，含：
-///   入场动画音乐、全局战斗 BGM（60s 循环）、三种攻击音效、破盾、受击、死亡、加农炮
+///   全局战斗 BGM（60s 循环）、三种攻击音效、破盾、受击、死亡、加农炮
 ///
 /// ── Boss 战期间关闭其他背景音乐 ──────────────────────────────
 ///  进入 BossWorld 时会调用 BackgroundMusic.EnterBossFight() 关掉场景 BGM，
 ///  战斗结束（BossWorld 关闭）再恢复；同时自己播 Boss 战 BGM。
 ///
+/// ── 入场（BossReady 视频）─────��─────────────────────────────
+///  入场音乐已移除：Boss 登场的音乐由入场视频**自带的音轨**提供，
+///  视频播放期间用 SuspendForVideo() 压掉战斗 BGM，播完 ResumeAfterVideo() 再起，
+///  这样视频音轨和 BGM 不会叠在一起。
+///
 /// ── 时间轴对齐 ────────────────────────────────────────────
-///  入场音乐长度 = 入场视频长度（10.04s），播完自动切战斗 BGM
 ///  攻击音效长度 = BossAttack 的前摇 + 持续时间（攻击1 3+3s、攻击2 4+2s、攻击3 三次）
 /// </summary>
 public static class BossBattleAudio
@@ -20,7 +24,6 @@ public static class BossBattleAudio
     public const string Root = "BossSounds/Boss/";
 
     public const string BattleBgm = Root + "BGM_Boss_Battle_Loop";
-    public const string EnterMusic = Root + "Boss_Enter_Rage";
     public const string Attack1 = Root + "Boss_Attack1_Laser";
     public const string Attack2 = Root + "Boss_Attack2_Matrix";
     public const string Attack3Cycle = Root + "Boss_Attack3_TrackFire";
@@ -36,9 +39,6 @@ public static class BossBattleAudio
     public const string GearAmbience = Root + "AMB_Boss_GearTurn_Loop";
     public const string ClankAmbience = Root + "AMB_Boss_Clank_Loop";
 
-    /// <summary>入场音乐时长（= 入场视频 10.04s）</summary>
-    public const float EnterDuration = 10.04f;
-
     /// <summary>BGM 音量</summary>
     public static float BgmVolume { get; set; } = 0.75f;
 
@@ -46,6 +46,9 @@ public static class BossBattleAudio
     public static float SfxVolume { get; set; } = 0.95f;
 
     private static bool inBattle;
+
+    /// <summary>入场视频播放中：期间不出战斗 BGM（让视频自带音轨独占）</summary>
+    private static bool videoHold;
 
     /// <summary>当前是否处于 Boss 战（BGM 已接管）</summary>
     public static bool InBattle => inBattle;
@@ -133,12 +136,25 @@ public static class BossBattleAudio
     // ============================================================ 音乐
 
     /// <summary>
-    /// 播放入场动画音乐（超燃 10 秒），并关闭其他背景音乐。
-    /// 播完由 BossBattleAudioHost 自动切到战斗 BGM。
+    /// 入场视频（BossReady）开始播放时调用：压掉 Boss 战 BGM，让视频自带音轨独占。
     /// </summary>
-    public static void PlayEnterMusic()
+    public static void SuspendForVideo()
     {
-        BossBattleAudioHost.PlayEnter(Load(EnterMusic), EnterDuration);
+        videoHold = true;
+        StopBattleBgm(0.2f);
+    }
+
+    /// <summary>
+    /// 入场视频播完后调用：如果已经在 Boss 战里，就把战斗 BGM 接上。
+    /// </summary>
+    public static void ResumeAfterVideo()
+    {
+        videoHold = false;
+
+        if (inBattle)
+        {
+            PlayBattleBgm();
+        }
     }
 
     /// <summary>播放 / 继续 Boss 战斗 BGM（60s 循环）</summary>
@@ -157,7 +173,7 @@ public static class BossBattleAudio
         BossBattleAudioHost.StopAmbience(fade);
     }
 
-    /// <summary>Boss 战开始：关别的 BGM → 播入场 → 自动转战斗 BGM</summary>
+    /// <summary>Boss 战开始：关别的 BGM → 起战斗 BGM（入场音由入场视频自带音轨提供）</summary>
     public static void BeginBossFight(bool withEnterMusic = true)
     {
         // 彻底压掉场景 BGM（不只是淡出，直接静音锁住）
@@ -168,18 +184,22 @@ public static class BossBattleAudio
 
         Warmup();   // 先把音效准备好，避免第一条攻击音迟到
 
-        BossBattleAudioHost host = BossBattleAudioHost.Ensure();
-
-        if (host != null)
+        // withEnterMusic 参数保留只为不改调用点：入场音乐已经移除，登场音走视频音轨。
+        // 视频播放期间先不起 BGM，等 BossStartVideo 播完调 ResumeAfterVideo() 再接上。
+        if (videoHold)
         {
-            host.PlayIntroThenBattle(withEnterMusic);
+            return;
         }
+
+        BossBattleAudioHost.Ensure();
+        PlayBattleBgm();
     }
 
     /// <summary>Boss 战结束：停 Boss BGM，解压并恢复场景 BGM</summary>
     public static void EndBossFight()
     {
         inBattle = false;
+        videoHold = false;
         StopBattleBgm(1.5f);
         BackgroundMusic.ExitBossFight(1.5f);
         BackgroundMusic.Suppress(false);
@@ -228,9 +248,6 @@ public class BossBattleAudioHost : MonoBehaviour
     private AudioSource accomp;
     private AudioSource gearAmb;
     private AudioSource clankAmb;
-    private AudioSource enter;
-    private float enterTimer;
-    private bool introPending;
 
     private bool bossActive;
     private bool initialized;
@@ -282,88 +299,6 @@ public class BossBattleAudioHost : MonoBehaviour
         }
 
         return instance;
-    }
-
-    /// <summary>
-    /// Boss 战音乐启动流程：
-    ///   有入场音乐 → 先播 10.04s 入场曲，播完自动切 60s 战斗 BGM
-    ///   无入场音乐 → 直接播战斗 BGM
-    /// </summary>
-    public void PlayIntroThenBattle(bool withEnterMusic)
-    {
-        AudioClip enterClip = Resources.Load<AudioClip>(BossBattleAudio.EnterMusic);
-
-        if (withEnterMusic && enterClip != null)
-        {
-            // 先静音战斗 BGM，入场曲独占
-            if (bgm != null) bgm.volume = 0f;
-
-            enterTimer = enterClip.length > 0.5f ? enterClip.length : BossBattleAudio.EnterDuration;
-
-            if (enter != null)
-            {
-                enter.Stop();
-                Destroy(enter);
-            }
-
-            enter = NewSource(enterClip, true, false);
-            enter.volume = 0.95f;
-            if (enter != null) enter.Play();
-
-            introPending = true;
-        }
-        else
-        {
-            introPending = false;
-            enterTimer = 0f;
-            BossBattleAudio.PlayBattleBgm();
-        }
-    }
-
-    // ---- 对外（只给 BossBattleAudio 调）----
-
-    public static void PlayEnter(AudioClip clip, float duration)
-    {
-        BossBattleAudioHost host = Ensure();
-
-        if (host == null)
-        {
-            return;
-        }
-
-        host.PlayIntroThenBattle(true);
-    }
-
-    private static void PlayEnterLegacy(AudioClip clip, float duration)
-    {
-        BossBattleAudioHost host = Ensure();
-
-        if (host == null || clip == null)
-        {
-            return;
-        }
-
-        // 入场音乐期间先把战斗 BGM 静音（不销毁，等衔接）
-        if (host.bgm != null)
-        {
-            host.bgm.volume = 0f;
-        }
-
-        if (host.enter != null)
-        {
-            host.enter.Stop();
-            Destroy(host.enter);
-        }
-
-        host.enter = host.NewSource(clip, true, false);
-        host.enter.volume = 0.95f;
-
-        if (host.enter != null)
-        {
-            host.enter.Play();
-        }
-
-        host.enterTimer = Mathf.Max(0.5f, duration);
     }
 
     public static void PlayLoop(AudioClip clip, float volume)
@@ -504,24 +439,6 @@ public class BossBattleAudioHost : MonoBehaviour
 
     private void Update()
     {
-        // 入场音乐播完 → 自动转战斗 BGM
-        if (introPending)
-        {
-            enterTimer -= Time.unscaledDeltaTime;
-
-            if (enterTimer <= 0f)
-            {
-                introPending = false;
-
-                if (enter != null)
-                {
-                    enter.Stop();
-                }
-
-                BossBattleAudio.PlayBattleBgm();
-            }
-        }
-
         // 跟随 BossWorld 状态：进 / 出 Boss 战（自动触发，无需其它脚本）
         bool now = BossWorld.Instance != null && BossWorld.Instance.gameObject.activeSelf;
 
