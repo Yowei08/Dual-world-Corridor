@@ -29,9 +29,9 @@ public class GameFinish : CanBeUseBehaviour
     [Tooltip("Resources 下的视频路径（不带扩展名）")]
     public string videoPath = "GameLast/GameLast";
 
-    [Tooltip("视频音轨放大倍数：1 = 原样，1.6 ≈ +4dB")]
+    [Tooltip("视频音轨放大倍数：1 = 原样，2.8 ≈ +9dB")]
     [Range(0.5f, 6f)]
-    public float videoAudioGain = 1.6f;
+    public float videoAudioGain = 2.8f;
 
     [Tooltip("强制观看比例")]
     public float aspectWidth = 16f;
