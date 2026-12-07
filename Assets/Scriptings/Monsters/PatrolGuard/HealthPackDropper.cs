@@ -11,6 +11,7 @@
 // 死亡时机：StaticGuard / ShieldGuard 的 onKilled（它们自己的血量脚本判定阵亡后 Invoke）。
 
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class HealthPackDropper : MonoBehaviour
 {
@@ -24,8 +25,33 @@ public class HealthPackDropper : MonoBehaviour
     private ShieldGuard shieldGuard;
     private bool dropped;
 
+    /// <summary>
+    /// ★ 每个 Play 会话注册一次场景加载钩子 ★
+    /// 只用 [RuntimeInitializeOnLoadMethod(AfterSceneLoad)] 是不够的：它整个会话只跑一次，
+    /// 而本作有"暂停菜单 → Startup → 再进地图"的重启流程。重载场景后怪是新实例、
+    /// 身上没有掉落器，于是那一整局都不掉血包（实测：重载后 3 只怪 0 个掉落器）。
+    /// 这里挂 SceneManager.sceneLoaded，每次场景加载都补挂一遍。
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void RegisterSceneHook()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        AttachToAllMonsters();
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AutoAttachToMonsters()
+    private static void AttachAfterFirstScene()
+    {
+        AttachToAllMonsters();
+    }
+
+    /// <summary>给场景里所有小怪/盾怪补挂掉落器（幂等：已有就跳过）。</summary>
+    private static void AttachToAllMonsters()
     {
         int added = 0;
 
