@@ -14,7 +14,7 @@ public class SavePoint : MonoBehaviour
 
     private void Start()
     {
-        distance = 1;
+        distance = 2f;
         isUsed = false;
     }
 
