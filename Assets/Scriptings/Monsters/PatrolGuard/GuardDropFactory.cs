@@ -97,6 +97,13 @@ public static class GuardDropFactory
         renderer.color = HealthPackColor;
         renderer.sortingOrder = 20;
 
+        // 显式指定 sprite 材质：不依赖 SpriteRenderer 的隐式默认材质（打包后同样可能取不到）
+        Shader spriteShader = Shader.Find("Sprites/Default");
+        if (spriteShader != null)
+        {
+            renderer.sharedMaterial = new Material(spriteShader);
+        }
+
         CircleCollider2D collider = pack.AddComponent<CircleCollider2D>();
         collider.radius = 0.6f;
         collider.isTrigger = true;
@@ -251,6 +258,20 @@ public static class GuardDropFactory
         return circleSprite;
     }
 
+    /// <summary>
+    /// 给运行时生成的渲染体上色。
+    ///
+    /// ★ 不要依赖 GameObject.CreatePrimitive 自带的默认材质 ★
+    ///   那个默认材质在打包版里可能取不到（或被剥离成空 shader），
+    ///   渲染体会**一个像素都不画** —— 表现就是"血包有交互、但看不见"。
+    ///
+    /// 做法：复制 Resources/DropMaterial 模板（URP Lit + 自发光）。
+    ///   模板是 Resources 资产 → 必然进包，且它开着 _EMISSION → 该变体也不会被剥离；
+    ///   万一模板缺失，再从 shader 现建一个兜底。
+    /// </summary>
+    private static Material dropTemplate;
+    private static bool dropTemplateLoaded;
+
     private static void ColorRenderer(Renderer renderer, Color color)
     {
         if (renderer == null)
@@ -258,16 +279,48 @@ public static class GuardDropFactory
             return;
         }
 
-        Material material = renderer.material;
-
-        if (material.HasProperty("_BaseColor"))
+        if (!dropTemplateLoaded)
         {
-            material.SetColor("_BaseColor", color);
+            dropTemplateLoaded = true;
+            dropTemplate = Resources.Load<Material>("DropMaterial");
         }
 
-        if (material.HasProperty("_Color"))
+        Material material = null;
+
+        if (dropTemplate != null)
         {
-            material.SetColor("_Color", color);
+            material = new Material(dropTemplate);
         }
+        else
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+
+            if (shader == null)
+            {
+                shader = Shader.Find("Unlit/Color");
+            }
+
+            if (shader == null)
+            {
+                Debug.LogWarning("[GuardDropFactory] 找不到可用 shader，掉落物会不可见");
+                return;
+            }
+
+            material = new Material(shader);
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", color * 0.35f);
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
+        }
+
+        material.name = "DropMat";
+
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+        if (material.HasProperty("_Color")) material.SetColor("_Color", color);
+        if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", color * 0.35f);
+
+        renderer.sharedMaterial = material;
     }
 }
