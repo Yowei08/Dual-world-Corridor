@@ -14,8 +14,8 @@ public class PastEchoMechanism : MonoBehaviour
     [Tooltip("残影只能在 2D 生成")]
     public DimensionMode spawnIn = DimensionMode.Past2D;
     public float echoLife = 15f;
-    [Tooltip("需要先拾取碎片二【刻度之心】才能用残影")]
-    public bool requiresUnlock = false;
+    [Tooltip("需要先拾取碎片二【刻度之心】才能用残影。默认开启 —— 缺省必须是「没解锁就用不了」，避免提前解锁")]
+    public bool requiresUnlock = true;
 
     [Header("引用")]
     public Transform player;
@@ -76,9 +76,14 @@ public class PastEchoMechanism : MonoBehaviour
         if (MechanismInput.EchoDown)
         {
             if (canSpawn) Spawn();
+            // ★ 冷却优先判断 ★
+            //   残影还在场上 = 技能在转 CD（残影存在期间不能再召唤）。
+            //   这一条排在最前面：2D 里冷却中再按右键，先告诉玩家"还在冷却"，
+            //   而不是答非所问地提示"残影只能在 2D 留下"。
+            //   3D 下只写日志、不弹窗（见 Hint）。
+            else if (echo != null) Hint("技能还在冷却（" + Mathf.CeilToInt(RemainingLife) + "s）");
             else if (requiresUnlock && !AbilityState.Echo) Hint("还没有【刻度之心】，先去忙棱镜那边的碎片");
             else if (!DimensionState.ActiveIn(spawnIn)) Hint("残影只能在 2D 留下（先按 Q 切到 2D）");
-            else if (echo != null) Hint("场上已经有一个残影了（" + Mathf.CeilToInt(RemainingLife) + "s 后消失）");
         }
 
         if (echo != null && Time.time >= dieAt)
@@ -126,9 +131,21 @@ public class PastEchoMechanism : MonoBehaviour
         return c.bounds.Contains(who.position);
     }
 
-    /// <summary>在玩家当前位置生成残影（也可被按钮调用）。</summary>
+    /// <summary>
+    /// 在玩家当前位置生成残影（也可被按钮/事件调用）。
+    ///
+    /// ★ 解锁门放在这里，而不是只放在 Update 的输入判定里 ★
+    ///   Spawn() 是 public 的，任何脚本/UI 按钮/UnityEvent 直接调它都能绕过键盘那层判定；
+    ///   解锁条件必须由生成函数自己守，否则就是"提前解锁"的口子。
+    /// </summary>
     public GameObject Spawn()
     {
+        if (requiresUnlock && !AbilityState.Echo)
+        {
+            Hint("还没有【刻度之心】，先去忙棱镜那边的碎片");
+            return null;
+        }
+
         if (echo != null) Despawn();
 
         // 残影在 2D 生成，所以人要从 Player2D 取位置
@@ -240,10 +257,23 @@ public class PastEchoMechanism : MonoBehaviour
 
     private float lastHintTime;
 
+    /// <summary>
+    /// 给玩家看的提示：写日志 + 在【残影可用的维度（2D）】弹一条屏幕提示。
+    /// 以前这里只有 Debug.Log —— 玩家在游戏里完全看不到"为什么按了没反应"，
+    /// 冷却中按右键就变成"按了没动静"。现在走和拾取碎片同一套弹窗（PickupToast）。
+    ///
+    /// ★ 3D 世界不弹窗 ★
+    ///   3D 下右键不是在放残影技能，弹"技能还在冷却"会把玩家往错的方向引；
+    ///   那边只留日志，屏幕保持干净。
+    /// 2 秒节流：按住/连点时不会刷屏。
+    /// </summary>
     private void Hint(string message)
     {
         if (Time.time - lastHintTime < 2f) return;
         lastHintTime = Time.time;
+
         Debug.Log("[PastEcho] " + message);
+
+        if (DimensionState.ActiveIn(spawnIn)) PickupToast.Show(message);
     }
 }

@@ -571010,7 +571010,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PastEchoMechanism
   spawnIn: 1
   echoLife: 15
-  requiresUnlock: 0
+  requiresUnlock: 1
   player: {fileID: 318033181}
   player2D: {fileID: 2128503095}
   plate2D: {fileID: 264752138}
