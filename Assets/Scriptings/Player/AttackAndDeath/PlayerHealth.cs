@@ -102,7 +102,7 @@ public class PlayerHealth : MonoBehaviour, GetHit
     public void Die()
     {
         EventManage.Instance.UseDieEvent();
-        SetPosition(true);
+        SetPosition(false);
         health = MaxHealth;
         invincibleUntil = -1f;
     }
