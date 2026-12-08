@@ -12,7 +12,7 @@ public class PlayerSavePointManage : MonoBehaviour
 
     private void Awake()
     {
-        EventManage.Instance.AddDieEvent(ResetLastSavePoint);
+        
     }
 
     private void Start()
