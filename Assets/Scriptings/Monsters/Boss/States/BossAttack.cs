@@ -45,6 +45,13 @@ public class BossAttack : I_State
 
     private GameObject vfxInstance;
 
+    /// <summary>
+    /// 当前还活着的攻击状态实例。
+    /// FSM 每个怪只持有一个 BossAttack 实例，死亡时状态机被冻结，
+    /// 必须靠这个静态引用才能从 Boss.Die() 里把残留特效清掉。
+    /// </summary>
+    private static BossAttack active;
+
     private BossVfxConfig Config
     {
         get
@@ -79,6 +86,7 @@ public class BossAttack : I_State
     public void OnEnter()
     {
         Debug.Log("BossAttack");
+        active = this;
         blackboard.attackEnd = false;
         nowSkill = Random.Range(1, 4);
         // 根据当前抽到技能选择性初始化
@@ -94,6 +102,29 @@ public class BossAttack : I_State
                 StartAttack3();
                 break;
         }
+    }
+
+    /// <summary>
+    /// 清掉所有攻击残留：预警框 / 判定框 / 特效实例 / 攻击音。
+    ///
+    /// 为什么需要静态入口：boss 死亡时 Boss.Update 直接 return，状态机被冻结，
+    /// 走不到 BossAttack.OnExit —— 残留的特效和音就会一直留在场上。
+    /// 玩家死亡走 Reset→SwitchState(Patrol) 本来会进 OnExit，这里再兜一次底。
+    /// </summary>
+    public static void ClearAll()
+    {
+        BossBattleAudio.StopAttackSfx();
+
+        if (active == null)
+        {
+            return;
+        }
+
+        active.ClearVisuals();
+        active.attackWarning = null;
+        active.attackEffect = null;
+        active.effectDone = false;
+        active.hasHit = false;
     }
 
     // attack1初始化
@@ -177,6 +208,11 @@ public class BossAttack : I_State
 
     public void OnExit()
     {
+        if (active == this)
+        {
+            active = null;
+        }
+
         // 清除攻击
         ClearAttack();
         attackWarning = null;

@@ -41,6 +41,10 @@ public class ManuscriptItem : CanBeUseBehaviour
     {
         if (managedByStory || Collected || player == null) return;
 
+        // 世界一致性：手稿属于它所在的那个世界，提示 HUD 也是这么过滤的；
+        // 不挡的话在 2D 世界里站在 Player3D 旁边同样能把手稿"凭空"捡走。
+        if (!WorldAllowsInput) return;
+
         float sqr = (player.position - transform.position).sqrMagnitude;
         if (sqr > radius * radius) return;
 

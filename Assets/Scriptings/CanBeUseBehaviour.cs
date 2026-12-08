@@ -121,6 +121,19 @@ public abstract class CanBeUseBehaviour : MonoBehaviour, CanBeUse
         }
     }
 
+    /// <summary>
+    /// 当前世界是否允许操作这个交互体 —— 与提示 HUD 的世界过滤**完全同一口径**
+    /// （UseWorld == 当前世界，或 Both）。
+    ///
+    /// 凡是自己读 E 输入的交互体（机关、拾取物）都必须先用它挡一下：
+    /// 否则会出现"提示 HUD 因为世界不符不显示 E，但物体仍然响应 E"的情况
+    /// —— 3D 拉杆在 2D 世界里被凭空扳动就是这么来的。
+    /// </summary>
+    protected bool WorldAllowsInput
+    {
+        get { return DimensionState.ActiveIn(UseWorld); }
+    }
+
     // ---------------- 工具 ----------------
 
     /// <summary>包围盒：先找碰撞体，再找渲染体；都没有就返回 false。</summary>

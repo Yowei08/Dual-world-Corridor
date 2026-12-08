@@ -145,7 +145,8 @@ public class LevelGearLever : CanBeUseBehaviour
     private void Update()
     {
         // ② 交互：靠近按 E（开启之后这条分支永远走不到）
-        if (CanInteract && player2D != null && handle != null)
+        //    世界一致性：2D 拉杆只在 2D 世界里能扳（提示 HUD 用的是同一口径）
+        if (CanInteract && WorldAllowsInput && player2D != null && handle != null)
         {
             // 水平距离（2D 世界 z 固定在 200 附近，拉杆在别的平面，判 XY 就够）
             float d = Vector3.Distance(

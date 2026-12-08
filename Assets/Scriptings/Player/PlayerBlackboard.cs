@@ -207,7 +207,12 @@ public class PlayerBlackboard : Blackboard
     /// </summary>
     public void RefreshJumpState()
     {
-        if (onGround)
+        // 只有"真的踩在地上、而且不是往上走"才算落地。
+        //
+        // 之前只判 onGround：贴着台阶/斜面起跳时，脚底胶囊会擦到面判定闪成 true，
+        // jumpCount 被清零 —— 于是空中又多出一次可跳机会，表现为"能三段跳"。
+        // 上升阶段（verticalSpeed > 0）一律不清零，段数就只能靠真正落地来恢复。
+        if (onGround && verticalSpeed <= 0f)
         {
             jumpCount = 0;
         }

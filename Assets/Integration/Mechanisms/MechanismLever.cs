@@ -74,6 +74,12 @@ public class MechanismLever : CanBeUseBehaviour
         // ② 开启后关掉交互：直接短路，连距离判定都不做
         if (oneWay && !CanInteract) return;
 
+        // ★ 世界一致性 ★
+        //   提示 HUD 只显示"当前世界"的交互（UseWorld 过滤），所以 2D 世界里这个 3D 拉杆是
+        //   没有 E 提示的；但下面这段投影判定会照样通过，于是"没提示也能扳"。
+        //   这里补上同一口径的世界判断，让输入和提示严格一致。
+        if (!WorldAllowsInput) return;
+
         Transform who = (DimensionState.Is2D && player2D != null) ? player2D : player;
         if (who == null) return;
 

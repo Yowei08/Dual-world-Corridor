@@ -165,6 +165,11 @@ public class Boss : Monster
 
         dying = true;
 
+        // ★ 死亡瞬间清掉攻击残留 ★
+        //   Update 在 dying 时直接 return，状态机被冻结，走不到 BossAttack.OnExit；
+        //   不在这里清的话，倒下的 boss 身边会留着预警框/判定框/特效，激光音也会继续响。
+        BossAttack.ClearAll();
+
         // 死亡动画：痛苦呻吟 → 最后倒下（播完再关闭 boss）
         BossAnimations.Play(boss3D.transform, BossAnimations.BossAnim.Die);
         BossAnimations.Play(boss2D.transform, BossAnimations.BossAnim.Die);
@@ -189,11 +194,28 @@ public class Boss : Monster
         health = 3;
         canBeAttack = false;
         dying = false;
-        FSM.SwitchState(E_MonsterStateType.Patrol);
-        boss2D.SetActive(true);
-        boss3D.SetActive(true);
+
+        // ★ 玩家死亡也清攻击残留 ★
+        //   走 SwitchState(Patrol) 时 BossAttack.OnExit 会清一次；这里再兜一次底，
+        //   保证即使状态机不在 Attack（或 FSM 还没初始化），特效与攻击音也不残留。
+        BossAttack.ClearAll();
+
+        // FSM 为空说明 boss 还没 Start（世界未激活过）。
+        // Boss.Reset 是死亡事件的第一个订阅者，这里抛异常会让整条复位链后面的
+        // 加农炮 / 存档点 / 玩家复活全部被跳过，所以必须判空。
+        if (FSM != null)
+        {
+            FSM.SwitchState(E_MonsterStateType.Patrol);
+        }
+
+        if (boss2D != null) boss2D.SetActive(true);
+        if (boss3D != null) boss3D.SetActive(true);
+
         // 关闭bossworld（重置）
-        BossWorld.Instance.Remove(true);
+        if (BossWorld.Instance != null)
+        {
+            BossWorld.Instance.Remove(true);
+        }
     }
 
     // 死亡动画进行中（新增）

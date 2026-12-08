@@ -207,15 +207,61 @@ public static class BossBattleAudio
 
     // ============================================================ 攻击 / 反馈
 
+    // 攻击音带 3~4 秒前摇，必须留句柄：
+    // boss 死亡 / 玩家死亡重置时要把这些长音掐掉，否则人已经死了激光还在响。
+    private static AudioSource attack1Source;
+    private static AudioSource attack2Source;
+    private static AudioSource attack3Source;
+
     /// <summary>攻击1：激光（3s 蓄力 + 3s 喷射）</summary>
-    public static AudioSource PlayAttack1() { EnsureBattle(); return SoundKit.Play(Load(Attack1), SfxVolume); }
+    public static AudioSource PlayAttack1()
+    {
+        EnsureBattle();
+        StopSource(ref attack1Source);
+        attack1Source = SoundKit.Play(Load(Attack1), SfxVolume);
+        return attack1Source;
+    }
 
     /// <summary>攻击2：矩阵（4s 蓄能 + 2s 爆发）</summary>
-    public static AudioSource PlayAttack2() { EnsureBattle(); return SoundKit.Play(Load(Attack2), SfxVolume); }
+    public static AudioSource PlayAttack2()
+    {
+        EnsureBattle();
+        StopSource(ref attack2Source);
+        attack2Source = SoundKit.Play(Load(Attack2), SfxVolume);
+        return attack2Source;
+    }
 
     /// <summary>攻击3：一轮完整攻击（跟踪蓄力 3s → 蓄满 → 激光发射 → 尾音，共 5s）。
     /// 攻击3 共 3 轮，每轮开始时调用一次。</summary>
-    public static AudioSource PlayAttack3Cycle() { EnsureBattle(); return SoundKit.Play(Load(Attack3Cycle), SfxVolume); }
+    public static AudioSource PlayAttack3Cycle()
+    {
+        EnsureBattle();
+        StopSource(ref attack3Source);
+        attack3Source = SoundKit.Play(Load(Attack3Cycle), SfxVolume);
+        return attack3Source;
+    }
+
+    /// <summary>
+    /// 掐掉所有 boss 攻击音。
+    /// 调用点：boss 死亡、玩家死亡重置、攻击状态退出。
+    /// </summary>
+    public static void StopAttackSfx()
+    {
+        StopSource(ref attack1Source);
+        StopSource(ref attack2Source);
+        StopSource(ref attack3Source);
+    }
+
+    private static void StopSource(ref AudioSource source)
+    {
+        if (source == null)
+        {
+            return;
+        }
+
+        source.Stop();
+        source = null;
+    }
 
     /// <summary>按技能编号播（1/2/3）</summary>
     public static AudioSource PlayAttack(int skill)
