@@ -21,6 +21,7 @@ public class PlayerCenter : MonoBehaviour
     private GameObject lastGround;
     // 转换前z坐标
     private float lastPosZ = 0;
+    private float lastPlatformZ;
 
     // false = 2D true = 3D
     private bool nowWorld;
@@ -120,7 +121,10 @@ public class PlayerCenter : MonoBehaviour
                     if (ground == lastGround)
                     {
                         // 确定z轴
-                        PlayerPositionManage.playerPosition.WritePosition(lastPosZ);
+                        float returnZ = lastPosZ;
+                        if (ground.TryGetComponent<WorkshopMovingPlatform>(out _))
+                            returnZ += ground.transform.position.z - lastPlatformZ;
+                        PlayerPositionManage.playerPosition.WritePosition(returnZ);
                         // 墙面检测
                         if (!WallCheck())
                         {
@@ -154,7 +158,12 @@ public class PlayerCenter : MonoBehaviour
                     return false;
                 }
                 // 记录当前3D地面和3D玩家z坐标
-                lastGround = WriteLastGround() != null ? WriteLastGround() : lastGround;
+                GameObject support = WriteLastGround();
+                if (support != null)
+                {
+                    lastGround = support;
+                    lastPlatformZ = support.transform.position.z;
+                }
                 return true;
             }
             return false;

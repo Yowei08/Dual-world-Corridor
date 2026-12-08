@@ -127,7 +127,7 @@ public class TimewornAmbientMotes : MonoBehaviour
         if (pos.z > 100f) return past2DColor;
         if (pos.x < 228f) return act1Color;
         if (pos.x < 540f) return act2Color;
-        if (pos.x < 662f) return act3Color;
+        if (pos.x < 678f) return act3Color;
         return act4Color;
     }
 
