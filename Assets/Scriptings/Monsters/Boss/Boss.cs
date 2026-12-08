@@ -221,6 +221,16 @@ public class Boss : Monster
     // 死亡动画进行中（新增）
     private bool dying;
 
+    /// <summary>
+    /// 兜底清场：boss 被隐藏 / 挂起（死亡倒下后 SetActive(false)、入场视频 PauseAllLogic 把
+    /// Boss 组件 enabled=false）时，状态机不再推进，攻击特效就没人收了。
+    /// 这里补一刀，保证"boss 不再更新"和"攻击残留消失"是同一件事。
+    /// </summary>
+    private void OnDisable()
+    {
+        BossAttack.ClearAll();
+    }
+
     // ==================== 护盾（新增，独立方法，不改动上面任何战斗逻辑） ====================
 
     private GameObject protectInstance;   // 当前护盾实例

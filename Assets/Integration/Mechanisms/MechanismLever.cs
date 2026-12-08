@@ -31,6 +31,10 @@ public class MechanismLever : CanBeUseBehaviour
 
     public float pullAngle = 35f;
 
+    [Tooltip("把手扳动的角速度（与 LevelGearLever.handleSpeed 同一口径）。" +
+             "按指数收敛，数值越大越快；<=0 表示瞬间到位（老行为）")]
+    public float pullSpeed = 8f;
+
     [Header("单向锁存")]
     [Tooltip("勾上 = 齿轮开关语义：只能开不能关，开启后交互关闭，把手姿态不可回退")]
     public bool oneWay = true;
@@ -52,6 +56,10 @@ public class MechanismLever : CanBeUseBehaviour
     private Quaternion pivotHome;
     private bool pivotHomeCaptured;
 
+    // 扳动动画：目标是把手该到的姿态，逐帧收敛过去
+    private Quaternion pivotTarget;
+    private bool pivotAnimating;
+
     private void Awake()
     {
         if (onPulled == null) onPulled = new UnityEvent();
@@ -69,6 +77,11 @@ public class MechanismLever : CanBeUseBehaviour
 
     private void Update()
     {
+        // ★ 动画必须先跑 ★
+        //   下面每一个 return 都是"这个开关不再响应输入"的分支（已扳下 / 世界不符 / 够不着），
+        //   如果把手动画写在它们后面，扳下的瞬间手臂就停在第 0° 再也不动了。
+        AnimatePivot();
+
         if (DimensionState.Busy) return;
 
         // ② 开启后关掉交互：直接短路，连距离判定都不做
@@ -109,7 +122,7 @@ public class MechanismLever : CanBeUseBehaviour
 
             IsPulled = true;
             CanInteract = false;      // ② 之后按 E 彻底没反应
-            LockPulledPose();         // ③ 姿态当场定格，此后不再写
+            BeginPullPose();          // ③ 定下扳下姿态（平滑收敛，到位后定格）
             if (onPulled != null) onPulled.Invoke();
             if (logState) Debug.Log("[Lever] " + name + " 扳下 → 单向锁定（不可关闭，交互已关闭）");
             return;
@@ -119,12 +132,14 @@ public class MechanismLever : CanBeUseBehaviour
         if (!IsPulled) Pull();
     }
 
-    /// <summary>双向拉杆：拉下（oneWay = false 时可用）</summary>
+    /// <summary>
+    /// 双向拉杆：拉下（oneWay = false 时可用）
+    /// </summary>
     public void Pull()
     {
         if (IsPulled) return;
         IsPulled = true;
-        if (pivot != null) pivot.localRotation = Quaternion.Euler(0f, 0f, pullAngle);
+        BeginPullPose();
         if (onPulled != null) onPulled.Invoke();
     }
 
@@ -134,7 +149,7 @@ public class MechanismLever : CanBeUseBehaviour
         if (oneWay) return;           // ① 单向开关没有"关"这条路
         if (!IsPulled) return;
         IsPulled = false;
-        if (pivot != null) pivot.localRotation = Quaternion.Euler(0f, 0f, 0f);
+        BeginPullPose(true);
         if (onReleased != null) onReleased.Invoke();
     }
 
@@ -144,12 +159,46 @@ public class MechanismLever : CanBeUseBehaviour
         else Pull();
     }
 
-    /// <summary>③ 把把手钉在扳下姿态：相对初始角再转 pullAngle，之后没有任何回写</summary>
-    private void LockPulledPose()
+    /// <summary>
+    /// ③ 把把手钉在扳下姿态：相对初始角再转 pullAngle，之后没有任何回写。
+    ///
+    /// ★ 为什么改成"先定目标再收敛"★
+    ///   同物体上还挂着 LevelGearLever，它用 Slerp 把同一个 pivot 平滑扳过去（handleSpeed）。
+    ///   这里如果直接一次性写死 localRotation，等于把那个平滑动画当场掐掉 —— 实测就是
+    ///   "按 E 的瞬间整根杆一下就抽到终点"，看起来像被整体掀了一下，没有动画。
+    ///   所以这里只记目标，由 AnimatePivot 逐帧收敛；pullSpeed <= 0 时保留老的瞬间到位行为。
+    /// </summary>
+    private void BeginPullPose(bool backToHome = false)
     {
         if (pivot == null) return;
+
         CaptureHome();
-        pivot.localRotation = pivotHome * Quaternion.Euler(0f, 0f, pullAngle);
+
+        pivotTarget = backToHome ? pivotHome : pivotHome * Quaternion.Euler(0f, 0f, pullAngle);
+
+        if (pullSpeed <= 0f)
+        {
+            pivot.localRotation = pivotTarget;
+            pivotAnimating = false;
+            return;
+        }
+
+        pivotAnimating = true;
+    }
+
+    /// <summary>把手朝目标姿态收敛；到位置就定格（之后一帧都不再写 localRotation）。</summary>
+    private void AnimatePivot()
+    {
+        if (!pivotAnimating || pivot == null) return;
+
+        pivot.localRotation = Quaternion.Slerp(pivot.localRotation, pivotTarget,
+            1f - Mathf.Exp(-pullSpeed * Time.deltaTime));
+
+        if (Quaternion.Angle(pivot.localRotation, pivotTarget) < 0.5f)
+        {
+            pivot.localRotation = pivotTarget;
+            pivotAnimating = false;      // ← 从这一帧起，把手角度不可能再变
+        }
     }
 
     // ---------------- 交互提示（CanBeUse）----------------

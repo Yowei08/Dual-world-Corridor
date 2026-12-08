@@ -50,6 +50,15 @@ public class BossWorld : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>
+    /// 兜底清场：任何让 BossWorld 消失的路径（Remove / 直接 SetActive(false) / 切场景 / 退出播放）
+    /// 都会走到这里，所以残留在场上的攻击特效不会因为"没人记得清"而留下来。
+    /// </summary>
+    private void OnDisable()
+    {
+        BossAttack.ClearAll();
+    }
+
     private void Start()
     {
         this.gameObject.SetActive(false);
@@ -125,6 +134,12 @@ public class BossWorld : MonoBehaviour
     //关闭bossworld（战斗结束）
     public void Remove(bool isReset)
     {
+        // ★ 关世界 = 清场 ★
+        //   攻击特效/预警框都是 Instantiate 到场景根的，和 BossWorld 没有父子关系，
+        //   只把世界 SetActive(false) 的话它们会留在原地继续播（prefab 里是 loop=true）。
+        //   收世界这一个动作必须自带清场，而不是指望每个调用方按顺序清干净。
+        BossAttack.ClearAll();
+
         float lastView2D = 7.2f;
         float lastView3D = 61f;
         if (isReset)

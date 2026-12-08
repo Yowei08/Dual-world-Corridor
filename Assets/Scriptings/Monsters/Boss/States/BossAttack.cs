@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -51,6 +52,99 @@ public class BossAttack : I_State
     /// 必须靠这个静态引用才能从 Boss.Die() 里把残留特效清掉。
     /// </summary>
     private static BossAttack active;
+
+    // ==================== 残留清理（静态登记表） ====================
+    // ★ 为什么不能只靠 active ★
+    //   攻击特效是 Instantiate 到**场景根**的，而 BossWorld 关闭只是 SetActive(false)，
+    //   对根物体毫无影响 —— 于是"世界关了、特效还在原地循环播放"。
+    //   而 active 只在 OnEnter 赋值、OnExit 置空：只要那条状态机路径没走到
+    //   （状态机被冻结 / 直接调 BossWorld.Remove / active 被提前置空），
+    //   特效就再没人认领，prefab 里 loop=true 的粒子会永远播下去。
+    //   所以这里把每一个生成出来的残留物登记下来，清理时按登记表扫，不依赖谁还记着它。
+    private static readonly List<GameObject> debris = new List<GameObject>();
+
+    /// <summary>特效/预警框的硬上限寿命（秒）。兜底：任何漏网的实例也不会无限循环下去。</summary>
+    private const float DebrisHardLifetime = 30f;
+
+    /// <summary>残留物挂载的容器：挂在 BossWorld 下，世界关闭时它们跟着一起消失。</summary>
+    private static Transform debrisRoot;
+
+    private static void RegisterDebris(GameObject go)
+    {
+        if (go == null)
+        {
+            return;
+        }
+
+        for (int i = debris.Count - 1; i >= 0; i--)
+        {
+            if (debris[i] == null)
+            {
+                debris.RemoveAt(i);
+            }
+        }
+
+        if (!debris.Contains(go))
+        {
+            debris.Add(go);
+        }
+
+        AttachToWorld(go);
+    }
+
+    private static void UnregisterDebris(GameObject go)
+    {
+        if (go != null)
+        {
+            debris.Remove(go);
+        }
+    }
+
+    /// <summary>
+    /// 把特效挂到 BossWorld 下（保持世界坐标不变）。
+    /// 这样即使将来有人新增了一条生成路径忘了登记，世界一关它也照样跟着消失，
+    /// 不会变成"留在原地持续播放"的孤儿。
+    /// 注意：容器本身只创建、不销毁（清场后留着复用），避免"父物体排队销毁、
+    /// 同一帧新特效挂上去又被带走"的坑。
+    /// </summary>
+    private static void AttachToWorld(GameObject go)
+    {
+        if (go == null)
+        {
+            return;
+        }
+
+        if (debrisRoot == null)
+        {
+            BossWorld world = BossWorld.Instance;
+
+            // Instance 由 BossWorld.Awake 赋值：世界在场景里是"未激活"状态（战斗开始才 Build）时
+            // 可能还没醒来，这时退回场景查找，尽量让特效仍然挂到世界名下。
+            if (world == null)
+            {
+                world = UnityEngine.Object.FindFirstObjectByType<BossWorld>(UnityEngine.FindObjectsInactive.Include);
+            }
+
+            if (world == null)
+            {
+                return;
+            }
+
+            Transform existing = world.transform.Find("BossAttackDebris");
+
+            if (existing != null)
+            {
+                debrisRoot = existing;
+            }
+            else
+            {
+                debrisRoot = new GameObject("BossAttackDebris").transform;
+                debrisRoot.SetParent(world.transform, false);
+            }
+        }
+
+        go.transform.SetParent(debrisRoot, true);
+    }
 
     private BossVfxConfig Config
     {
@@ -115,14 +209,30 @@ public class BossAttack : I_State
     {
         BossBattleAudio.StopAttackSfx();
 
+        // ① 按登记表清：不依赖 active 是否还在、也不依赖状态机有没有走到 OnExit。
+        //    这一步是"世界关了特效还在"的正面解药。
+        for (int i = debris.Count - 1; i >= 0; i--)
+        {
+            GameObject go = debris[i];
+
+            if (go != null)
+            {
+                UnityEngine.Object.Destroy(go);
+            }
+        }
+
+        debris.Clear();
+        debrisRoot = null;
+
+        // ② 再复位当前实例的判定标记，让下一次攻击重新判定
         if (active == null)
         {
             return;
         }
 
-        active.ClearVisuals();
         active.attackWarning = null;
         active.attackEffect = null;
+        active.vfxInstance = null;
         active.effectDone = false;
         active.hasHit = false;
     }
@@ -396,6 +506,7 @@ public class BossAttack : I_State
     {
         if (attackWarning != null)
         {
+            UnregisterDebris(attackWarning);
             UnityEngine.Object.DestroyImmediate(attackWarning);
             attackWarning = null;
         }
@@ -519,6 +630,10 @@ public class BossAttack : I_State
         vfxInstance = UnityEngine.Object.Instantiate(prefab, position, rotation);
         vfxInstance.name = prefab.name + "_VFX";
         vfxInstance.transform.localScale = Vector3.one * VfxScale;
+
+        // 登记 + 硬上限寿命：prefab 里的粒子是 loop=true，没人销毁就会一直播
+        RegisterDebris(vfxInstance);
+        UnityEngine.Object.Destroy(vfxInstance, DebrisHardLifetime);
     }
 
     // 销毁特效实例（攻击结束 / 离开 / 切世界）
@@ -526,6 +641,7 @@ public class BossAttack : I_State
     {
         if (vfxInstance != null)
         {
+            UnregisterDebris(vfxInstance);
             UnityEngine.Object.Destroy(vfxInstance);
             vfxInstance = null;
         }
@@ -546,12 +662,14 @@ public class BossAttack : I_State
     {
         if (attackWarning != null)
         {
+            UnregisterDebris(attackWarning);
             UnityEngine.Object.DestroyImmediate(attackWarning);
             attackWarning = null;
         }
 
         if (attackEffect != null)
         {
+            UnregisterDebris(attackEffect);
             UnityEngine.Object.DestroyImmediate(attackEffect);
             attackEffect = null;
         }
@@ -605,6 +723,9 @@ public class BossAttack : I_State
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
             }
+
+            // 预警 / 判定框同样是根物体，同样要登记：世界关闭时一起清
+            RegisterDebris(cube);
         }
 
         cube.transform.position = WorldCenter(center);
