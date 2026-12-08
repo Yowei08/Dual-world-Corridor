@@ -44700,7 +44700,7 @@ TextMesh:
   m_FontSize: 36
   m_FontStyle: 1
   m_RichText: 1
-  m_Font: {fileID: 636655528}
+  m_Font: {fileID: 593526239}
   m_Color:
     serializedVersion: 2
     rgba: 4126014207
@@ -44729,7 +44729,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 844561713}
+  - {fileID: 1899366891}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -101645,52 +101645,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 393814905}
   m_Mesh: {fileID: 4300000, guid: 4f1165d1b14b46f4e933c5a9bee1b48a, type: 2}
---- !u!28 &394189785
-Texture2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Microsoft YaHei UI
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 4
-  m_Width: 0
-  m_Height: 0
-  m_CompleteImageSize: 0
-  m_MipsStripped: 0
-  m_TextureFormat: 4
-  m_MipCount: 1
-  m_IsReadable: 1
-  m_IsPreProcessed: 0
-  m_IgnoreMipmapLimit: 0
-  m_MipmapLimitGroupName: 
-  m_StreamingMipmaps: 0
-  m_StreamingMipmapsPriority: 0
-  m_VTOnly: 0
-  m_AlphaIsTransparency: 0
-  m_ImageCount: 1
-  m_TextureDimension: 2
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 0
-    m_WrapV: 0
-    m_WrapW: 0
-  m_LightmapFormat: 0
-  m_ColorSpace: 1
-  m_PlatformBlob: 
-  image data: 0
-  _typelessdata: 
-  m_StreamData:
-    serializedVersion: 2
-    offset: 0
-    size: 0
-    path: 
 --- !u!1 &394607649
 GameObject:
   m_ObjectHideFlags: 0
@@ -147205,7 +147159,7 @@ TextMesh:
   m_FontSize: 36
   m_FontStyle: 1
   m_RichText: 1
-  m_Font: {fileID: 636655528}
+  m_Font: {fileID: 593526239}
   m_Color:
     serializedVersion: 2
     rgba: 4126014207
@@ -147234,7 +147188,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 844561713}
+  - {fileID: 1899366891}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -166118,6 +166072,39 @@ Transform:
   - {fileID: 1061864073}
   m_Father: {fileID: 520772067}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!128 &593526239
+Font:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Microsoft YaHei UI
+  serializedVersion: 5
+  m_LineSpacing: 45.720703
+  m_DefaultMaterial: {fileID: 1899366891}
+  m_FontSize: 36
+  m_Texture: {fileID: 2080787765}
+  m_AsciiStartOffset: 0
+  m_Tracking: 1
+  m_CharacterSpacing: 0
+  m_CharacterPadding: 1
+  m_ConvertCase: -2
+  m_CharacterRects: []
+  m_KerningValues: []
+  m_PixelScale: 0.1
+  m_FontData: 
+  m_Ascent: 36.5625
+  m_Descent: 0
+  m_DefaultStyle: 0
+  m_FontNames:
+  - Microsoft YaHei UI
+  - Microsoft YaHei
+  - SimHei
+  - Arial
+  m_FallbackFonts: []
+  m_FontRenderingMode: 0
+  m_UseLegacyBoundsCalculation: 0
+  m_ShouldRoundAdvanceValue: 1
 --- !u!1 &593726905
 GameObject:
   m_ObjectHideFlags: 0
@@ -175626,39 +175613,6 @@ Transform:
   - {fileID: 709445902}
   m_Father: {fileID: 1038271874}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!128 &636655528
-Font:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Microsoft YaHei UI
-  serializedVersion: 5
-  m_LineSpacing: 45.720703
-  m_DefaultMaterial: {fileID: 844561713}
-  m_FontSize: 36
-  m_Texture: {fileID: 394189785}
-  m_AsciiStartOffset: 0
-  m_Tracking: 1
-  m_CharacterSpacing: 0
-  m_CharacterPadding: 1
-  m_ConvertCase: -2
-  m_CharacterRects: []
-  m_KerningValues: []
-  m_PixelScale: 0.1
-  m_FontData: 
-  m_Ascent: 36.5625
-  m_Descent: 0
-  m_DefaultStyle: 0
-  m_FontNames:
-  - Microsoft YaHei UI
-  - Microsoft YaHei
-  - SimHei
-  - Arial
-  m_FallbackFonts: []
-  m_FontRenderingMode: 0
-  m_UseLegacyBoundsCalculation: 0
-  m_ShouldRoundAdvanceValue: 1
 --- !u!1 &637880217
 GameObject:
   m_ObjectHideFlags: 0
@@ -228229,39 +228183,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 843108517}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!21 &844561713
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Microsoft YaHei UI
-  m_Shader: {fileID: 10101, guid: 0000000000000000e000000000000000, type: 0}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - _MainTex:
-        m_Texture: {fileID: 394189785}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats: []
-    m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1 &844920839
 GameObject:
   m_ObjectHideFlags: 0
@@ -438356,107 +438277,6 @@ Transform:
   - {fileID: 769276861}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1538648766
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1538648769}
-  - component: {fileID: 1538648768}
-  - component: {fileID: 1538648767}
-  m_Layer: 0
-  m_Name: Act1Hud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1538648767
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1538648766}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 85b2c2ca1706a0340975220c21ffcc1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Act1Teleport
-  player3D: {fileID: 318033181}
-  player2D: {fileID: 2128503095}
-  spotNames:
-  - "1.03 \u6811\u82D7"
-  - "1.04 \u9759\u6EDE\u5DE1\u536B"
-  - "1.05 \u62C9\u6746/\u9F7F\u8F6E"
-  - "1.06 \u788E\u7247\u4E00"
-  - "2.01 \u780D\u94FE\u914D\u91CD"
-  - "2.02 \u76FE\u5DE1\u536B"
-  - "2.03 \u68F1\u955C\u624B\u8F6E"
-  - "2.03 \u788E\u7247\u4E8C"
-  - "2.05 A\u677F(2D)"
-  - "2.05 B\u677F(3D)"
-  - "3.01 \u8EB2\u6FC0\u5149\u63A9\u4F53"
-  - "3.02 \u6D47\u6C34\u6811\u82D7"
-  - "3.03 \u7B2C\u4E8C\u5C01\u5370\u62C9\u6746\u9F7F\u8F6E"
-  - "3.03 \u7B2C\u4E09\u5C01\u5370\u68F1\u955C"
-  spots:
-  - {x: 21.900002, y: 0, z: 3}
-  - {x: 64.5, y: 4, z: -7.3}
-  - {x: 117, y: 4, z: -4.8}
-  - {x: 141.5, y: 5.2, z: 0}
-  - {x: 245.8, y: 6, z: 5.3}
-  - {x: 328, y: 7, z: -5.8}
-  - {x: 356, y: 7, z: -4.5}
-  - {x: 376.50998, y: 10.2, z: 0.3}
-  - {x: 436, y: 10, z: 200.58}
-  - {x: 449, y: 10.5, z: 3.8}
-  - {x: 546, y: 18.9, z: -7.4}
-  - {x: 560, y: 15, z: 4}
-  - {x: 638, y: 19, z: -6.4}
-  - {x: 650, y: 19, z: -6.4}
-  liftY: 1.8
---- !u!114 &1538648768
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1538648766}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 145cb0af67750fa42a9d03dcbb1e0465, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Act1Hud
-  growth: {fileID: 1726650245}
-  gear: {fileID: 19664592}
-  gate: {fileID: 1370988653}
-  plate201: {fileID: 1304006496}
-  gate201: {fileID: 1277751955}
-  chain: {fileID: 900404927}
-  prism: {fileID: 1900229946}
-  echo: {fileID: 0}
-  growth302: {fileID: 735247452}
-  seals: {fileID: 905253217}
-  gate303: {fileID: 1634740037}
---- !u!4 &1538648769
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1538648766}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1538855105
 GameObject:
   m_ObjectHideFlags: 0
@@ -460596,7 +460416,7 @@ TextMesh:
   m_FontSize: 36
   m_FontStyle: 1
   m_RichText: 1
-  m_Font: {fileID: 636655528}
+  m_Font: {fileID: 593526239}
   m_Color:
     serializedVersion: 2
     rgba: 4126014207
@@ -460625,7 +460445,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 844561713}
+  - {fileID: 1899366891}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -544424,6 +544244,39 @@ Transform:
   m_Children: []
   m_Father: {fileID: 57049019}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!21 &1899366891
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Microsoft YaHei UI
+  m_Shader: {fileID: 10101, guid: 0000000000000000e000000000000000, type: 0}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2080787765}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats: []
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1 &1899788769
 GameObject:
   m_ObjectHideFlags: 0
@@ -608385,6 +608238,52 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.2, y: 9.63988, z: 5.7792}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!28 &2080787765
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Microsoft YaHei UI
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 0
+  m_Height: 0
+  m_CompleteImageSize: 0
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 0
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 0
+    m_WrapV: 0
+    m_WrapW: 0
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 0
+  _typelessdata: 
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
 --- !u!1 &2080832006
 GameObject:
   m_ObjectHideFlags: 0
@@ -631695,7 +631594,6 @@ SceneRoots:
   - {fileID: 1537813474}
   - {fileID: 1979301101}
   - {fileID: 675121639}
-  - {fileID: 1538648769}
   - {fileID: 1509892251}
   - {fileID: 90043085}
   - {fileID: 836352499}

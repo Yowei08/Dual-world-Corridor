@@ -96,53 +96,7 @@ public static class V2Act1Setup
         BuildCollectiblesAndCheckpoints(rigRoot.transform);   // 手稿收集 + 每场景存档点
 
 
-        // HUD + 传送
-        GameObject hudGo = new GameObject("Act1Hud");
-        Act1Hud hud = hudGo.AddComponent<Act1Hud>();
-        hud.growth = growth;
-        hud.growth302 = growth302;
-        hud.gear = gear;
-        hud.gate = gate;
-        hud.plate201 = plate201;
-        hud.gate201 = gate201;
-        hud.chain = chain201;
-        hud.prism = prism203;
-        hud.seals = seals;
-        hud.gate303 = gate303;
-
-        Act1Teleport tp = hudGo.AddComponent<Act1Teleport>();
-        tp.player3D = player3D;
-        tp.player2D = player2D;
-
-        // 按机关分站的传送点（数字键 1~9）
-        List<string> spotNames = new List<string>();
-        List<Vector3> spotPos = new List<Vector3>();
-        AddSpot(spotNames, spotPos, "1.03 树苗", "Sprout_And_Stump");
-        AddSpot(spotNames, spotPos, "1.04 静滞巡卫", "Sentinel_A");
-        AddSpot(spotNames, spotPos, "1.05 拉杆/齿轮", "Central_Lever");
-        AddSpot(spotNames, spotPos, "1.06 碎片一", "Fragment_01");
-        // 2.01 的链条挂在 8 m 高处，用链条坐标传送会掉到半空；改成站到承接平台上、离可砍点 1.7 m
-        spotNames.Add("2.01 砍链配重");
-        spotPos.Add(new Vector3(245.8f, 6.0f, 5.3f));
-        AddSpot(spotNames, spotPos, "2.02 盾巡卫", "Shield_Sentinel_Staging");
-        AddSpot(spotNames, spotPos, "2.03 棱镜手轮", "Prism_Wheel");
-        AddSpot(spotNames, spotPos, "2.03 碎片二", "Fragment_02");
-        AddSpot(spotNames, spotPos, "2.05 A板(2D)", "A_Past_Clone_Plate");
-        AddSpot(spotNames, spotPos, "2.05 B板(3D)", "B_Reality_Exit_Plate");
-        AddSpot(spotNames, spotPos, "3.01 躲激光掩体", "Laser_Cover_Left_Column");
-        AddSpot(spotNames, spotPos, "3.02 浇水树苗", "Watering_Can_And_Sprout");
-        spotNames.Add("3.03 第二封印拉杆齿轮");
-        spotPos.Add(seal2Pos);   // 第二封印站台实际位置（随白模地面高度）
-        spotNames.Add("3.03 第三封印棱镜");
-        spotPos.Add(seal3Pos);   // 第三封印棱镜实际位置（随白模地面高度）
-
-        tp.spotNames = spotNames.ToArray();
-        tp.spots = spotPos.ToArray();
-        Report.AppendLine("传送点: " + spotPos.Count + " 个（数字键 1~" + spotPos.Count + "）");
-        for (int i = 0; i < spotNames.Count; i++)
-        {
-            Report.AppendLine("  " + (i + 1) + " " + spotNames[i] + "  " + spotPos[i].ToString("F1"));
-        }
+        // 调试工具已移除：数字键 1~9 传送（Act1Teleport）与 F1 验收面板（Act1Hud）
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -1999,7 +1953,7 @@ public static class V2Act1Setup
         "MechanismRigs_Act1", "Mech_", "Gate_", "Copy_", "Gear2D_", "Seal3_", "SafeZone_",
         "Plate_201_", "Plate_A_Visual", "Chain_CutPoint", "Chain_PullEnd",
         "Prism_Reveal", "Crystal_", "Hide2DBeacon", "Hide3DBeacon", "HideFrag1Beacon",
-        "Revealer_", "Act1Hud", "Act1Teleport", "RuntimeDiag", "Laser_Fan_Block_2D",
+        "Revealer_", "RuntimeDiag", "Laser_Fan_Block_2D",
         "Step_Tier", "SplitBridgePatch", "Split_Connector_Past_2D", "Past_Step", "Wall2D_", "Panel_Side",
         "Shield_Sentinel_Statue_2D",
     };
@@ -2056,8 +2010,7 @@ public static class V2Act1Setup
             || mb is GrowthBridgeMechanism || mb is GearPairMechanism || mb is MirrorSliderMechanism
             || mb is PastEchoMechanism || mb is ChainWeightMechanism || mb is ChainCutProxy
             || mb is WeightDrop2D || mb is ShieldGuard || mb is StaticGuard || mb is LaserCoverMechanism
-            || mb is FragmentDoubleJump || mb is ManuscriptItem || mb is SealAndGate
-            || mb is Act1Hud || mb is Act1Teleport;
+            || mb is FragmentDoubleJump || mb is ManuscriptItem || mb is SealAndGate;
     }
 
     // ---------------- 工具 ----------------
