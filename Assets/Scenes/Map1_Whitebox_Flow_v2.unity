@@ -165620,7 +165620,7 @@ MonoBehaviour:
   driver2D: {fileID: 309652648}
   driven2D: {fileID: 142751976}
   switch3D: {fileID: 1587885398}
-  switch2D: {fileID: 1952760867}
+  switch2D: {fileID: 646290996}
   switchAngle: 42
   switchAnimTime: 0.25
   interactWidth2D: 2.6
@@ -558862,7 +558862,7 @@ MonoBehaviour:
   player2D: {fileID: 2128503095}
   interactRadius: 4
   verticalTolerance: 1.5
-  pullAngle: 63.8
+  pullAngle: 42
   oneWay: 1
   onPulled:
     m_PersistentCalls:
@@ -558923,7 +558923,7 @@ MonoBehaviour:
   gearSpeed: 90
   gearSpeedB: -90
   handle: {fileID: 646290996}
-  pulledAngle: 63.8
+  pulledAngle: 42
   handleSpeed: 8
   player2D: {fileID: 2128503095}
   interactRadius: 4.5
@@ -615835,7 +615835,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2103938855}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.24868988, w: 0.96858317}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
