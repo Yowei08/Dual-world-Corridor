@@ -35,6 +35,12 @@ public static class PlayerProbe3D
     /// 向下的胶囊体判定：胶囊底端正好贴着角色底部，向下探 groundCheckGap
     /// 踩到不超过 slopeLimit 的斜面才算落地，太陡的面交给掉落状态
     /// 自己身上的碰撞体一律忽略
+    ///
+    /// ★ 边缘宽容 ★
+    ///   先按玩家本体尺寸（正下方）探一次；探不到时，再在身体四周外扩 groundEdgeForgive
+    ///   各探一次，任意一侧还能站住就算踩在地面上。
+    ///   原因：站在平台/斜坡边缘时，正下方可能只剩陡坡或空气，但角色碰撞体其实还压在
+    ///   平台内侧那一点点上 —— 不宽容的话状态机会误进 Fall，人却掉不下去，就是"走到边缘卡住"。
     /// </summary>
     public static bool GroundCheck(PlayerBlackboard blackboard)
     {
@@ -43,15 +49,49 @@ public static class PlayerProbe3D
             return false;
         }
 
+        // ① 本体尺寸（最准，正常站立走的就是这一条）
+        if (ProbeGroundAt(blackboard, Vector3.zero))
+        {
+            return true;
+        }
+
+        // ② 四周外扩（只在正下方判不到时才启用，避免把旁边的墙/台阶误判成地面）
+        float forgive = blackboard.groundEdgeForgive;
+        if (forgive <= 0.0001f)
+        {
+            return false;
+        }
+
+        // ★ 关键闸门：外扩探针只有在"控制器自己确实还踩着东西"时才算数 ★
+        //   否则贴着矮掩体/台阶起跳时，外扩出去的那一圈会扫到旁边的顶面（法线朝上、角度 0°）
+        //   而被当成地面 —— 空中被判定踩地，jumpCount 被清零，就变成"蹭墙可以无限跳"。
+        //   CharacterController.isGrounded 是引擎自己算的"被支撑"结果，正好用来做这个区分。
+        if (blackboard.controller3D == null || !blackboard.controller3D.isGrounded)
+        {
+            return false;
+        }
+
+        if (ProbeGroundAt(blackboard, new Vector3(forgive, 0f, 0f))) return true;
+        if (ProbeGroundAt(blackboard, new Vector3(-forgive, 0f, 0f))) return true;
+        if (ProbeGroundAt(blackboard, new Vector3(0f, 0f, forgive))) return true;
+        if (ProbeGroundAt(blackboard, new Vector3(0f, 0f, -forgive))) return true;
+
+        return false;
+    }
+
+    /// <summary>
+    /// 在脚底指定水平偏移处向下扫一次胶囊：命中不超过 slopeLimit 的面就算踩住。
+    /// offset 只平移水平位置，竖直起点不变。
+    /// </summary>
+    private static bool ProbeGroundAt(PlayerBlackboard blackboard, Vector3 offset)
+    {
         float radius = blackboard.capsuleRadius;
         // 球心抬到角色底部上方，胶囊底端就在脚下
-        Vector3 feet = GetBottom(blackboard) + Vector3.up * (radius + ProbeLift);
+        Vector3 feet = GetBottom(blackboard) + Vector3.up * (radius + ProbeLift) + new Vector3(offset.x, 0f, offset.z);
         float distance = blackboard.groundCheckGap + ProbeLift;
 
         // 取全部命中再筛：最近的命中可能是自己身上的碰撞体，必须跳过再找真正的脚下地面
         RaycastHit[] hits = Physics.CapsuleCastAll(feet, feet, radius, Vector3.down, distance, blackboard.groundLayer, QueryTriggerInteraction.Ignore);
-        float best = float.MaxValue;
-        bool grounded = false;
         for (int i = 0; i < hits.Length; i++)
         {
             if (IsSelf(blackboard, hits[i].collider))
@@ -64,14 +104,10 @@ public static class PlayerProbe3D
                 continue;
             }
 
-            if (hits[i].distance < best)
-            {
-                best = hits[i].distance;
-                grounded = true;
-            }
+            return true;
         }
 
-        return grounded;
+        return false;
     }
 
     /// <summary>
@@ -244,13 +280,36 @@ public static class PlayerProbe2D
     /// 向下的胶囊体判定：胶囊底端正好贴着角色底部，向下探 groundCheckGap
     /// 结果连同地面法线一起写回黑板，斜坡移动要用这个法线
     /// 自己身上的碰撞体一律忽略
+    ///
+    /// ★ 边缘宽容（和 3D 同一套口径）★
+    ///   先按本体尺寸探；探不到时再向左右各外扩 groundEdgeForgive 探一次。
+    ///   2D 是侧视角，走到平台边缘时正下方可能已经是空气，但脚下还压着平台边，
+    ///   不做这个宽容就会误进掉落态、人却掉不下去。
     /// </summary>
     public static bool GroundCheck(PlayerBlackboard blackboard)
+    {
+        if (ProbeGroundAt(blackboard, 0f)) return true;
+
+        float forgive = blackboard.groundEdgeForgive;
+        if (forgive <= 0.0001f) return false;
+
+        // ★ 和 3D 同一个闸门思路 ★ 2D 没有 CharacterController，用竖直速度代替：
+        //   正在上升（刚起跳）时不做边缘宽容，否则跳到旁边矮台上方会被判成踩地 → 无限跳。
+        if (blackboard.verticalSpeed > 0.01f) return false;
+
+        if (ProbeGroundAt(blackboard, forgive)) return true;
+        if (ProbeGroundAt(blackboard, -forgive)) return true;
+
+        return false;
+    }
+
+    /// <summary>在脚底水平偏移 dx 处向下扫一次胶囊；命中可站面就写回地面法线并返回 true。</summary>
+    private static bool ProbeGroundAt(PlayerBlackboard blackboard, float dx)
     {
         float radius = blackboard.capsuleRadius;
         // 球心抬到角色底部上方，胶囊底端就在脚下（多抬高一点：万一已经扎进面里，从内部出发会打空）
         float extra = 0.1f;
-        Vector2 feet = GetBottom(blackboard) + Vector2.up * (radius + ProbeLift + extra);
+        Vector2 feet = GetBottom(blackboard) + Vector2.up * (radius + ProbeLift + extra) + new Vector2(dx, 0f);
         Vector2 size = new Vector2(radius * 2f, radius * 2f);
         float distance = blackboard.groundCheckGap + ProbeLift + extra;
 

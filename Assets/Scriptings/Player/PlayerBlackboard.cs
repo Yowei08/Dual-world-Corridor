@@ -32,6 +32,7 @@ public class PlayerBlackboard : Blackboard
     public float capsuleRadius = 0.3f; // 胶囊半径
     public float capsuleHeight = 1.8f; // 胶囊总高
     public float groundCheckGap = 0.08f; // 脚底胶囊向下检测的距离（要比胶囊控制器停在地面时留的间隙大，否则永远判不到地面）
+    public float groundEdgeForgive = 0.10f; // 边缘宽容（米）：正下方探不到地面时，向四周外扩这么多再探一次（0.10 实测能把边缘卡死点清零，且不会多出"悬空判成有地面"）
     public float wallCheckSkin = 0.02f; // 墙体检测时胶囊的膨胀量
     public float slopeLimit = 46f; // 可走坡度的最大角度，超过就算墙
     // 地面/撞墙检测层：默认覆盖【所有层】，只排除内置的"忽略射线"层。
