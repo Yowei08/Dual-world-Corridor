@@ -82,7 +82,7 @@ public class PastEchoMechanism : MonoBehaviour
             //   而不是答非所问地提示"残影只能在 2D 留下"。
             //   3D 下只写日志、不弹窗（见 Hint）。
             else if (echo != null) Hint("技能还在冷却（" + Mathf.CeilToInt(RemainingLife) + "s）");
-            else if (requiresUnlock && !AbilityState.Echo) Hint("还没有【刻度之心】，先去忙棱镜那边的碎片");
+            else if (requiresUnlock && !AbilityState.Echo) Hint("残影未解锁");
             else if (!DimensionState.ActiveIn(spawnIn)) Hint("残影只能在 2D 留下（先按 Q 切到 2D）");
         }
 
@@ -142,7 +142,7 @@ public class PastEchoMechanism : MonoBehaviour
     {
         if (requiresUnlock && !AbilityState.Echo)
         {
-            Hint("还没有【刻度之心】，先去忙棱镜那边的碎片");
+            Hint("残影未解锁");
             return null;
         }
 
