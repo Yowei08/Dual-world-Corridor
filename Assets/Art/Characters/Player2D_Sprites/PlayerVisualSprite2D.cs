@@ -46,11 +46,11 @@ public class PlayerVisualSprite2D : MonoBehaviour
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
-        // 没在 Inspector 里指定就用 Ground 层，取不到就退回全层
+        // 没在 Inspector 里指定就用【全层】：脚底接地判定不该锁层。
+        // 以前退回 Ground 层，站在 Default 层的平台上就会被当成空中，跳跃帧一直播。
         if (groundMask == 0)
         {
-            int mask = LayerMask.GetMask("Ground");
-            groundMask = mask != 0 ? mask : Physics2D.AllLayers;
+            groundMask = Physics2D.AllLayers & ~LayerMask.GetMask("Ignore Raycast");
         }
 
         _player2DRoot = ResolvePlayer2DRoot();
@@ -98,7 +98,8 @@ public class PlayerVisualSprite2D : MonoBehaviour
             Mathf.Max(0.02f, groundProbeDistance),
             groundMask);
 
-        return hit.collider != null;
+        // 全层检测后触发器（拾取物/存档点/机关感应区）会挡在脚下，必须排除
+        return hit.collider != null && !hit.collider.isTrigger;
     }
 
     private Transform ResolvePlayer2DRoot()

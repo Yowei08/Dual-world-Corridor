@@ -34,9 +34,18 @@ public class PlayerBlackboard : Blackboard
     public float groundCheckGap = 0.08f; // 脚底胶囊向下检测的距离（要比胶囊控制器停在地面时留的间隙大，否则永远判不到地面）
     public float wallCheckSkin = 0.02f; // 墙体检测时胶囊的膨胀量
     public float slopeLimit = 46f; // 可走坡度的最大角度，超过就算墙
-    // 地面检测层：只认 Ground 层（可站立平台）。机关/装饰不在这一层，玩家就不会踩上去
-    public LayerMask groundLayer = GroundMask();
-    public LayerMask wallLayer = WallMask(); // 撞墙检测层：只有真正的墙在Wall层
+    // 地面/撞墙检测层：默认覆盖【所有层】，只排除内置的"忽略射线"层。
+    //
+    // 以前锁死成 Ground(6) / Wall(8)：场景 6833 个对象里有 5320 个在 Default(0) 层，
+    // 它们对脚底检测和撞墙检测都是隐形的 ——
+    //   站在 Default 层的地板上 → 判不到地面 → 跳不起来、误进掉落态，
+    //   撞 Default 层的墙 → 判不到墙 → CharacterController 被挡住而状态机还在推，
+    // 表现出来就是"偶尔被墙卡住、跳跃也怪"。
+    //
+    // 现在"能不能站 / 能不能撞"完全由几何规则决定（slopeLimit、命中法线朝向、IsSelf 排除自己），
+    // 层只用来排除明确不该参与检测的东西（忽略射线层、触发器）。
+    public LayerMask groundLayer = SolidMask();
+    public LayerMask wallLayer = SolidMask();
 
     // 运行时状态：由探针和状态机共同维护
     public float deltaTime = 0.02f; // 本帧步长，状态统一用它，方便按固定步长回放
@@ -52,21 +61,15 @@ public class PlayerBlackboard : Blackboard
     public int moveDirZ = 0; // 3D前后输入方向 -1/0/1
 
     /// <summary>
-    /// Ground层的遮罩：按名字取，取不到退回全层
+    /// 固体检测层：**所有层**，只去掉内置的"忽略射线"层（那是给装饰/命中体用的）。
+    /// 玩家自己身上的碰撞体不靠层排除 —— 由 PlayerProbe 的 IsSelf() 按层级关系排除，
+    /// 因为玩家本身在 Default 层，按层排除会把整整 78% 的关卡几何一起排掉。
     /// </summary>
-    private static LayerMask GroundMask()
+    private static LayerMask SolidMask()
     {
-        int mask = LayerMask.GetMask("Ground");
-        return mask != 0 ? mask : Physics.AllLayers;
-    }
-
-    /// <summary>
-    /// Wall层的遮罩：按名字取，取不到就退回第8层
-    /// </summary>
-    private static LayerMask WallMask()
-    {
-        int mask = LayerMask.GetMask("Wall");
-        return mask != 0 ? mask : 1 << 8;
+        int all = Physics.AllLayers;
+        int ignore = LayerMask.GetMask("Ignore Raycast");
+        return all & ~ignore;
     }
 
     /// <summary>

@@ -93,12 +93,11 @@ public class MoveState3D : I_State
 
         float distance = blackboard.moveSpeed * blackboard.deltaTime;
 
-        // 向移动方向做膨胀胶囊检测，撞墙就拒绝这次移动
-        if (PlayerProbe3D.WallCheck(blackboard, direction, distance))
-        {
-            blackboard.moveSpeed = 0;
-            return;
-        }
+        // 向移动方向做膨胀胶囊检测：撞墙时只清水平惯性，**不再直接 return 停死**。
+        // 以前的写法是撞墙就 return、根本不调 CharacterController.Move，
+        // 结果斜着蹭墙时人也原地不动 —— 这就是"被墙卡住"的手感来源。
+        // 现在照样把位移交给控制器，它会自己沿墙面滑动，只有惯性归零（起跳不会顺着墙弹射）。
+        bool blocked = PlayerProbe3D.WallCheck(blackboard, direction, distance);
 
         // 转向：正面朝向移动方向
         FaceTo(direction);
@@ -106,7 +105,8 @@ public class MoveState3D : I_State
         blackboard.verticalSpeed = 0;
 
         // 记下当前水平速度：起跳时直接继承它，所以在跑动中起跳会往前飘
-        blackboard.horizontalVelocity = direction * blackboard.moveSpeed;
+        blackboard.horizontalVelocity = blocked ? Vector3.zero : direction * blackboard.moveSpeed;
+        if (blocked) blackboard.moveSpeed = 0f;
 
         // 水平位移 + 一点向下的贴地势：下坡时脚还踩在地面上，不会掉进掉落状态
         Vector3 motion = direction * distance + Vector3.down * (blackboard.maxSpeed * blackboard.deltaTime);

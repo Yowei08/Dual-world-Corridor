@@ -261,6 +261,13 @@ public static class PlayerProbe2D
         Vector2 normal = Vector2.up;
         for (int i = 0; i < hits.Length; i++)
         {
+            // 检测层现在是全层，触发器（存档点、拾取物、机关感应区）必须显式跳过，
+            // 否则站在一个大的触发区里就会被判成"踩着地面"
+            if (hits[i].collider == null || hits[i].collider.isTrigger)
+            {
+                continue;
+            }
+
             if (IsSelf(blackboard, hits[i].collider))
             {
                 continue;
@@ -300,6 +307,11 @@ public static class PlayerProbe2D
         Collider2D[] hits = Physics2D.OverlapCircleAll(feet, radius, blackboard.groundLayer);
         for (int i = 0; i < hits.Length; i++)
         {
+            if (hits[i] == null || hits[i].isTrigger)
+            {
+                continue;
+            }
+
             if (IsSelf(blackboard, hits[i]))
             {
                 continue;
@@ -330,6 +342,11 @@ public static class PlayerProbe2D
         RaycastHit2D[] hits = Physics2D.CapsuleCastAll(GetCenter(blackboard), size, CapsuleDirection2D.Vertical, 0f, direction, distance + blackboard.wallCheckSkin, blackboard.wallLayer);
         for (int i = 0; i < hits.Length; i++)
         {
+            if (hits[i].collider == null || hits[i].collider.isTrigger)
+            {
+                continue;
+            }
+
             if (IsSelf(blackboard, hits[i].collider))
             {
                 continue;
@@ -509,6 +526,11 @@ public static class PlayerProbe2D
         float best = -1f;
         for (int i = 0; i < hits.Length; i++)
         {
+            if (hits[i].collider == null || hits[i].collider.isTrigger)
+            {
+                continue;
+            }
+
             if (IsSelf(blackboard, hits[i].collider))
             {
                 continue;

@@ -122,6 +122,11 @@ public class PlayerController3D : MonoBehaviour
         playerBlackboard.controller3D.slopeLimit = playerBlackboard.slopeLimit;
         // 碰撞间隙：默认0.08会让胶囊浮在地面上方8cm，2D是贴地的，这里收小到和2D一个量级
         playerBlackboard.controller3D.skinWidth = 0.02f;
+        // ★ 最小位移归零 ★
+        //   默认 0.001 会让引擎丢掉"不足 1 毫米"的移动：贴着墙/墙角微调位置时这些位移被吞掉，
+        //   人就在原地抖、怎么推都不动，也就是俗称的"卡墙"。归零后每一帧的位移都会真的执行。
+        playerBlackboard.controller3D.minMoveDistance = 0f;
+        playerBlackboard.controller3D.detectCollisions = true;
 
         IgnoreOwnColliders();
     }

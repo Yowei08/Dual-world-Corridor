@@ -14,7 +14,8 @@ public sealed class PlayerKnockbackReceiver : MonoBehaviour
     {
         if (!cc) cc = GetComponentInChildren<CharacterController>(true);
         planar = TryGetComponent<PlayerController2D>(out _);
-        planarSolidMask = LayerMask.GetMask("Ground", "Wall");
+        // 击退阻挡检测也覆盖全层：以前只认 Ground/Wall，撞 Default 层的墙会直接穿过去
+        planarSolidMask = Physics2D.AllLayers & ~LayerMask.GetMask("Ignore Raycast");
     }
 
     public void ApplyKnockback(Vector3 forceVelocity)
