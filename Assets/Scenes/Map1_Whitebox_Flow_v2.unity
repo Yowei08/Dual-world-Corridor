@@ -1442,6 +1442,7 @@ GameObject:
   - component: {fileID: 7457206}
   - component: {fileID: 7457208}
   - component: {fileID: 7457207}
+  - component: {fileID: 7457209}
   m_Layer: 0
   m_Name: Altar_Left_Obelisk
   m_TagString: Untagged
@@ -1449,6 +1450,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &7457209
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7457205}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &7457206
 Transform:
   m_ObjectHideFlags: 0
@@ -23983,6 +24005,7 @@ GameObject:
   - component: {fileID: 72842273}
   - component: {fileID: 72842275}
   - component: {fileID: 72842274}
+  - component: {fileID: 72842276}
   m_Layer: 0
   m_Name: A4_3D_Starlight_Exit_Arch_Arch_06
   m_TagString: Untagged
@@ -23990,6 +24013,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &72842276
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 72842272}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 7393838008675407728, guid: 42da066a50037f94b871898b39bfa79b, type: 2}
 --- !u!4 &72842273
 Transform:
   m_ObjectHideFlags: 0
@@ -27481,6 +27526,7 @@ GameObject:
   - component: {fileID: 84578286}
   - component: {fileID: 84578288}
   - component: {fileID: 84578287}
+  - component: {fileID: 84578289}
   m_Layer: 0
   m_Name: Bell_3D_Stage_Maintenance_Support
   m_TagString: Untagged
@@ -27488,6 +27534,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &84578289
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 84578285}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &84578286
 Transform:
   m_ObjectHideFlags: 0
@@ -29206,6 +29273,7 @@ GameObject:
   - component: {fileID: 91476779}
   - component: {fileID: 91476781}
   - component: {fileID: 91476780}
+  - component: {fileID: 91476782}
   m_Layer: 0
   m_Name: Broken_Buttress_3
   m_TagString: Untagged
@@ -29213,6 +29281,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &91476782
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91476778}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &91476779
 Transform:
   m_ObjectHideFlags: 0
@@ -47564,6 +47654,7 @@ GameObject:
   - component: {fileID: 152527622}
   - component: {fileID: 152527624}
   - component: {fileID: 152527623}
+  - component: {fileID: 152527625}
   m_Layer: 0
   m_Name: Broken_Buttress_3
   m_TagString: Untagged
@@ -47571,6 +47662,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &152527625
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 152527621}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &152527622
 Transform:
   m_ObjectHideFlags: 0
@@ -51151,6 +51264,7 @@ GameObject:
   - component: {fileID: 164535798}
   - component: {fileID: 164535800}
   - component: {fileID: 164535799}
+  - component: {fileID: 164535801}
   m_Layer: 0
   m_Name: Broken_Buttress_3
   m_TagString: Untagged
@@ -51158,6 +51272,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &164535801
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 164535797}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &164535798
 Transform:
   m_ObjectHideFlags: 0
@@ -62798,6 +62934,7 @@ GameObject:
   - component: {fileID: 210871275}
   - component: {fileID: 210871277}
   - component: {fileID: 210871276}
+  - component: {fileID: 210871278}
   m_Layer: 0
   m_Name: Broken_Buttress_1
   m_TagString: Untagged
@@ -62805,6 +62942,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &210871278
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210871274}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &210871275
 Transform:
   m_ObjectHideFlags: 0
@@ -77979,6 +78138,7 @@ GameObject:
   - component: {fileID: 273572586}
   - component: {fileID: 273572588}
   - component: {fileID: 273572587}
+  - component: {fileID: 273572589}
   m_Layer: 0
   m_Name: Act_03_Tribune_Overlook_Left_1
   m_TagString: Untagged
@@ -77986,6 +78146,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!65 &273572589
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 273572585}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &273572586
 Transform:
   m_ObjectHideFlags: 0
@@ -104129,6 +104310,7 @@ GameObject:
   - component: {fileID: 373768152}
   - component: {fileID: 373768154}
   - component: {fileID: 373768153}
+  - component: {fileID: 373768155}
   m_Layer: 0
   m_Name: Act_03_Tribune_Overlook_Left_2
   m_TagString: Untagged
@@ -104136,6 +104318,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!65 &373768155
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 373768151}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &373768152
 Transform:
   m_ObjectHideFlags: 0
@@ -104310,6 +104513,7 @@ GameObject:
   - component: {fileID: 374587885}
   - component: {fileID: 374587887}
   - component: {fileID: 374587886}
+  - component: {fileID: 374587888}
   m_Layer: 0
   m_Name: Broken_Buttress_1
   m_TagString: Untagged
@@ -104317,6 +104521,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &374587888
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 374587884}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &374587885
 Transform:
   m_ObjectHideFlags: 0
@@ -134593,6 +134819,7 @@ GameObject:
   - component: {fileID: 450805001}
   - component: {fileID: 450805003}
   - component: {fileID: 450805002}
+  - component: {fileID: 450805004}
   m_Layer: 0
   m_Name: Tribune_Overlook_Left
   m_TagString: Untagged
@@ -134600,6 +134827,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!65 &450805004
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 450805000}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &450805001
 Transform:
   m_ObjectHideFlags: 0
@@ -154604,6 +154852,7 @@ GameObject:
   - component: {fileID: 524032338}
   - component: {fileID: 524032340}
   - component: {fileID: 524032339}
+  - component: {fileID: 524032341}
   m_Layer: 0
   m_Name: Broken_Buttress_3
   m_TagString: Untagged
@@ -154611,6 +154860,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &524032341
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 524032337}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &524032338
 Transform:
   m_ObjectHideFlags: 0
@@ -160785,6 +161056,7 @@ GameObject:
   - component: {fileID: 551457900}
   - component: {fileID: 551457902}
   - component: {fileID: 551457901}
+  - component: {fileID: 551457903}
   m_Layer: 0
   m_Name: Act_03_Tribune_Overlook_Left_3
   m_TagString: Untagged
@@ -160792,6 +161064,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!65 &551457903
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 551457899}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &551457900
 Transform:
   m_ObjectHideFlags: 0
@@ -184649,6 +184942,7 @@ GameObject:
   - component: {fileID: 618644962}
   - component: {fileID: 618644964}
   - component: {fileID: 618644963}
+  - component: {fileID: 618644965}
   m_Layer: 0
   m_Name: Broken_Pier_Aside
   m_TagString: Untagged
@@ -184656,6 +184950,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &618644965
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 618644961}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -417255291973432403, guid: 4f1165d1b14b46f4e933c5a9bee1b48a, type: 2}
 --- !u!4 &618644962
 Transform:
   m_ObjectHideFlags: 0
@@ -211227,6 +211543,7 @@ GameObject:
   - component: {fileID: 731843568}
   - component: {fileID: 731843570}
   - component: {fileID: 731843569}
+  - component: {fileID: 731843571}
   m_Layer: 0
   m_Name: Broken_Pier_Aside
   m_TagString: Untagged
@@ -211234,6 +211551,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &731843571
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731843567}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -417255291973432403, guid: 4f1165d1b14b46f4e933c5a9bee1b48a, type: 2}
 --- !u!4 &731843568
 Transform:
   m_ObjectHideFlags: 0
@@ -231442,6 +231781,7 @@ GameObject:
   - component: {fileID: 790228676}
   - component: {fileID: 790228678}
   - component: {fileID: 790228677}
+  - component: {fileID: 790228679}
   m_Layer: 0
   m_Name: Broken_Buttress_2
   m_TagString: Untagged
@@ -231449,6 +231789,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &790228679
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790228675}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &790228676
 Transform:
   m_ObjectHideFlags: 0
@@ -243813,6 +244175,7 @@ GameObject:
   - component: {fileID: 839176698}
   - component: {fileID: 839176700}
   - component: {fileID: 839176699}
+  - component: {fileID: 839176701}
   m_Layer: 0
   m_Name: A2_3D_Clock_Dial_Left_Fixed_Bezel_02
   m_TagString: Untagged
@@ -243820,6 +244183,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &839176701
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 839176697}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 2569630748427174928, guid: 5d44f5e3e25c2bf4ebd7149d895a6ff2, type: 2}
 --- !u!4 &839176698
 Transform:
   m_ObjectHideFlags: 0
@@ -248752,6 +249137,7 @@ GameObject:
   - component: {fileID: 859130020}
   - component: {fileID: 859130022}
   - component: {fileID: 859130021}
+  - component: {fileID: 859130023}
   m_Layer: 0
   m_Name: Bell_3D_Stage_Maintenance_Support
   m_TagString: Untagged
@@ -248759,6 +249145,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &859130023
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 859130019}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &859130020
 Transform:
   m_ObjectHideFlags: 0
@@ -265135,6 +265542,7 @@ GameObject:
   - component: {fileID: 900717900}
   - component: {fileID: 900717902}
   - component: {fileID: 900717901}
+  - component: {fileID: 900717903}
   m_Layer: 0
   m_Name: Broken_Buttress_2
   m_TagString: Untagged
@@ -265142,6 +265550,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &900717903
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900717899}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &900717900
 Transform:
   m_ObjectHideFlags: 0
@@ -291099,6 +291529,7 @@ GameObject:
   - component: {fileID: 986617435}
   - component: {fileID: 986617437}
   - component: {fileID: 986617436}
+  - component: {fileID: 986617438}
   m_Layer: 0
   m_Name: Broken_Buttress_2
   m_TagString: Untagged
@@ -291106,6 +291537,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &986617438
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 986617434}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &986617435
 Transform:
   m_ObjectHideFlags: 0
@@ -291279,6 +291732,7 @@ GameObject:
   - component: {fileID: 987177286}
   - component: {fileID: 987177288}
   - component: {fileID: 987177287}
+  - component: {fileID: 987177289}
   m_Layer: 0
   m_Name: Broken_Buttress_2
   m_TagString: Untagged
@@ -291286,6 +291740,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &987177289
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987177285}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &987177286
 Transform:
   m_ObjectHideFlags: 0
@@ -302829,6 +303305,7 @@ GameObject:
   - component: {fileID: 1005651435}
   - component: {fileID: 1005651437}
   - component: {fileID: 1005651436}
+  - component: {fileID: 1005651438}
   m_Layer: 0
   m_Name: Bell_3D_Stage_Maintenance_Support
   m_TagString: Untagged
@@ -302836,6 +303313,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &1005651438
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1005651434}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1005651435
 Transform:
   m_ObjectHideFlags: 0
@@ -332520,6 +333018,7 @@ GameObject:
   - component: {fileID: 1077416900}
   - component: {fileID: 1077416902}
   - component: {fileID: 1077416901}
+  - component: {fileID: 1077416903}
   m_Layer: 0
   m_Name: Altar_Right_Obelisk
   m_TagString: Untagged
@@ -332527,6 +333026,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &1077416903
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077416899}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1077416900
 Transform:
   m_ObjectHideFlags: 0
@@ -334426,6 +334946,7 @@ GameObject:
   - component: {fileID: 1086059213}
   - component: {fileID: 1086059215}
   - component: {fileID: 1086059214}
+  - component: {fileID: 1086059216}
   m_Layer: 0
   m_Name: A2_3D_Clock_Dial_Right_Fixed_Bezel_02
   m_TagString: Untagged
@@ -334433,6 +334954,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &1086059216
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1086059212}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -7386818659891532213, guid: 5d44f5e3e25c2bf4ebd7149d895a6ff2, type: 2}
 --- !u!4 &1086059213
 Transform:
   m_ObjectHideFlags: 0
@@ -335960,6 +336503,7 @@ GameObject:
   - component: {fileID: 1092897861}
   - component: {fileID: 1092897863}
   - component: {fileID: 1092897862}
+  - component: {fileID: 1092897864}
   m_Layer: 0
   m_Name: A2_3D_Counterweight_Gate_Stone_Frame_01
   m_TagString: Untagged
@@ -335967,6 +336511,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &1092897864
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092897860}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -5858468799616208615, guid: 5d44f5e3e25c2bf4ebd7149d895a6ff2, type: 2}
 --- !u!4 &1092897861
 Transform:
   m_ObjectHideFlags: 0
@@ -376598,6 +377164,7 @@ GameObject:
   - component: {fileID: 1221939456}
   - component: {fileID: 1221939458}
   - component: {fileID: 1221939457}
+  - component: {fileID: 1221939459}
   m_Layer: 0
   m_Name: A4_3D_Star_Leap_Threshold_Arch_04
   m_TagString: Untagged
@@ -376605,6 +377172,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &1221939459
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1221939455}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 5533672764933686163, guid: 42da066a50037f94b871898b39bfa79b, type: 2}
 --- !u!4 &1221939456
 Transform:
   m_ObjectHideFlags: 0
@@ -394364,6 +394953,7 @@ GameObject:
   - component: {fileID: 1285938512}
   - component: {fileID: 1285938514}
   - component: {fileID: 1285938513}
+  - component: {fileID: 1285938515}
   m_Layer: 0
   m_Name: Broken_Buttress_1
   m_TagString: Untagged
@@ -394371,6 +394961,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &1285938515
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1285938511}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &1285938512
 Transform:
   m_ObjectHideFlags: 0
@@ -408648,6 +409260,7 @@ GameObject:
   - component: {fileID: 1325275002}
   - component: {fileID: 1325275004}
   - component: {fileID: 1325275003}
+  - component: {fileID: 1325275005}
   m_Layer: 0
   m_Name: Bell_3D_Return_Ramp_Support
   m_TagString: Untagged
@@ -408655,6 +409268,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &1325275005
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1325275001}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1325275002
 Transform:
   m_ObjectHideFlags: 0
@@ -423157,6 +423791,7 @@ GameObject:
   - component: {fileID: 1378010329}
   - component: {fileID: 1378010331}
   - component: {fileID: 1378010330}
+  - component: {fileID: 1378010332}
   m_Layer: 0
   m_Name: Depth
   m_TagString: Untagged
@@ -423164,6 +423799,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &1378010332
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378010328}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 2973745860485087898, guid: 948c237ff5b8fa94a80effb4d0143b5f, type: 2}
 --- !u!4 &1378010329
 Transform:
   m_ObjectHideFlags: 0
@@ -426171,6 +426828,7 @@ GameObject:
   - component: {fileID: 1388386263}
   - component: {fileID: 1388386265}
   - component: {fileID: 1388386264}
+  - component: {fileID: 1388386266}
   m_Layer: 0
   m_Name: Broken_Pier_Aside
   m_TagString: Untagged
@@ -426178,6 +426836,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &1388386266
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1388386262}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -417255291973432403, guid: 4f1165d1b14b46f4e933c5a9bee1b48a, type: 2}
 --- !u!4 &1388386263
 Transform:
   m_ObjectHideFlags: 0
@@ -447316,6 +447996,7 @@ GameObject:
   - component: {fileID: 1447670728}
   - component: {fileID: 1447670730}
   - component: {fileID: 1447670729}
+  - component: {fileID: 1447670731}
   m_Layer: 0
   m_Name: Broken_Buttress_1
   m_TagString: Untagged
@@ -447323,6 +448004,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &1447670731
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1447670727}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1995376906440659105, guid: d13807c6763876143a0540128de12a75, type: 2}
 --- !u!4 &1447670728
 Transform:
   m_ObjectHideFlags: 0
@@ -467491,6 +468194,7 @@ GameObject:
   - component: {fileID: 1519387695}
   - component: {fileID: 1519387697}
   - component: {fileID: 1519387696}
+  - component: {fileID: 1519387698}
   m_Layer: 0
   m_Name: Bell_3D_Return_Ramp_Support
   m_TagString: Untagged
@@ -467498,6 +468202,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &1519387698
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1519387694}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1519387695
 Transform:
   m_ObjectHideFlags: 0
@@ -522378,6 +523103,7 @@ GameObject:
   - component: {fileID: 1668170650}
   - component: {fileID: 1668170652}
   - component: {fileID: 1668170651}
+  - component: {fileID: 1668170653}
   m_Layer: 0
   m_Name: A2_3D_Echo_Double_Lock_Stone_Frame_05
   m_TagString: Untagged
@@ -522385,6 +523111,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!64 &1668170653
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1668170649}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 7746617369529954417, guid: 5d44f5e3e25c2bf4ebd7149d895a6ff2, type: 2}
 --- !u!4 &1668170650
 Transform:
   m_ObjectHideFlags: 0
@@ -528103,6 +528851,7 @@ GameObject:
   - component: {fileID: 1690118153}
   - component: {fileID: 1690118155}
   - component: {fileID: 1690118154}
+  - component: {fileID: 1690118156}
   m_Layer: 0
   m_Name: Broken_Pier_Aside
   m_TagString: Untagged
@@ -528110,6 +528859,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &1690118156
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690118152}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -417255291973432403, guid: 4f1165d1b14b46f4e933c5a9bee1b48a, type: 2}
 --- !u!4 &1690118153
 Transform:
   m_ObjectHideFlags: 0
@@ -528533,6 +529304,7 @@ GameObject:
   - component: {fileID: 1690978401}
   - component: {fileID: 1690978403}
   - component: {fileID: 1690978402}
+  - component: {fileID: 1690978404}
   m_Layer: 0
   m_Name: Bell_3D_Return_Ramp_Support
   m_TagString: Untagged
@@ -528540,6 +529312,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &1690978404
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690978400}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!4 &1690978401
 Transform:
   m_ObjectHideFlags: 0
@@ -639850,6 +640643,7 @@ GameObject:
   - component: {fileID: 2045282178}
   - component: {fileID: 2045282180}
   - component: {fileID: 2045282179}
+  - component: {fileID: 2045282181}
   m_Layer: 0
   m_Name: Act1_3D_Riven_Canopy_07
   m_TagString: Untagged
@@ -639857,6 +640651,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!64 &2045282181
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045282177}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1040692655545148901, guid: 96afa3910a4828644a14034fc173f9dd, type: 2}
 --- !u!4 &2045282178
 Transform:
   m_ObjectHideFlags: 0
