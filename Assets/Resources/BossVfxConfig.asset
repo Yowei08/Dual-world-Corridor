@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f208851d5f6bc27428b5fe7325dfba14, type: 3}
+  m_Name: BossVfxConfig
+  m_EditorClassIdentifier: Assembly-CSharp::BossVfxConfig
+  attack1Vfx3D: {fileID: 4212447703112612675, guid: 8cdbbb0faba569d45b07ba8af071dd15, type: 3}
+  attack1Vfx2D: {fileID: 2158803872160884282, guid: 6682624ca19c3fb48894ae2508c12135, type: 3}
+  attack2Vfx3D: {fileID: 6624486415672618956, guid: ef2ed10e0b64c7442bf872a99a896a33, type: 3}
+  attack2Vfx2D: {fileID: 6269343656535153112, guid: b48a6e1e0867cc749883dad3f8f4b995, type: 3}
+  attack3Vfx3D: {fileID: 5075573677216486601, guid: b00e4b1e8f4df2d4fa5992d319ab94e4, type: 3}
+  attack3Vfx2D: {fileID: 1439940841410665311, guid: 55d1e997d7f72df4589f0b8919621996, type: 3}
+  showJudgeBox: 0
+  showWarningBox: 1
+  vfxScale: 1

@@ -1,0 +1,60 @@
+newmtl color_0
+Kd 0.520 0.120 0.120
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_1
+Kd 0.140 0.220 0.420
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_2
+Kd 0.180 0.340 0.220
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_3
+Kd 0.500 0.380 0.140
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_4
+Kd 0.280 0.180 0.360
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_5
+Kd 0.600 0.530 0.400
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_6
+Kd 0.100 0.100 0.120
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_7
+Kd 0.660 0.280 0.100
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_8
+Kd 0.300 0.300 0.320
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl color_9
+Kd 0.440 0.200 0.160
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 12
+

@@ -1,0 +1,2928 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &-9147763985486949096
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Arch
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.2
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.55
+    - _Weathering: 0.22
+    m_Colors:
+    - _BaseColor: {r: 0.39, g: 0.48, b: 0.62, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-9017080422654708656
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Pillar
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.36
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.04
+    - _GroutStrength: 0.2
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.62
+    - _Weathering: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.83, g: 0.88, b: 0.89, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-8670806511032807067
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Arch
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.1
+    m_Colors:
+    - _BaseColor: {r: 0.38, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-7343574636756730227
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Curb
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.32
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.52
+    - _Weathering: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.47, g: 0.59, b: 0.7, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-7341556281677737971
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Pillar
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.16
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.6
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 0.99, g: 0.99, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-6894128409311151910
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.82
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.08
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.45, g: 0.84, b: 0.86, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-6718271294708438833
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Paver
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.3
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.05
+    - _GroutStrength: 0.26
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.5
+    - _Weathering: 0.28
+    m_Colors:
+    - _BaseColor: {r: 0.55, g: 0.68, b: 0.76, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-6682872453841675316
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Rubble
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.24
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.055
+    - _GroutStrength: 0.18
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.32
+    m_Colors:
+    - _BaseColor: {r: 0.53, g: 0.57, b: 0.69, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-6444565796176165628
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Rubble
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.18
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.7
+    - _TopRimStrength: 0.12
+    m_Colors:
+    - _BaseColor: {r: 0.8, g: 0.63, b: 0.72, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-6391269921887529437
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.84
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.98, g: 0.86, b: 0.56, a: 1}
+    - _CoolColor: {r: 0.85, g: 0.84, b: 0.9, a: 1}
+    - _MistColor: {r: 0.84, g: 0.86, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.66, b: 0.58, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-6277385828783545522
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.82
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.08
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.48, g: 0.85, b: 0.89, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-6101620429143303822
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Curb
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.32
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.52
+    - _Weathering: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.47, g: 0.6, b: 0.69, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5779745500105093349
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Paver
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.3
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.05
+    - _GroutStrength: 0.26
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.5
+    - _Weathering: 0.28
+    m_Colors:
+    - _BaseColor: {r: 0.55, g: 0.62, b: 0.74, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5701943767761691749
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Runner
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.14
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.8
+    - _TopRimStrength: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.76, g: 0.39, b: 0.5, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5560850917464332503
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Arch
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.2
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.55
+    - _Weathering: 0.22
+    m_Colors:
+    - _BaseColor: {r: 0.35, g: 0.44, b: 0.55, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5488921324714941691
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Metal
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.28
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.06
+    - _Metal: 0.78
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.9
+    - _Weathering: 0.08
+    m_Colors:
+    - _BaseColor: {r: 0.78, g: 0.6, b: 0.38, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5472010354467907478
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Paver
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.3
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.05
+    - _GroutStrength: 0.26
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.5
+    - _Weathering: 0.28
+    m_Colors:
+    - _BaseColor: {r: 0.56, g: 0.68, b: 0.76, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5369950309969552560
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Rubble
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.18
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.7
+    - _TopRimStrength: 0.12
+    m_Colors:
+    - _BaseColor: {r: 0.67, g: 0.8, b: 0.75, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5312078571869933588
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Arch
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.1
+    m_Colors:
+    - _BaseColor: {r: 0.53, g: 0.41, b: 0.62, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-5066638974896750393
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.84
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.94, g: 0.66, b: 0.78, a: 1}
+    - _CoolColor: {r: 0.85, g: 0.84, b: 0.92, a: 1}
+    - _MistColor: {r: 0.84, g: 0.85, b: 0.92, a: 1}
+    - _MossColor: {r: 0.57, g: 0.74, b: 0.71, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-4872979255634990444
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Moss
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.12
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.08
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1.4
+    - _Weathering: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-4717549600245825275
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Rubble
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.24
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.055
+    - _GroutStrength: 0.18
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.32
+    m_Colors:
+    - _BaseColor: {r: 0.45, g: 0.58, b: 0.67, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-4669948595876942453
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Moss
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.12
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.08
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1.4
+    - _Weathering: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-4470499807131568129
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Curb
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 0.94, g: 0.77, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-3874591109066276562
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Moss
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.12
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.08
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1.4
+    - _Weathering: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-3785172873879199297
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Runner
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.22
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.16
+    - _Metal: 0.06
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.74, g: 0.45, b: 0.44, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-3532512500299579839
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Rubble
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.24
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.055
+    - _GroutStrength: 0.18
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.32
+    m_Colors:
+    - _BaseColor: {r: 0.49, g: 0.61, b: 0.74, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-3236561771205551020
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Curb
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.32
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.52
+    - _Weathering: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.44, g: 0.53, b: 0.67, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-3140269792018348233
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Rubble
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.24
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.055
+    - _GroutStrength: 0.18
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.32
+    m_Colors:
+    - _BaseColor: {r: 0.53, g: 0.57, b: 0.69, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-2636640671869554343
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Arch
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.1
+    m_Colors:
+    - _BaseColor: {r: 0.34, g: 0.43, b: 0.68, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-2487310330881822722
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Moss
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.12
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.08
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1.4
+    - _Weathering: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-1763872967363556290
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Metal
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.28
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.06
+    - _Metal: 0.78
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.9
+    - _Weathering: 0.08
+    m_Colors:
+    - _BaseColor: {r: 0.83, g: 0.64, b: 0.41, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-1422353980815642759
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Pillar
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.16
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.6
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 0.97, g: 0.92, b: 0.96, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-976237087418157096
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Curb
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 0.72, g: 0.61, b: 0.77, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-688836761744547010
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Pillar
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.16
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.6
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 0.92, g: 0.95, b: 0.9, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &-603742005923692469
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Curb
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 0.56, g: 0.76, b: 0.71, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RoadDressing_Materials
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.32
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.04
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.62
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.52
+    - _Weathering: 0.26
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _CoolColor: {r: 0.78999996, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.65, g: 0.76, b: 0.89, a: 1}
+    - _MossColor: {r: 0.36999997, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &419249781728711209
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Metal
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.1
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.9
+    - _TopRimStrength: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.9, g: 0.71, b: 0.35, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &1084824355918609667
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Moss
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.12
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 1.1
+    - _TopRimStrength: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.57, g: 0.74, b: 0.71, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &1361186818422501846
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Runner
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.14
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.8
+    - _TopRimStrength: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.84, g: 0.62, b: 0.28, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &1705278769306470338
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Paver
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.22
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.88, g: 0.8, b: 0.87, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &1959216143339090743
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Paver
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.3
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.05
+    - _GroutStrength: 0.26
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.5
+    - _Weathering: 0.28
+    m_Colors:
+    - _BaseColor: {r: 0.55, g: 0.62, b: 0.74, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &2137228613299895601
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Runner
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.22
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.16
+    - _Metal: 0.06
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.63, g: 0.68, b: 0.76, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &2186679098275060999
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act3_Metal
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.1
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.9
+    - _TopRimStrength: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.92, g: 0.75, b: 0.42, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &2886388085221299035
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Runner
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.22
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.16
+    - _Metal: 0.35
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.77, g: 0.58, b: 0.36, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &3295078508073167384
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Arch
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.2
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.55
+    - _Weathering: 0.22
+    m_Colors:
+    - _BaseColor: {r: 0.39, g: 0.48, b: 0.62, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &3503739722911455244
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Pillar
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.36
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.04
+    - _GroutStrength: 0.2
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.62
+    - _Weathering: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.81, g: 0.87, b: 0.91, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &3555160640829452090
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Runner
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.14
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.8
+    - _TopRimStrength: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.28, g: 0.36, b: 0.62, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &3761646721506193180
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Moss
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.12
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 1.1
+    - _TopRimStrength: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.52, g: 0.73, b: 0.67, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &3779507492740096410
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Metal
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.1
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.9
+    - _TopRimStrength: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.88, g: 0.68, b: 0.35, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &4390830455366514715
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.82
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.08
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.48, g: 0.85, b: 0.89, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &4485965282372575806
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Metal
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.28
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.06
+    - _Metal: 0.78
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.9
+    - _Weathering: 0.08
+    m_Colors:
+    - _BaseColor: {r: 0.76, g: 0.6, b: 0.39, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &4640573381687446823
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Arch
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.1
+    m_Colors:
+    - _BaseColor: {r: 0.85, g: 0.56, b: 0.47, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &4723415402980635200
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Paver
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.22
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.92, g: 0.73, b: 0.55, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &5115044690388663383
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Rubble
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.18
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.7
+    - _TopRimStrength: 0.12
+    m_Colors:
+    - _BaseColor: {r: 0.8, g: 0.84, b: 0.93, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &5158382728355584796
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Paver
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.22
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.96, g: 0.95, b: 0.91, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &5270748894596741056
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Curb
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.2
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.55
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 0.9, g: 0.92, b: 0.97, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &5765092086031808712
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Pillar
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.16
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.6
+    - _TopRimStrength: 0.18
+    m_Colors:
+    - _BaseColor: {r: 1, g: 0.94, b: 0.83, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &5848926470696257882
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_StyleV2_Marker
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.32
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.04
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.62
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.52
+    - _Weathering: 0.26
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _CoolColor: {r: 0.78999996, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.65, g: 0.76, b: 0.89, a: 1}
+    - _MossColor: {r: 0.36999997, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &6056248001108525407
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Metal
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.28
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.06
+    - _Metal: 0.78
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.9
+    - _Weathering: 0.08
+    m_Colors:
+    - _BaseColor: {r: 0.86, g: 0.67, b: 0.42, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &6056777392195697011
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.82
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.08
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.95, g: 0.82, b: 0.52, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &6101644676771911641
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Metal
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.1
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.9
+    - _TopRimStrength: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.97, g: 0.79, b: 0.32, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &6300495673870461887
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Runner
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.14
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.8
+    - _TopRimStrength: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.85, g: 0.46, b: 0.4, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &6619833077844116145
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Runner
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.22
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.035
+    - _GroutStrength: 0.16
+    - _Metal: 0.06
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.85
+    - _Weathering: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.75, g: 0.8, b: 0.86, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &6945799560627512810
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Paver
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.22
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.52
+    - _TopRimStrength: 0.14
+    m_Colors:
+    - _BaseColor: {r: 0.79, g: 0.86, b: 0.82, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &7099582482031463876
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act2_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.84
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.42, g: 0.88, b: 0.88, a: 1}
+    - _CoolColor: {r: 0.84, g: 0.86, b: 0.88, a: 1}
+    - _MistColor: {r: 0.82, g: 0.86, b: 0.88, a: 1}
+    - _MossColor: {r: 0.52, g: 0.73, b: 0.67, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &7311195839027872687
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Moss
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.12
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 1.1
+    - _TopRimStrength: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.39, g: 0.66, b: 0.58, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &7808537311150970351
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act1_Pillar
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.36
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.04
+    - _GroutStrength: 0.2
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.62
+    - _Weathering: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.72, g: 0.82, b: 0.86, a: 1}
+    - _CoolColor: {r: 0.79, g: 0.85, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.78, b: 0.9, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &7896495563527262875
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act3_Pillar
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.36
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.04
+    - _GroutStrength: 0.2
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.62
+    - _Weathering: 0.2
+    m_Colors:
+    - _BaseColor: {r: 0.81, g: 0.87, b: 0.91, a: 1}
+    - _CoolColor: {r: 0.82, g: 0.81, b: 0.94, a: 1}
+    - _MistColor: {r: 0.7, g: 0.76, b: 0.9, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &8263369388828273372
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Moss
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.12
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 1.1
+    - _TopRimStrength: 0.16
+    m_Colors:
+    - _BaseColor: {r: 0.43, g: 0.69, b: 0.6, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &8301488859006907193
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act1_Rubble
+  m_Shader: {fileID: 4800000, guid: 39ff9b12873886e48a4b1e7e688a22c8, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.7
+    - _PatternStrength: 0.18
+    - _ShadeStrength: 0
+    - _ShadowStrength: 0.55
+    - _TileScale: 0.7
+    - _TopRimStrength: 0.12
+    m_Colors:
+    - _BaseColor: {r: 0.74, g: 0.5, b: 0.49, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &8920959565259581132
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act4_Curb
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.32
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.52
+    - _Weathering: 0.24
+    m_Colors:
+    - _BaseColor: {r: 0.49, g: 0.55, b: 0.67, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.82, b: 0.95, a: 1}
+    - _MistColor: {r: 0.68, g: 0.76, b: 0.91, a: 1}
+    - _MossColor: {r: 0.39, g: 0.55, b: 0.59, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &8971824303632152864
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_2D_Act4_Glow
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0
+    - _Cloud: 0
+    - _Ember: 0.84
+    - _Grain: 0.01
+    - _GroutStrength: 0
+    - _Metal: 0.04
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 1
+    - _Weathering: 0
+    m_Colors:
+    - _BaseColor: {r: 0.99, g: 0.88, b: 0.46, a: 1}
+    - _CoolColor: {r: 0.86, g: 0.85, b: 0.93, a: 1}
+    - _MistColor: {r: 0.85, g: 0.86, b: 0.93, a: 1}
+    - _MossColor: {r: 0.43, g: 0.69, b: 0.6, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!21 &9188692418419783305
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RD_3D_Act2_Arch
+  m_Shader: {fileID: 4800000, guid: 107b69e16338eca48b2017d30fc81548, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.52
+    - _BevelHighlight: 0.2
+    - _Cloud: 0
+    - _Ember: 0
+    - _Grain: 0.045
+    - _GroutStrength: 0.24
+    - _Metal: 0
+    - _Mist: 0.58
+    - _ShadowStrength: 0.42
+    - _TileScale: 0.55
+    - _Weathering: 0.22
+    m_Colors:
+    - _BaseColor: {r: 0.34, g: 0.48, b: 0.59, a: 1}
+    - _CoolColor: {r: 0.77, g: 0.87, b: 0.85, a: 1}
+    - _MistColor: {r: 0.66, g: 0.78, b: 0.86, a: 1}
+    - _MossColor: {r: 0.37, g: 0.59, b: 0.56, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
